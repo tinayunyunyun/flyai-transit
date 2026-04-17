@@ -37,7 +37,6 @@ from app.models import (
     LivePosition,
     PlanRequest,
     SourceType,
-    TimePressure,
     TransitPlan,
     TransitStep,
 )

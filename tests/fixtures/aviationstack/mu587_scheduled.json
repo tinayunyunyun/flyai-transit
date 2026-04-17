@@ -1,0 +1,66 @@
+{
+  "pagination": {
+    "limit": 100,
+    "offset": 0,
+    "count": 1,
+    "total": 1
+  },
+  "data": [
+    {
+      "flight_date": "2026-04-17",
+      "flight_status": "scheduled",
+      "departure": {
+        "airport": "Shanghai Pudong International",
+        "timezone": "Asia/Shanghai",
+        "iata": "PVG",
+        "icao": "ZSPD",
+        "terminal": "1",
+        "gate": "D34",
+        "delay": null,
+        "scheduled": "2026-04-17T16:40:00+00:00",
+        "estimated": "2026-04-17T16:40:00+00:00",
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "arrival": {
+        "airport": "Los Angeles International",
+        "timezone": "America/Los_Angeles",
+        "iata": "LAX",
+        "icao": "KLAX",
+        "terminal": "B",
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-04-17T13:30:00+00:00",
+        "delay": null,
+        "estimated": "2026-04-17T13:30:00+00:00",
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "airline": {
+        "name": "China Eastern Airlines",
+        "iata": "MU",
+        "icao": "CES"
+      },
+      "flight": {
+        "number": "587",
+        "iata": "MU587",
+        "icao": "CES587",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "B-2001",
+        "iata": "B77W",
+        "icao": "B77W",
+        "icao24": null
+      },
+      "live": null
+    }
+  ],
+  "_meta": {
+    "captured_at": "2026-04-17",
+    "purpose": "handcrafted fixture — MU587 PVG→LAX scheduled (transpacific, for route coverage)",
+    "source": "fabricated to match real MU timetable; not a golden API response"
+  }
+}

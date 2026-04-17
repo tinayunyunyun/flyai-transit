@@ -1,0 +1,66 @@
+{
+  "pagination": {
+    "limit": 100,
+    "offset": 0,
+    "count": 1,
+    "total": 1
+  },
+  "data": [
+    {
+      "flight_date": "2026-04-17",
+      "flight_status": "scheduled",
+      "departure": {
+        "airport": "Beijing Capital International",
+        "timezone": "Asia/Shanghai",
+        "iata": "PEK",
+        "icao": "ZBAA",
+        "terminal": "3",
+        "gate": "E18",
+        "delay": null,
+        "scheduled": "2026-04-17T13:05:00+00:00",
+        "estimated": "2026-04-17T13:05:00+00:00",
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "arrival": {
+        "airport": "London Heathrow",
+        "timezone": "Europe/London",
+        "iata": "LHR",
+        "icao": "EGLL",
+        "terminal": "2",
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-04-17T17:25:00+00:00",
+        "delay": null,
+        "estimated": "2026-04-17T17:25:00+00:00",
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "airline": {
+        "name": "Air China",
+        "iata": "CA",
+        "icao": "CCA"
+      },
+      "flight": {
+        "number": "931",
+        "iata": "CA931",
+        "icao": "CCA931",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "B-2085",
+        "iata": "B77W",
+        "icao": "B77W",
+        "icao24": null
+      },
+      "live": null
+    }
+  ],
+  "_meta": {
+    "captured_at": "2026-04-17",
+    "purpose": "handcrafted fixture — CA931 PEK→LHR scheduled (nonstop long-haul, for route coverage)",
+    "source": "fabricated to match real CA timetable; not a golden API response"
+  }
+}

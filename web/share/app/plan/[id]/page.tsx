@@ -11,6 +11,7 @@ const API_BASE = process.env.FLYAI_TRANSIT_API_URL || 'http://localhost:8000'
 const MOCK_IDS: Record<string, string> = {
   'doh-demo': 'plan_doh.json',
   'doh-delay-demo': 'plan_doh_delay.json',
+  'sha-lhr-via-doh-demo': 'plan_qr871_qr015.json',
 }
 
 async function loadFromApi(id: string): Promise<AnyPlan | null> {
@@ -35,6 +36,9 @@ async function loadFromMock(id: string): Promise<AnyPlan | null> {
     }
     if (filename === 'plan_doh_delay.json') {
       return (await import('@/mocks/plan_doh_delay.json')).default as AnyPlan
+    }
+    if (filename === 'plan_qr871_qr015.json') {
+      return (await import('@/mocks/plan_qr871_qr015.json')).default as AnyPlan
     }
   } catch {
     return null

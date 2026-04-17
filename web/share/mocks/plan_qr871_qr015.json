@@ -1,0 +1,240 @@
+{
+  "source_type": "rule",
+  "source_url": null,
+  "fetched_at": "2026-04-17T04:00:38.224756Z",
+  "plan_id": "sha-lhr-via-doh-demo",
+  "created_at": "2026-04-17T04:00:38.224756Z",
+  "expires_at": "2026-04-18T04:00:38.224756Z",
+  "transit_airport": {
+    "source_type": "rule",
+    "source_url": "https://dohahamadairport.com/airport-guide/at-the-airport/connections",
+    "fetched_at": null,
+    "iata": "DOH",
+    "name": "哈马德国际机场",
+    "name_en": "Hamad International Airport",
+    "has_single_terminal": true,
+    "concourses": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "terminal_count": null,
+    "mct_domestic_minutes": null,
+    "mct_international_minutes": 60,
+    "baggage_note": "卡塔尔哈马德机场为单航站楼设计，转机无需入境，设施集中"
+  },
+  "inbound_flight": {
+    "source_type": "rule",
+    "source_url": "https://aviationstack.com",
+    "fetched_at": "2026-04-17T04:00:10.152417Z",
+    "flight_iata": "QR871",
+    "airline_iata": "QR",
+    "airline_name": "Qatar Airways",
+    "departure_iata": "PVG",
+    "arrival_iata": "DOH",
+    "departure_terminal": null,
+    "departure_gate": "D59",
+    "arrival_terminal": null,
+    "arrival_gate": null,
+    "scheduled_departure": "2026-04-17T00:35:00Z",
+    "actual_departure": "2026-04-17T00:52:00Z",
+    "scheduled_arrival": "2026-04-17T06:10:00Z",
+    "actual_arrival": "2026-04-17T05:32:00Z",
+    "delay_minutes": null,
+    "status": "landed",
+    "aircraft_type": null,
+    "live": null
+  },
+  "outbound_flight": {
+    "source_type": "rule",
+    "source_url": "https://aviationstack.com",
+    "fetched_at": "2026-04-17T04:00:10.152602Z",
+    "flight_iata": "QR015",
+    "airline_iata": "QR",
+    "airline_name": "Qatar Airways",
+    "departure_iata": "DOH",
+    "arrival_iata": "LHR",
+    "departure_terminal": null,
+    "departure_gate": "A1",
+    "arrival_terminal": null,
+    "arrival_gate": null,
+    "scheduled_departure": "2026-04-16T15:00:00Z",
+    "actual_departure": "2026-04-16T14:19:00Z",
+    "scheduled_arrival": "2026-04-16T20:25:00Z",
+    "actual_arrival": "2026-04-16T19:53:00Z",
+    "delay_minutes": null,
+    "status": "landed",
+    "aircraft_type": null,
+    "live": null
+  },
+  "transit_duration_minutes": 180,
+  "immigration": {
+    "source_type": "rule",
+    "source_url": "https://dohahamadairport.com/airport-guide/at-the-airport/transfers",
+    "fetched_at": null,
+    "required": false,
+    "reason": "哈马德国际机场（DOH）为单航站楼结构，国际中转无需过边检，直接走转机安检通道即可。"
+  },
+  "baggage_decision": {
+    "source_type": "rule",
+    "source_url": null,
+    "fetched_at": null,
+    "verdict": "likely_through",
+    "reason": "同一航司运营，行李大概率直挂至最终目的地（以行李小票为最终依据）。",
+    "judgment_level": 2,
+    "how_to_confirm": "查看行李小票：① 条形码挂条上最后一个三字码是否为最终目的地（如 LHR）；② 行程有几段——只有一段说明行李仅到中转机场；③ 有无 INTERLINE / ONLINE 标记（跨航司或同航司联运标识）。到值机柜台主动询问：\"请帮我确认这件托运行李是不是直挂到最终目的地。\"",
+    "tag_destination": null,
+    "is_interline": null,
+    "is_codeshare": false
+  },
+  "visa_check": {
+    "source_type": "rule",
+    "source_url": "https://www.moi.gov.qa/",
+    "fetched_at": null,
+    "verdict": "twov_eligible",
+    "summary": "DOH 对 CN 护照提供过境免签，最长 96 小时，需满足以下所有条件。",
+    "conditions": [
+      "必须持有已确认的续程航班机票",
+      "必须通过哈马德国际机场（DOH）出入境",
+      "可能需要提供酒店预订证明（政策会变化，请出发前向卡塔尔航空或卡塔尔驻华使馆确认）"
+    ],
+    "confidence": "high",
+    "disclaimer": "过境签证政策可能随时变更，请以卡塔尔航空值机柜台、机场边检，以及目的地国驻华使馆的最新要求为准。"
+  },
+  "needs_terminal_change": false,
+  "time_pressure": "relaxed",
+  "mct": {
+    "source_type": "rule",
+    "source_url": "https://dohahamadairport.com/airport-guide/at-the-airport/transfers",
+    "fetched_at": null,
+    "mct_minutes": 60,
+    "actual_need_minutes": 42,
+    "transit_duration_minutes": 180,
+    "buffer_minutes": 138,
+    "time_pressure": "relaxed"
+  },
+  "steps": [
+    {
+      "source_type": "rule",
+      "source_url": "https://dohahamadairport.com/airport-guide/at-the-airport/connections",
+      "fetched_at": null,
+      "step_number": 1,
+      "title": "下机后跟随 Transfer / Connections 标识",
+      "description": "从 下机后，跟随头顶指示牌前往转机安检。DOH 为单航站楼，转机通道 airside 直连，不经过边检。",
+      "estimated_minutes": 5,
+      "follow_signs": "Transfer / Connections",
+      "common_mistake": "不要误走 Arrivals / Immigration 方向，那是入境通道",
+      "needs": [
+        "护照",
+        "后段登机牌"
+      ],
+      "image_key": "arrivals"
+    },
+    {
+      "source_type": "experience",
+      "source_url": null,
+      "fetched_at": null,
+      "step_number": 2,
+      "title": "通过转机安检",
+      "description": "将液体（≤100ml/瓶，放入一个 1L 透明密封袋）、笔记本电脑单独取出放入安检筐。哈马德机场安检效率较高，正常情况 10-20 分钟。",
+      "estimated_minutes": 15,
+      "follow_signs": null,
+      "common_mistake": "忘记将液体取出会被要求重新安检",
+      "needs": [
+        "护照",
+        "后段登机牌"
+      ],
+      "image_key": "security"
+    },
+    {
+      "source_type": "rule",
+      "source_url": null,
+      "fetched_at": null,
+      "step_number": 3,
+      "title": "前往出发 Gate A1",
+      "description": "按指示牌前往 Gate A1，注意查看出发屏幕确认最终登机口。",
+      "estimated_minutes": 10,
+      "follow_signs": "Gate A1",
+      "common_mistake": null,
+      "needs": [
+        "护照",
+        "后段登机牌"
+      ],
+      "image_key": "departures"
+    },
+    {
+      "source_type": "rule",
+      "source_url": null,
+      "fetched_at": null,
+      "step_number": 4,
+      "title": "登机",
+      "description": "前往 Gate A1，国际航班通常登机口提前 30-40 分钟开放。请确保手机电量充足，备份电子登机牌截图。",
+      "estimated_minutes": 0,
+      "follow_signs": null,
+      "common_mistake": null,
+      "needs": [
+        "护照",
+        "登机牌"
+      ],
+      "image_key": "gate"
+    }
+  ],
+  "queues": [],
+  "concourse_mapping": {
+    "gate": "A1",
+    "concourse": "A",
+    "gate_number": 1,
+    "is_range": false
+  },
+  "cards": [
+    {
+      "card_type": "conclusion",
+      "title": "一句话结论",
+      "visible": true,
+      "data": {}
+    },
+    {
+      "card_type": "step_flow",
+      "title": "分步转机指引",
+      "visible": true,
+      "data": {}
+    },
+    {
+      "card_type": "airport_map",
+      "title": "航站楼地图",
+      "visible": true,
+      "data": {}
+    },
+    {
+      "card_type": "queue",
+      "title": "排队情况",
+      "visible": true,
+      "data": {}
+    },
+    {
+      "card_type": "time_budget",
+      "title": "时间预算",
+      "visible": true,
+      "data": {}
+    },
+    {
+      "card_type": "baggage",
+      "title": "行李直挂判断",
+      "visible": true,
+      "data": {}
+    },
+    {
+      "card_type": "offline_pack",
+      "title": "离线信息包",
+      "visible": true,
+      "data": {}
+    }
+  ],
+  "airline_hotline": "+974 4023 0000",
+  "airport_info_desk": "到达厅问讯台 / 转机安检旁服务台",
+  "free_wifi": "HIA Free WiFi（无限制，直接连接无需密码）",
+  "share_url": "https://transit.fly.ai/plan/sha-lhr-via-doh-demo",
+  "queue_data_available": true
+}

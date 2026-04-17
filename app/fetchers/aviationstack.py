@@ -18,6 +18,7 @@ Use gate prefix letter to determine concourse instead.
 import json
 import logging
 import os
+import sys
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Optional
@@ -38,6 +39,35 @@ FIXTURE_DIR = Path(__file__).parent.parent.parent / "tests" / "fixtures" / "avia
 BASE_URL = "http://api.aviationstack.com/v1/flights"
 MAX_CALLS_PER_DAY: int = int(os.getenv("AVIATIONSTACK_MAX_CALLS_PER_DAY", "5"))
 _DAILY_KEY_PREFIX = "aviationstack:daily_calls:"
+
+# One-shot flag so we only print the demo-mode notice once per process.
+_DEMO_NOTICE_PRINTED = False
+
+
+def _is_fixture_mode() -> bool:
+    """Decide whether this process should serve fixture data instead of hitting the real API.
+
+    Rules (in order of precedence):
+      1. AVIATIONSTACK_USE_FIXTURE=1 (or any truthy "1") → fixture mode.
+      2. Otherwise, if no real API key is present → fixture mode (defensive zero-config default).
+      3. Otherwise → live API mode.
+
+    Prints a one-time friendly notice to stderr when falling back to fixture due to missing key.
+    """
+    global _DEMO_NOTICE_PRINTED
+    if os.getenv("AVIATIONSTACK_USE_FIXTURE", "1") == "1":
+        return True
+    api_key = os.getenv("AVIATIONSTACK_API_KEY", "").strip()
+    if not api_key:
+        if not _DEMO_NOTICE_PRINTED:
+            print(
+                "[flyai-transit] 演示模式（fixture）：未检测到 AVIATIONSTACK_API_KEY。\n"
+                "[flyai-transit] 输出数据为内置样例。如需实时数据，请用 --unlock <邀请码>。",
+                file=sys.stderr,
+            )
+            _DEMO_NOTICE_PRINTED = True
+        return True
+    return False
 
 
 class QuotaExceededError(Exception):
@@ -149,7 +179,7 @@ async def fetch_flight_status(
         ValueError: If no flight data found.
     """
     # Layer 1: Fixture bypass (always fresh from file, no caching)
-    if os.getenv("AVIATIONSTACK_USE_FIXTURE", "1") == "1":
+    if _is_fixture_mode():
         resp = _find_fixture_for_flight(flight_iata)
         if resp and resp.data:
             logger.info("FIXTURE mode: returning %s from file", flight_iata)
@@ -207,7 +237,7 @@ async def fetch_departures(
     Returns:
         Full Aviationstack response with pagination.
     """
-    if os.getenv("AVIATIONSTACK_USE_FIXTURE", "1") == "1":
+    if _is_fixture_mode():
         # Return scheduled fixture as representative departure board
         matches = sorted(FIXTURE_DIR.glob("*.json"))
         for path in matches:
@@ -268,7 +298,7 @@ async def fetch_alternative_flights(
         List of AlternativeFlight sorted: same-airline first, then by departure time.
     """
     # Layer 1: Fixture bypass
-    if os.getenv("AVIATIONSTACK_USE_FIXTURE", "1") == "1":
+    if _is_fixture_mode():
         statuses = _scan_fixtures_for_departures(airport_iata, destination_iata)
         flights = [_to_alternative_flight(s, orig_airline_iata or "") for s in statuses]
         return _sort_alternatives(flights)

@@ -1,0 +1,67 @@
+{
+  "pagination": {
+    "limit": 100,
+    "offset": 0,
+    "count": 1,
+    "total": 1
+  },
+  "data": [
+    {
+      "flight_date": "2026-04-16",
+      "flight_status": "landed",
+      "departure": {
+        "airport": "Doha International",
+        "timezone": "Asia/Qatar",
+        "iata": "DOH",
+        "icao": "OTHH",
+        "terminal": null,
+        "gate": "A1",
+        "delay": null,
+        "scheduled": "2026-04-16T15:00:00+00:00",
+        "estimated": "2026-04-16T15:00:00+00:00",
+        "actual": "2026-04-16T14:19:00+00:00",
+        "estimated_runway": "2026-04-16T14:19:00+00:00",
+        "actual_runway": "2026-04-16T14:19:00+00:00"
+      },
+      "arrival": {
+        "airport": "Heathrow",
+        "timezone": "Europe/London",
+        "iata": "LHR",
+        "icao": "EGLL",
+        "terminal": "4",
+        "gate": null,
+        "baggage": "1",
+        "scheduled": "2026-04-16T20:25:00+00:00",
+        "delay": null,
+        "estimated": "2026-04-16T19:52:00+00:00",
+        "actual": "2026-04-16T19:53:00+00:00",
+        "estimated_runway": "2026-04-16T19:53:00+00:00",
+        "actual_runway": "2026-04-16T19:53:00+00:00"
+      },
+      "airline": {
+        "name": "Qatar Airways",
+        "iata": "QR",
+        "icao": "QTR"
+      },
+      "flight": {
+        "number": "15",
+        "iata": "QR15",
+        "icao": "QTR15",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": null,
+        "iata": null,
+        "icao": null,
+        "icao24": "06A072"
+      },
+      "live": null
+    }
+  ],
+  "_meta": {
+    "captured_at": "2026-04-17",
+    "purpose": "golden fixture — QR15 (alias QR015) landed status",
+    "source": "Aviationstack free tier real response",
+    "note": "User-typed \"QR015\" matches via qr015_*.json filename glob; API-side IATA is QR15."
+  }
+}

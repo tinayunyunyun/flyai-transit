@@ -1,0 +1,75 @@
+{
+  "pagination": {
+    "limit": 100,
+    "offset": 0,
+    "count": 1,
+    "total": 1
+  },
+  "data": [
+    {
+      "flight_date": "2026-04-17",
+      "flight_status": "active",
+      "departure": {
+        "airport": "Hong Kong International",
+        "timezone": "Asia/Hong_Kong",
+        "iata": "HKG",
+        "icao": "VHHH",
+        "terminal": "1",
+        "gate": "45",
+        "delay": 10,
+        "scheduled": "2026-04-17T23:50:00+00:00",
+        "estimated": "2026-04-18T00:00:00+00:00",
+        "actual": "2026-04-18T00:05:00+00:00",
+        "estimated_runway": "2026-04-18T00:05:00+00:00",
+        "actual_runway": "2026-04-18T00:05:00+00:00"
+      },
+      "arrival": {
+        "airport": "London Heathrow",
+        "timezone": "Europe/London",
+        "iata": "LHR",
+        "icao": "EGLL",
+        "terminal": "3",
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-04-18T05:30:00+00:00",
+        "delay": null,
+        "estimated": "2026-04-18T05:35:00+00:00",
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "airline": {
+        "name": "Cathay Pacific",
+        "iata": "CX",
+        "icao": "CPA"
+      },
+      "flight": {
+        "number": "251",
+        "iata": "CX251",
+        "icao": "CPA251",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "B-KQR",
+        "iata": "B77W",
+        "icao": "B77W",
+        "icao24": null
+      },
+      "live": {
+        "updated": "2026-04-18T01:30:00+00:00",
+        "latitude": 28.7,
+        "longitude": 75.4,
+        "altitude": 11582,
+        "direction": 295,
+        "speed_horizontal": 912.5,
+        "speed_vertical": 0,
+        "is_ground": false
+      }
+    }
+  ],
+  "_meta": {
+    "captured_at": "2026-04-17",
+    "purpose": "handcrafted fixture — CX251 HKG→LHR active with live tracking (for route coverage)",
+    "source": "fabricated to match real CX timetable + plausible live position; not a golden API response"
+  }
+}

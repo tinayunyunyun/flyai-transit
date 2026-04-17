@@ -1,0 +1,66 @@
+{
+  "pagination": {
+    "limit": 100,
+    "offset": 0,
+    "count": 1,
+    "total": 2
+  },
+  "data": [
+    {
+      "flight_date": "2026-04-17",
+      "flight_status": "landed",
+      "departure": {
+        "airport": "Shanghai Pudong International",
+        "timezone": "Asia/Shanghai",
+        "iata": "PVG",
+        "icao": "ZSPD",
+        "terminal": "2",
+        "gate": "D59",
+        "delay": null,
+        "scheduled": "2026-04-17T00:35:00+00:00",
+        "estimated": "2026-04-17T00:35:00+00:00",
+        "actual": "2026-04-17T00:52:00+00:00",
+        "estimated_runway": "2026-04-17T00:52:00+00:00",
+        "actual_runway": "2026-04-17T00:52:00+00:00"
+      },
+      "arrival": {
+        "airport": "Doha International",
+        "timezone": "Asia/Qatar",
+        "iata": "DOH",
+        "icao": "OTHH",
+        "terminal": null,
+        "gate": null,
+        "baggage": "8",
+        "scheduled": "2026-04-17T06:10:00+00:00",
+        "delay": null,
+        "estimated": "2026-04-17T05:29:00+00:00",
+        "actual": "2026-04-17T05:32:00+00:00",
+        "estimated_runway": "2026-04-17T05:32:00+00:00",
+        "actual_runway": "2026-04-17T05:32:00+00:00"
+      },
+      "airline": {
+        "name": "Qatar Airways",
+        "iata": "QR",
+        "icao": "QTR"
+      },
+      "flight": {
+        "number": "871",
+        "iata": "QR871",
+        "icao": "QTR871",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": null,
+        "iata": null,
+        "icao": null,
+        "icao24": "06A2C5"
+      },
+      "live": null
+    }
+  ],
+  "_meta": {
+    "captured_at": "2026-04-17",
+    "purpose": "golden fixture — QR871 landed status, captured for v0.2.0-alpha expansion",
+    "source": "Aviationstack free tier real response"
+  }
+}

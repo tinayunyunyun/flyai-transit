@@ -1,0 +1,66 @@
+{
+  "pagination": {
+    "limit": 100,
+    "offset": 0,
+    "count": 1,
+    "total": 1
+  },
+  "data": [
+    {
+      "flight_date": "2026-04-17",
+      "flight_status": "landed",
+      "departure": {
+        "airport": "Singapore Changi",
+        "timezone": "Asia/Singapore",
+        "iata": "SIN",
+        "icao": "WSSS",
+        "terminal": "1",
+        "gate": "C1",
+        "delay": null,
+        "scheduled": "2026-04-17T15:35:00+00:00",
+        "estimated": "2026-04-17T15:40:00+00:00",
+        "actual": "2026-04-17T15:42:00+00:00",
+        "estimated_runway": "2026-04-17T15:55:00+00:00",
+        "actual_runway": "2026-04-17T15:55:00+00:00"
+      },
+      "arrival": {
+        "airport": "London Heathrow",
+        "timezone": "Europe/London",
+        "iata": "LHR",
+        "icao": "EGLL",
+        "terminal": "5",
+        "gate": "A11",
+        "baggage": "6",
+        "scheduled": "2026-04-18T05:05:00+00:00",
+        "delay": null,
+        "estimated": "2026-04-18T05:08:00+00:00",
+        "actual": "2026-04-18T05:04:00+00:00",
+        "estimated_runway": "2026-04-18T05:00:00+00:00",
+        "actual_runway": "2026-04-18T05:00:00+00:00"
+      },
+      "airline": {
+        "name": "British Airways",
+        "iata": "BA",
+        "icao": "BAW"
+      },
+      "flight": {
+        "number": "12",
+        "iata": "BA12",
+        "icao": "BAW12",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "G-STBG",
+        "iata": "B77W",
+        "icao": "B77W",
+        "icao24": null
+      },
+      "live": null
+    }
+  ],
+  "_meta": {
+    "captured_at": "2026-04-17",
+    "purpose": "handcrafted fixture — BA12 SIN→LHR landed status with baggage claim (for route coverage)",
+    "source": "fabricated to match real BA timetable; not a golden API response"
+  }
+}

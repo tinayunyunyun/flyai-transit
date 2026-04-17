@@ -6,16 +6,27 @@ outputs JSON to stdout, and writes errors / info to stderr.
 
 Environment variables:
   AVIATIONSTACK_USE_FIXTURE=1   Use fixture data (default, no real API calls)
+  AVIATIONSTACK_API_KEY         Real Aviationstack key — promotes to live mode
+  FLYAI_UNLOCK_CODE             Alternative to --unlock; invite code for live data
   FLYAI_TRANSIT_API_URL         Backend URL (used only if --api mode is added later)
 """
 
 import asyncio
 import json
+import os
+import signal
+import subprocess
 import sys
+import time
+import webbrowser
 from datetime import date as _date
+from pathlib import Path
 from typing import Optional
 
 import click
+import httpx
+
+from cli.flyai_transit.secrets import InvalidInviteCodeError, unlock_api_key
 
 
 def _today() -> str:
@@ -30,6 +41,30 @@ def _out(data: dict) -> None:
 def _err(msg: str) -> None:
     """Write error message to stderr."""
     click.echo(msg, err=True)
+
+
+def _apply_unlock(unlock_code: Optional[str]) -> None:
+    """Promote this process to live-API mode if ``unlock_code`` decrypts secrets.enc.
+
+    - Success: mutate os.environ so downstream fetchers hit the real API.
+    - Failure: print clear stderr message and LEAVE env untouched so we fall back to fixture.
+    - None: do nothing (caller stays in whatever mode env dictates; usually fixture).
+    """
+    if not unlock_code:
+        return
+    try:
+        api_key = unlock_api_key(unlock_code)
+    except InvalidInviteCodeError as exc:
+        _err(f"[flyai-transit] 解锁失败：{exc}")
+        _err("[flyai-transit] 自动回退到演示模式（fixture），继续出方案。")
+        return
+    except FileNotFoundError:
+        _err("[flyai-transit] 解锁失败：未找到 secrets.enc（开发态安装可能未打包该文件）。")
+        _err("[flyai-transit] 自动回退到演示模式（fixture），继续出方案。")
+        return
+    os.environ["AVIATIONSTACK_API_KEY"] = api_key
+    os.environ["AVIATIONSTACK_USE_FIXTURE"] = "0"
+    _err("[flyai-transit] 已解锁实时数据模式（Aviationstack live API）。")
 
 
 # ── plan command ──────────────────────────────────────────────────────────────
@@ -47,6 +82,8 @@ def _err(msg: str) -> None:
               help="Whether on separate bookings")
 @click.option("--codeshare/--no-codeshare", default=False, show_default=True,
               help="Whether connection is codeshare")
+@click.option("--unlock", "unlock_code", default=None, envvar="FLYAI_UNLOCK_CODE",
+              help="邀请码 / invite code → unlock live Aviationstack data (env: FLYAI_UNLOCK_CODE)")
 @click.option("--verbose", is_flag=True, default=False, help="Include debug info in output")
 def plan_cmd(
     inbound: str,
@@ -58,6 +95,7 @@ def plan_cmd(
     baggage_tag_dest: Optional[str],
     separate_ticket: bool,
     codeshare: bool,
+    unlock_code: Optional[str],
     verbose: bool,
 ) -> None:
     """Generate a transit plan (Mode A).
@@ -66,7 +104,10 @@ def plan_cmd(
 
     Example:
         flyai-transit plan --in QR123 --out QR570 --via DOH --date 2026-04-15
+        flyai-transit plan --in QR871 --out QR015 --via DOH --unlock FLYAI1
     """
+    _apply_unlock(unlock_code)
+
     from app.core.compose import compose_transit_plan
     from app.models import PlanRequest
 
@@ -156,6 +197,8 @@ def plan_cmd(
               help="Current delay in minutes")
 @click.option("--date", "flight_date", default=None, help="Flight date YYYY-MM-DD")
 @click.option("--nationality", default=None, help="Nationality ISO code")
+@click.option("--unlock", "unlock_code", default=None, envvar="FLYAI_UNLOCK_CODE",
+              help="邀请码 / invite code → unlock live Aviationstack data")
 def delay_cmd(
     inbound: str,
     outbound: str,
@@ -163,6 +206,7 @@ def delay_cmd(
     delay_minutes: int,
     flight_date: Optional[str],
     nationality: Optional[str],
+    unlock_code: Optional[str],
 ) -> None:
     """Generate a delay emergency plan (Mode B).
 
@@ -171,6 +215,8 @@ def delay_cmd(
     Example:
         flyai-transit delay --in QR123 --out QR570 --via DOH --delay 45
     """
+    _apply_unlock(unlock_code)
+
     from app.core.compose import compose_delay_plan
     from app.models import DelayRequest
 
@@ -243,6 +289,8 @@ def delay_cmd(
 @click.option("--separate-ticket/--same-ticket", default=False,
               help="Whether on separate bookings")
 @click.option("--codeshare/--no-codeshare", default=False, help="Whether codeshare")
+@click.option("--unlock", "unlock_code", default=None, envvar="FLYAI_UNLOCK_CODE",
+              help="邀请码 / invite code → unlock live Aviationstack data")
 def baggage_cmd(
     inbound: str,
     outbound: str,
@@ -250,6 +298,7 @@ def baggage_cmd(
     tag_dest: Optional[str],
     separate_ticket: bool,
     codeshare: bool,
+    unlock_code: Optional[str],
 ) -> None:
     """Standalone baggage re-check judgment.
 
@@ -258,6 +307,8 @@ def baggage_cmd(
     Example:
         flyai-transit baggage --in QR123 --out LH456 --via DOH --tag-dest LHR
     """
+    _apply_unlock(unlock_code)
+
     from app.core.baggage import judge_baggage
 
     inbound_airline = inbound[:2].upper() if len(inbound) >= 2 else "??"
@@ -287,3 +338,101 @@ def baggage_cmd(
     }
 
     _out(output)
+
+
+# ── preview command ───────────────────────────────────────────────────────────
+
+def _repo_root() -> Path:
+    """Return the project root (parent of cli/ directory)."""
+    return Path(__file__).resolve().parent.parent.parent
+
+
+def _wait_for_port(url: str, timeout: float = 30.0, interval: float = 0.5) -> bool:
+    """Poll ``url`` until it returns any response, or timeout expires."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            httpx.get(url, timeout=1.0)
+            return True
+        except Exception:
+            time.sleep(interval)
+    return False
+
+
+@click.command("preview")
+@click.option("--plan-id", "plan_id", default="sha-lhr-via-doh-demo", show_default=True,
+              help="Plan ID to open in the share page (MOCK_IDS-registered or backend-known)")
+@click.option("--api-port", default=8000, show_default=True, type=int, help="uvicorn port")
+@click.option("--web-port", default=3847, show_default=True, type=int, help="next dev port")
+@click.option("--no-browser", is_flag=True, default=False, help="skip opening browser")
+def preview_cmd(plan_id: str, api_port: int, web_port: int, no_browser: bool) -> None:
+    """Spin up FastAPI + Next.js dev server and open the share page in your browser.
+
+    Ctrl+C shuts both processes down cleanly.
+
+    Example:
+        flyai-transit preview --plan-id sha-lhr-via-doh-demo
+    """
+    root = _repo_root()
+    web_share = root / "web" / "share"
+    if not (web_share / "package.json").exists():
+        _err(f"ERROR: Next.js app not found at {web_share}")
+        sys.exit(1)
+    if not (web_share / "node_modules").exists():
+        _err("[flyai-transit] web/share/node_modules 不存在，先跑 `cd web/share && npm install`。")
+        sys.exit(1)
+
+    # Which python runs uvicorn? Prefer the venv one if we're already inside it.
+    python_exe = sys.executable
+
+    api_cmd = [
+        python_exe, "-m", "uvicorn",
+        "app.api:app",
+        "--host", "127.0.0.1",
+        "--port", str(api_port),
+        "--log-level", "warning",
+    ]
+    web_cmd = ["npx", "next", "dev", "-p", str(web_port)]
+
+    _err(f"[flyai-transit] 启动 FastAPI on :{api_port} ...")
+    api_proc = subprocess.Popen(api_cmd, cwd=root)
+    _err(f"[flyai-transit] 启动 Next.js dev on :{web_port} ...")
+    web_proc = subprocess.Popen(web_cmd, cwd=web_share)
+
+    def _shutdown(*_args: object) -> None:
+        _err("\n[flyai-transit] 收到中断信号，正在关闭两个进程 ...")
+        for proc, name in [(web_proc, "next"), (api_proc, "uvicorn")]:
+            if proc.poll() is None:
+                try:
+                    proc.terminate()
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    _err(f"[flyai-transit] {name} 未响应 terminate，发送 kill")
+                    proc.kill()
+        _err("[flyai-transit] 已退出。")
+        sys.exit(0)
+
+    signal.signal(signal.SIGINT, _shutdown)
+    signal.signal(signal.SIGTERM, _shutdown)
+
+    try:
+        # Wait until backend answers /openapi.json (proof it's up)
+        if not _wait_for_port(f"http://127.0.0.1:{api_port}/openapi.json", timeout=15):
+            _err("[flyai-transit] FastAPI 启动超时（15s）。")
+            _shutdown()
+        # Wait until frontend answers any request
+        if not _wait_for_port(f"http://127.0.0.1:{web_port}/", timeout=45):
+            _err("[flyai-transit] Next.js 启动超时（45s，首次编译较慢属正常）。")
+            _shutdown()
+
+        url = f"http://127.0.0.1:{web_port}/plan/{plan_id}"
+        _err(f"[flyai-transit] 就绪 → {url}")
+        if not no_browser:
+            webbrowser.open(url)
+
+        # Idle until one of the subprocesses exits or user hits Ctrl+C.
+        while api_proc.poll() is None and web_proc.poll() is None:
+            time.sleep(1)
+        _err("[flyai-transit] 有子进程已退出，一并关闭。")
+    finally:
+        _shutdown()
