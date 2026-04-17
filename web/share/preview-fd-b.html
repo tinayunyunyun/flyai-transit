@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlyAI Transit — Swiss Wayfinding</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #000000;
+    --white: #FFFFFF;
+    --red: #E8352D;
+    --blue: #0057A3;
+    --green: #1A8C3A;
+    --amber: #D48B0A;
+    --gray-100: #F5F5F5;
+    --gray-200: #E0E0E0;
+    --gray-500: #777777;
+    --gray-800: #333333;
+    --unit: 8px;
+    --ff-grotesk: 'Space Grotesk', sans-serif;
+    --ff-mono: 'Space Mono', monospace;
+  }
+
+  body {
+    background: var(--white);
+    font-family: var(--ff-grotesk);
+    color: var(--black);
+    min-height: 100vh;
+    /* subtle grid dots */
+    background-image: radial-gradient(circle, #D0D0D0 0.8px, transparent 0.8px);
+    background-size: 8px 8px;
+  }
+
+  /* === RED ACCENT STRIPE === */
+  .red-stripe {
+    width: 100%;
+    height: 6px;
+    background: var(--red);
+  }
+
+  .page {
+    max-width: 640px;
+    margin: 0 auto;
+    background: var(--white);
+    min-height: 100vh;
+  }
+
+  /* === HEADER === */
+  .header {
+    padding: 32px 32px 0;
+    border-bottom: 1px solid var(--black);
+  }
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 24px;
+  }
+  .header-brand {
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .header-date {
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    color: var(--gray-500);
+  }
+
+  /* === HERO ROUTE — pure typography === */
+  .hero {
+    padding: 48px 32px 40px;
+    border-bottom: 1px solid var(--black);
+  }
+  .hero-label {
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    margin-bottom: 16px;
+  }
+  .hero-route {
+    display: flex;
+    align-items: baseline;
+    gap: 0;
+    flex-wrap: wrap;
+    line-height: 1;
+  }
+  .hero-iata {
+    font-family: var(--ff-grotesk);
+    font-size: 72px;
+    font-weight: 700;
+    letter-spacing: -3px;
+    color: var(--black);
+  }
+  .hero-arrow {
+    font-family: var(--ff-grotesk);
+    font-size: 72px;
+    font-weight: 700;
+    color: var(--red);
+    margin: 0 4px;
+    letter-spacing: -2px;
+  }
+  .hero-sub {
+    display: flex;
+    gap: 48px;
+    margin-top: 20px;
+  }
+  .hero-field {}
+  .hero-field-label {
+    font-family: var(--ff-mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    margin-bottom: 4px;
+  }
+  .hero-field-value {
+    font-family: var(--ff-mono);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--black);
+  }
+  .hero-title-zh {
+    font-family: var(--ff-grotesk);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--black);
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--gray-200);
+  }
+
+  /* === SECTION === */
+  .section {
+    border-bottom: 1px solid var(--black);
+  }
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .section-title {
+    font-family: var(--ff-grotesk);
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+  .section-tag {
+    font-family: var(--ff-mono);
+    font-size: 10px;
+    color: var(--gray-500);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* === STEPS TABLE === */
+  .steps-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .steps-table tr {
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .steps-table tr:last-child {
+    border-bottom: none;
+  }
+  .steps-table td {
+    padding: 14px 16px;
+    vertical-align: top;
+    font-size: 14px;
+  }
+  .steps-table td:first-child {
+    padding-left: 32px;
+    width: 48px;
+  }
+  .steps-table td:last-child {
+    padding-right: 32px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .step-number {
+    font-family: var(--ff-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--red);
+  }
+  .step-desc {
+    font-family: var(--ff-grotesk);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--black);
+    line-height: 1.5;
+  }
+  .step-note {
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    color: var(--gray-500);
+    margin-top: 2px;
+  }
+  .step-duration {
+    font-family: var(--ff-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gray-800);
+  }
+
+  /* === STATUS INDICATORS (squares, not badges) === */
+  .status-square {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .status-green { background: var(--green); }
+  .status-amber { background: var(--amber); }
+  .status-red { background: var(--red); }
+
+  /* === QUEUE / TIME BUDGET === */
+  .data-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .data-cell {
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .data-cell:nth-child(odd) {
+    border-right: 1px solid var(--gray-200);
+  }
+  .data-cell:nth-last-child(-n+2) {
+    border-bottom: none;
+  }
+  .data-label {
+    font-family: var(--ff-mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    margin-bottom: 6px;
+  }
+  .data-value {
+    font-family: var(--ff-mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--black);
+    line-height: 1;
+  }
+  .data-value.small {
+    font-size: 20px;
+  }
+  .data-unit {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--gray-500);
+  }
+
+  /* === TIME BUDGET BARS (strict) === */
+  .budget-rows {
+    padding: 0 32px 20px;
+  }
+  .budget-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .budget-item:last-child { border-bottom: none; }
+  .budget-name {
+    font-family: var(--ff-mono);
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--black);
+    width: 110px;
+    flex-shrink: 0;
+  }
+  .budget-track {
+    flex: 1;
+    height: 6px;
+    background: var(--gray-200);
+  }
+  .budget-fill {
+    height: 100%;
+  }
+  .budget-fill-black { background: var(--black); }
+  .budget-fill-red { background: var(--red); }
+  .budget-fill-blue { background: var(--blue); }
+  .budget-fill-gray { background: var(--gray-500); }
+  .budget-time {
+    font-family: var(--ff-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--black);
+    width: 52px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* === BAGGAGE VERDICT === */
+  .verdict {
+    padding: 24px 32px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .verdict-signal {
+    width: 32px;
+    height: 32px;
+    background: var(--green);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    font-family: var(--ff-mono);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .verdict-content {}
+  .verdict-headline {
+    font-family: var(--ff-grotesk);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: 4px;
+  }
+  .verdict-detail {
+    font-family: var(--ff-mono);
+    font-size: 12px;
+    color: var(--gray-500);
+    line-height: 1.5;
+  }
+
+  /* === QUEUE STATUS === */
+  .queue-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 32px;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  .queue-row:last-child { border-bottom: none; }
+  .queue-checkpoint {
+    font-family: var(--ff-grotesk);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--black);
+    flex: 1;
+  }
+  .queue-wait {
+    font-family: var(--ff-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--black);
+    width: 72px;
+    text-align: right;
+  }
+
+  /* === FOOTER === */
+  .footer {
+    padding: 24px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .footer-left {}
+  .footer-brand {
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--black);
+  }
+  .footer-note {
+    font-family: var(--ff-mono);
+    font-size: 10px;
+    color: var(--gray-500);
+    margin-top: 4px;
+    letter-spacing: 0.5px;
+  }
+  .footer-offline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .offline-dot {
+    width: 8px; height: 8px;
+    background: var(--green);
+  }
+  .offline-text {
+    font-family: var(--ff-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gray-500);
+  }
+</style>
+</head>
+<body>
+
+<!-- RED ACCENT STRIPE -->
+<div class="red-stripe"></div>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-row">
+      <div class="header-brand">FlyAI Transit</div>
+      <div class="header-date">2026.04.10</div>
+    </div>
+  </div>
+
+  <!-- HERO — massive typography, no image -->
+  <div class="hero">
+    <div class="hero-label">Transit Route</div>
+    <div class="hero-route">
+      <span class="hero-iata">PVG</span>
+      <span class="hero-arrow">&#8594;</span>
+      <span class="hero-iata">DOH</span>
+      <span class="hero-arrow">&#8594;</span>
+      <span class="hero-iata">LHR</span>
+    </div>
+    <div class="hero-sub">
+      <div class="hero-field">
+        <div class="hero-field-label">Flight</div>
+        <div class="hero-field-value">QR 871</div>
+      </div>
+      <div class="hero-field">
+        <div class="hero-field-label">Terminal</div>
+        <div class="hero-field-value">T1</div>
+      </div>
+      <div class="hero-field">
+        <div class="hero-field-label">Layover</div>
+        <div class="hero-field-value">3h 25m</div>
+      </div>
+      <div class="hero-field">
+        <div class="hero-field-label">Status</div>
+        <div class="hero-field-value"><span class="status-square status-green"></span>OK</div>
+      </div>
+    </div>
+    <div class="hero-title-zh">多哈哈马德国际机场 &middot; 中转指南</div>
+  </div>
+
+  <!-- TRANSIT STEPS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Transit Steps</div>
+      <div class="section-tag">4 steps</div>
+    </div>
+    <table class="steps-table">
+      <tr>
+        <td><span class="step-number">01</span></td>
+        <td>
+          <div class="step-desc">下机后跟随 Transfer 标识前行</div>
+          <div class="step-note">Follow transfer signs after disembarking</div>
+        </td>
+        <td><span class="step-duration">~8 min</span></td>
+      </tr>
+      <tr>
+        <td><span class="step-number">02</span></td>
+        <td>
+          <div class="step-desc">通过中转安检</div>
+          <div class="step-note">Security screening, no immigration required</div>
+        </td>
+        <td><span class="step-duration">~15 min</span></td>
+      </tr>
+      <tr>
+        <td><span class="step-number">03</span></td>
+        <td>
+          <div class="step-desc">确认登机口（查看信息屏）</div>
+          <div class="step-note">Check FIDS for gate assignment — usually C/D</div>
+        </td>
+        <td><span class="step-duration">~2 min</span></td>
+      </tr>
+      <tr>
+        <td><span class="step-number">04</span></td>
+        <td>
+          <div class="step-desc">前往登机口候机</div>
+          <div class="step-note">Proceed to gate, arrive 45 min before departure</div>
+        </td>
+        <td><span class="step-duration">~10 min</span></td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- QUEUE STATUS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Queue Status</div>
+      <div class="section-tag">live estimate</div>
+    </div>
+    <div class="queue-row">
+      <span class="status-square status-green"></span>
+      <span class="queue-checkpoint">Transfer Security</span>
+      <span class="queue-wait">10–15 min</span>
+    </div>
+    <div class="queue-row">
+      <span class="status-square status-amber"></span>
+      <span class="queue-checkpoint">Gate Area Crowding</span>
+      <span class="queue-wait">Moderate</span>
+    </div>
+    <div class="queue-row">
+      <span class="status-square status-green"></span>
+      <span class="queue-checkpoint">Immigration (if needed)</span>
+      <span class="queue-wait">N/A</span>
+    </div>
+  </div>
+
+  <!-- TIME BUDGET -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Time Budget</div>
+      <div class="section-tag">3h 25m total</div>
+    </div>
+    <div class="data-grid">
+      <div class="data-cell">
+        <div class="data-label">Transit Walk</div>
+        <div class="data-value">8 <span class="data-unit">min</span></div>
+      </div>
+      <div class="data-cell">
+        <div class="data-label">Security Queue</div>
+        <div class="data-value">15 <span class="data-unit">min</span></div>
+      </div>
+      <div class="data-cell">
+        <div class="data-label">Walk to Gate</div>
+        <div class="data-value">10 <span class="data-unit">min</span></div>
+      </div>
+      <div class="data-cell">
+        <div class="data-label">Free Time</div>
+        <div class="data-value small" style="color: var(--blue);">2h 52m</div>
+      </div>
+    </div>
+    <div class="budget-rows">
+      <div class="budget-item">
+        <span class="budget-name">Transit walk</span>
+        <div class="budget-track"><div class="budget-fill budget-fill-black" style="width: 12%"></div></div>
+        <span class="budget-time">8 min</span>
+      </div>
+      <div class="budget-item">
+        <span class="budget-name">Security</span>
+        <div class="budget-track"><div class="budget-fill budget-fill-red" style="width: 22%"></div></div>
+        <span class="budget-time">15 min</span>
+      </div>
+      <div class="budget-item">
+        <span class="budget-name">To gate</span>
+        <div class="budget-track"><div class="budget-fill budget-fill-black" style="width: 15%"></div></div>
+        <span class="budget-time">10 min</span>
+      </div>
+      <div class="budget-item">
+        <span class="budget-name">Free time</span>
+        <div class="budget-track"><div class="budget-fill budget-fill-blue" style="width: 85%"></div></div>
+        <span class="budget-time">2h 52m</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BAGGAGE VERDICT -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Baggage</div>
+      <div class="section-tag">verdict</div>
+    </div>
+    <div class="verdict">
+      <div class="verdict-signal">&#10003;</div>
+      <div class="verdict-content">
+        <div class="verdict-headline">行李直挂至伦敦，无需提取</div>
+        <div class="verdict-detail">
+          PVG &#8594; DOH &#8594; LHR &middot; Through-checked<br>
+          Carrier: Qatar Airways &middot; Interline agreement confirmed
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-left">
+      <div class="footer-brand">FlyAI Transit</div>
+      <div class="footer-note">Generated 2026-04-10 &middot; Hamad Intl Airport</div>
+    </div>
+    <div class="footer-offline">
+      <div class="offline-dot"></div>
+      <div class="offline-text">Offline Ready</div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

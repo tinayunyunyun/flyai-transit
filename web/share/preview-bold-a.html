@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlyAI Transit — PVG → DOH → LHR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Semi+Condensed:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #0A0A0A;
+    --white: #FFFFFF;
+    --gold: #FFB800;
+    --gold-dim: #FFB80040;
+    --emerald: #00C853;
+    --gray-400: #9E9E9E;
+    --gray-600: #616161;
+    --gray-800: #1A1A1A;
+    --font-display: 'Bebas Neue', 'Arial Black', sans-serif;
+    --font-body: 'Barlow Semi Condensed', 'Helvetica Neue', sans-serif;
+    --font-mono: 'Roboto Mono', 'Courier New', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-weight: 400;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ====== HERO — CINEMATIC FULL VIEWPORT ====== */
+  .hero {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 640px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    background: url('public/images/doh/hero-banner.jpg') center/cover no-repeat;
+    filter: brightness(0.25) saturate(0.7);
+    transform: scale(1.05);
+  }
+
+  .hero__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(10,10,10,0.5) 0%,
+      rgba(10,10,10,0.2) 40%,
+      rgba(10,10,10,0.6) 80%,
+      rgba(10,10,10,0.95) 100%
+    );
+  }
+
+  .hero__content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 24px;
+  }
+
+  .hero__label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 32px;
+  }
+
+  .hero__route {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 24px;
+  }
+
+  .hero__iata {
+    font-family: var(--font-display);
+    font-size: 96px;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--white);
+  }
+
+  @media (min-width: 768px) {
+    .hero__iata { font-size: 140px; }
+  }
+
+  .hero__route-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 24px;
+    position: relative;
+  }
+
+  .hero__route-line::before {
+    content: '';
+    display: block;
+    width: 120px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold), var(--gold-dim));
+  }
+
+  @media (min-width: 768px) {
+    .hero__route-line::before { width: 200px; }
+  }
+
+  .hero__transit-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--gold);
+    margin-top: -7px;
+    box-shadow: 0 0 20px var(--gold), 0 0 40px rgba(255,184,0,0.3);
+  }
+
+  .hero__transit-label {
+    font-family: var(--font-display);
+    font-size: 20px;
+    color: var(--gold);
+    margin-top: 6px;
+    letter-spacing: 0.05em;
+  }
+
+  .hero__subtitle {
+    font-family: var(--font-body);
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--gray-400);
+    letter-spacing: 0.02em;
+    margin-top: 8px;
+  }
+
+  .hero__meta {
+    margin-top: 48px;
+    display: flex;
+    gap: 48px;
+    justify-content: center;
+  }
+
+  .hero__meta-item {
+    text-align: center;
+  }
+
+  .hero__meta-value {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .hero__meta-label {
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 4px;
+  }
+
+  .hero__scroll {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gray-600);
+  }
+
+  /* ====== GOLD DIVIDER ====== */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .divider--thick {
+    height: 2px;
+    background: linear-gradient(90deg, transparent 5%, var(--gold) 30%, var(--gold) 70%, transparent 95%);
+  }
+
+  /* ====== SECTION CONTAINER ====== */
+  .section {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 64px 24px;
+  }
+
+  .section__title {
+    font-family: var(--font-display);
+    font-size: 48px;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .section__subtitle {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    margin-bottom: 40px;
+  }
+
+  /* ====== TIMELINE STEPS ====== */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+
+  .step {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 0;
+    min-height: 100px;
+  }
+
+  .step__number-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 4px;
+  }
+
+  .step__number {
+    font-family: var(--font-display);
+    font-size: 56px;
+    line-height: 1;
+    color: var(--gold);
+  }
+
+  .step__line {
+    flex: 1;
+    width: 2px;
+    background: var(--gray-800);
+    margin-top: 8px;
+  }
+
+  .step__content {
+    border-left: 4px solid var(--gold);
+    padding: 8px 0 32px 24px;
+  }
+
+  .step__title {
+    font-family: var(--font-body);
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .step__desc {
+    font-size: 15px;
+    font-weight: 300;
+    color: var(--gray-400);
+    line-height: 1.5;
+  }
+
+  .step__time {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--gold);
+    margin-top: 8px;
+  }
+
+  /* ====== QUEUE & TIME CARDS ====== */
+  .cards { display: flex; flex-direction: column; gap: 2px; }
+
+  .card {
+    background: var(--gray-800);
+    border-left: 4px solid var(--gold);
+    padding: 24px 28px;
+  }
+
+  .card__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+
+  .card__label {
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gray-400);
+  }
+
+  .card__value {
+    font-family: var(--font-mono);
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .card__unit {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--gray-400);
+    margin-left: 4px;
+  }
+
+  /* ====== TIME BUDGET BARS ====== */
+  .budget-bar {
+    margin-top: 16px;
+  }
+
+  .budget-bar__track {
+    width: 100%;
+    height: 12px;
+    background: var(--gray-800);
+    border: 1px solid #2A2A2A;
+    overflow: hidden;
+  }
+
+  .budget-bar__fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), #FFCC33);
+    transition: width 0.3s ease;
+  }
+
+  .budget-bar__labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--gray-400);
+  }
+
+  /* ====== BAGGAGE VERDICT ====== */
+  .verdict {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 24px 28px;
+    background: var(--gray-800);
+    border-left: 4px solid var(--emerald);
+  }
+
+  .verdict__icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--emerald);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 24px;
+    color: var(--black);
+    flex-shrink: 0;
+  }
+
+  .verdict__text {
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .verdict__text strong {
+    color: var(--emerald);
+    font-weight: 700;
+  }
+
+  .verdict__text span {
+    display: block;
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--gray-400);
+    margin-top: 2px;
+  }
+
+  /* ====== PHOTO STRIP ====== */
+  .photo-strip {
+    width: 100%;
+    overflow: hidden;
+    margin: 0;
+  }
+
+  .photo-strip img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    filter: brightness(0.6) saturate(0.8);
+    display: block;
+  }
+
+  /* ====== FOOTER ====== */
+  .footer {
+    text-align: center;
+    padding: 48px 24px 64px;
+  }
+
+  .footer__brand {
+    font-family: var(--font-display);
+    font-size: 28px;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+  }
+
+  .footer__tagline {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gray-600);
+    margin-top: 8px;
+  }
+
+  .footer__offline {
+    margin-top: 24px;
+    font-size: 12px;
+    color: var(--gray-600);
+    font-weight: 300;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HERO: CINEMATIC FULL VIEWPORT ===== -->
+<section class="hero">
+  <div class="hero__bg"></div>
+  <div class="hero__overlay"></div>
+  <div class="hero__content">
+    <p class="hero__label">FlyAI Transit Guide</p>
+    <div class="hero__route">
+      <span class="hero__iata">PVG</span>
+      <div class="hero__route-line">
+        <div class="hero__transit-dot"></div>
+        <span class="hero__transit-label">DOH</span>
+      </div>
+      <span class="hero__iata">LHR</span>
+    </div>
+    <p class="hero__subtitle">哈马德国际机场 中转指南</p>
+    <div class="hero__meta">
+      <div class="hero__meta-item">
+        <div class="hero__meta-value">3h 20m</div>
+        <div class="hero__meta-label">转机时间</div>
+      </div>
+      <div class="hero__meta-item">
+        <div class="hero__meta-value">4</div>
+        <div class="hero__meta-label">步骤</div>
+      </div>
+      <div class="hero__meta-item">
+        <div class="hero__meta-value">T1</div>
+        <div class="hero__meta-label">航站楼</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero__scroll">Scroll to begin</div>
+</section>
+
+<div class="divider--thick"></div>
+
+<!-- ===== TRANSIT STEPS ===== -->
+<section class="section">
+  <h2 class="section__title">TRANSIT STEPS</h2>
+  <p class="section__subtitle">你的中转路线 &mdash; 四步到达登机口</p>
+
+  <div class="timeline">
+    <div class="step">
+      <div class="step__number-col">
+        <span class="step__number">01</span>
+        <div class="step__line"></div>
+      </div>
+      <div class="step__content">
+        <h3 class="step__title">下机 &amp; 跟随 Transfer 标识</h3>
+        <p class="step__desc">抵达 C 航站楼后，沿紫色 "Connection Flights" 标识步行。不需要提取行李。</p>
+        <p class="step__time">~ 5 min</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step__number-col">
+        <span class="step__number">02</span>
+        <div class="step__line"></div>
+      </div>
+      <div class="step__content">
+        <h3 class="step__title">中转安检</h3>
+        <p class="step__desc">通过专用中转旅客安检通道。液体、电子设备需取出。高峰期排队约 15-25 分钟。</p>
+        <p class="step__time">~ 20 min</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step__number-col">
+        <span class="step__number">03</span>
+        <div class="step__line"></div>
+      </div>
+      <div class="step__content">
+        <h3 class="step__title">前往登机口</h3>
+        <p class="step__desc">安检后进入免税区。查看航班信息屏确认登机口（可能变更）。步行至目标登机口。</p>
+        <p class="step__time">~ 15 min</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step__number-col">
+        <span class="step__number">04</span>
+        <div class="step__line"></div>
+      </div>
+      <div class="step__content">
+        <h3 class="step__title">候机 &amp; 登机</h3>
+        <p class="step__desc">建议提前 45 分钟到达登机口。可利用等待时间探索免税店或贵宾室。</p>
+        <p class="step__time">~ 45 min buffer</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== PHOTO STRIP ===== -->
+<div class="photo-strip">
+  <img src="public/images/doh/departures.jpg" alt="Hamad departures">
+</div>
+
+<div class="divider"></div>
+
+<!-- ===== QUEUE TIMES & TIME BUDGET ===== -->
+<section class="section">
+  <h2 class="section__title">QUEUE INTEL</h2>
+  <p class="section__subtitle">实时排队预估 &mdash; 基于历史数据</p>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card__header">
+        <span class="card__label">中转安检</span>
+        <div>
+          <span class="card__value">18</span>
+          <span class="card__unit">min</span>
+        </div>
+      </div>
+      <div class="budget-bar">
+        <div class="budget-bar__track">
+          <div class="budget-bar__fill" style="width: 60%"></div>
+        </div>
+        <div class="budget-bar__labels">
+          <span>低峰 8min</span>
+          <span>当前预估</span>
+          <span>高峰 35min</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__header">
+        <span class="card__label">护照查验</span>
+        <div>
+          <span class="card__value">5</span>
+          <span class="card__unit">min</span>
+        </div>
+      </div>
+      <div class="budget-bar">
+        <div class="budget-bar__track">
+          <div class="budget-bar__fill" style="width: 25%"></div>
+        </div>
+        <div class="budget-bar__labels">
+          <span>低峰 2min</span>
+          <span>当前预估</span>
+          <span>高峰 15min</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== TIME BUDGET ===== -->
+<section class="section">
+  <h2 class="section__title">TIME BUDGET</h2>
+  <p class="section__subtitle">200 分钟转机时间分配</p>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card__header">
+        <span class="card__label">下机 + 步行</span>
+        <span class="card__value" style="font-size: 32px;">20<span class="card__unit">min</span></span>
+      </div>
+      <div class="budget-bar">
+        <div class="budget-bar__track">
+          <div class="budget-bar__fill" style="width: 10%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card__header">
+        <span class="card__label">安检 + 查验</span>
+        <span class="card__value" style="font-size: 32px;">25<span class="card__unit">min</span></span>
+      </div>
+      <div class="budget-bar">
+        <div class="budget-bar__track">
+          <div class="budget-bar__fill" style="width: 12.5%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card__header">
+        <span class="card__label">步行至登机口</span>
+        <span class="card__value" style="font-size: 32px;">15<span class="card__unit">min</span></span>
+      </div>
+      <div class="budget-bar">
+        <div class="budget-bar__track">
+          <div class="budget-bar__fill" style="width: 7.5%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="border-left-color: var(--emerald);">
+      <div class="card__header">
+        <span class="card__label">自由时间（购物/休息）</span>
+        <span class="card__value" style="font-size: 32px; color: var(--emerald);">140<span class="card__unit">min</span></span>
+      </div>
+      <div class="budget-bar">
+        <div class="budget-bar__track">
+          <div class="budget-bar__fill" style="width: 70%; background: linear-gradient(90deg, var(--emerald), #4CAF50);"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== BAGGAGE ===== -->
+<section class="section">
+  <h2 class="section__title">BAGGAGE</h2>
+  <p class="section__subtitle">行李直挂状态</p>
+
+  <div class="verdict">
+    <div class="verdict__icon">OK</div>
+    <div class="verdict__text">
+      <strong>行李直挂至 LHR</strong>
+      <span>同一航司联程票，行李自动转运，无需在 DOH 提取。请保留行李票据。</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider--thick"></div>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="footer__brand">FLYAI TRANSIT</div>
+  <div class="footer__tagline">Your journey, intelligently guided</div>
+  <p class="footer__offline">此页面支持离线查看 &middot; 数据更新于 2026-04-10</p>
+</footer>
+
+</body>
+</html>

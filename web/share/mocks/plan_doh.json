@@ -1,0 +1,225 @@
+{
+  "plan_id": "doh-demo",
+  "created_at": "2026-04-15T10:00:00Z",
+  "expires_at": "2026-04-16T10:00:00Z",
+  "source_type": "rule",
+  "source_url": null,
+  "fetched_at": "2026-04-15T10:00:00Z",
+  "transit_airport": {
+    "iata": "DOH",
+    "name": "哈马德国际机场",
+    "name_en": "Hamad International Airport",
+    "has_single_terminal": true,
+    "concourses": ["A", "B", "C", "D", "E"],
+    "mct_international_minutes": 60,
+    "baggage_note": "卡塔尔哈马德机场为单航站楼设计，转机无需入境，行李可直挂",
+    "source_type": "rule",
+    "source_url": "https://dohahamadairport.com/",
+    "fetched_at": "2026-04-10T00:00:00Z"
+  },
+  "inbound_flight": {
+    "flight_iata": "QR123",
+    "airline_iata": "QR",
+    "airline_name": "Qatar Airways",
+    "departure_iata": "PVG",
+    "arrival_iata": "DOH",
+    "departure_gate": null,
+    "arrival_gate": "C18",
+    "status": "active",
+    "delay_minutes": 20,
+    "source_type": "rule",
+    "source_url": "https://aviationstack.com",
+    "fetched_at": "2026-04-15T10:00:00Z"
+  },
+  "outbound_flight": {
+    "flight_iata": "QR456",
+    "airline_iata": "QR",
+    "airline_name": "Qatar Airways",
+    "departure_iata": "DOH",
+    "arrival_iata": "LHR",
+    "departure_gate": "B12",
+    "status": "scheduled",
+    "source_type": "rule",
+    "source_url": "https://aviationstack.com",
+    "fetched_at": "2026-04-15T10:00:00Z"
+  },
+  "transit_duration_minutes": 180,
+  "immigration": {
+    "required": false,
+    "reason": "DOH 哈马德机场转机无需入境，设有 airside 转机通道",
+    "source_type": "rule",
+    "source_url": "https://dohahamadairport.com/airport-guide/at-the-airport/connections",
+    "fetched_at": "2026-04-10T00:00:00Z"
+  },
+  "baggage_decision": {
+    "verdict": "likely_through",
+    "reason": "行李小票终点为 LHR（最终目的地），同航司 QR 联程票，行李将自动直挂",
+    "judgment_level": 1,
+    "how_to_confirm": "查看行李小票上最后一个三字码是否为 LHR；若为 DOH 则需在转机行李转盘取出再托运",
+    "tag_destination": "LHR",
+    "is_interline": false,
+    "source_type": "rule",
+    "source_url": null,
+    "fetched_at": null
+  },
+  "visa_check": {
+    "verdict": "twov_eligible",
+    "summary": "中国护照持有人可享 96 小时卡塔尔过境免签",
+    "conditions": ["持有效护照", "持已确认的续程机票", "停留不超过 96 小时"],
+    "confidence": "medium",
+    "disclaimer": "请以航司柜台/机场官方/出入境管理部门为准",
+    "source_type": "rule",
+    "source_url": "https://www.moi.gov.qa/",
+    "fetched_at": "2026-04-01T00:00:00Z"
+  },
+  "needs_terminal_change": false,
+  "time_pressure": "normal",
+  "mct": {
+    "mct_minutes": 60,
+    "actual_need_minutes": 55,
+    "transit_duration_minutes": 180,
+    "buffer_minutes": 125,
+    "time_pressure": "relaxed",
+    "source_type": "rule",
+    "source_url": "https://dohahamadairport.com/",
+    "fetched_at": "2026-04-10T00:00:00Z"
+  },
+  "steps": [
+    {
+      "step_number": 1,
+      "title": "下机后跟随 Transfer 指示牌",
+      "description": "从 C18 号门下机后，跟随头顶蓝色指示牌【Transfer / Connections】方向前行，勿走【Arrivals / Immigration】通道",
+      "estimated_minutes": 5,
+      "follow_signs": "Transfer / Connections",
+      "common_mistake": "不要误走 Arrivals / Immigration 方向，否则需出境再重新安检",
+      "needs": ["护照", "后段登机牌"],
+      "image_key": "arrivals",
+      "source_type": "rule",
+      "source_url": null,
+      "fetched_at": null
+    },
+    {
+      "step_number": 2,
+      "title": "通过转机安检",
+      "description": "进入转机专用安检通道，将电子设备、液体取出放入托盘。DOH 安检通常较快，预计 10-15 分钟",
+      "estimated_minutes": 15,
+      "follow_signs": "Security / Transfer Security",
+      "common_mistake": "记得提前将随身携带的液体（100ml 以内）装入透明袋",
+      "needs": ["护照", "登机牌"],
+      "image_key": "security",
+      "source_type": "experience",
+      "source_url": null,
+      "fetched_at": null
+    },
+    {
+      "step_number": 3,
+      "title": "前往 B Concourse 候机楼",
+      "description": "安检后，从 C 区步行或乘坐内部接驳车前往 B 区（约 10 分钟步行）。注意：B12 登机口在 B 区中段",
+      "estimated_minutes": 12,
+      "follow_signs": "Concourse B / B Gates",
+      "common_mistake": "DOH 免税区较大，容易迷路。建议紧跟头顶指示牌，不要在 Duty Free 逗留过久",
+      "needs": ["登机牌"],
+      "image_key": "departures",
+      "source_type": "rule",
+      "source_url": null,
+      "fetched_at": null
+    },
+    {
+      "step_number": 4,
+      "title": "抵达 B12 登机口候机",
+      "description": "到达 B12 登机口后可在座位区等候。建议提前 45 分钟抵达。QR456 预计 14:30 开始登机",
+      "estimated_minutes": 5,
+      "follow_signs": "Gate B12",
+      "common_mistake": null,
+      "needs": ["登机牌"],
+      "image_key": "gate",
+      "source_type": "rule",
+      "source_url": null,
+      "fetched_at": null
+    }
+  ],
+  "rush_steps": [
+    {
+      "step_number": 1,
+      "title": "落地前请求优先下机",
+      "description": "落地前 20 分钟告知乘务员你有紧张的转机，请求靠前座位旅客先行离机。多数乘务员会广播协助",
+      "estimated_minutes": 3,
+      "image_key": "arrivals",
+      "source_type": "experience",
+      "source_url": null,
+      "fetched_at": null
+    },
+    {
+      "step_number": 2,
+      "title": "快速通过转机安检",
+      "description": "走最短安检队伍，提前将电脑和液体取出。若有优先通道（卡塔尔航空商务/白金）优先使用",
+      "estimated_minutes": 10,
+      "image_key": "security",
+      "source_type": "experience",
+      "source_url": null,
+      "fetched_at": null
+    },
+    {
+      "step_number": 3,
+      "title": "快步或跑步前往 B 区",
+      "description": "DOH C 区到 B 区步行约 10 分钟。跟随指示牌，途中如有内部摆渡车请优先乘坐",
+      "estimated_minutes": 12,
+      "image_key": "departures",
+      "source_type": "rule",
+      "source_url": null,
+      "fetched_at": null
+    },
+    {
+      "step_number": 4,
+      "title": "到达 B12 时出示登机牌",
+      "description": "若已过 T-20 分钟但登机口未关闭，出示登机牌并告知工作人员紧急转机情况",
+      "estimated_minutes": 5,
+      "image_key": "gate",
+      "source_type": "experience",
+      "source_url": null,
+      "fetched_at": null
+    }
+  ],
+  "queues": [
+    {
+      "checkpoint": "security",
+      "level": "medium",
+      "wait_minutes": 15,
+      "signal_type": "flightqueue",
+      "summary": "转机安检预计等待约 15 分钟（中等繁忙）",
+      "source_type": "rule",
+      "source_url": "https://flightqueue.com/airport/DOH",
+      "fetched_at": "2026-04-15T10:00:00Z"
+    },
+    {
+      "checkpoint": "immigration",
+      "level": "low",
+      "wait_minutes": 0,
+      "signal_type": "rule",
+      "summary": "无需入境，转机通道无排队",
+      "source_type": "rule",
+      "source_url": null,
+      "fetched_at": null
+    }
+  ],
+  "concourse_mapping": {
+    "gate": "C18",
+    "concourse": "C",
+    "gate_number": 18,
+    "is_range": false
+  },
+  "cards": [
+    {"card_type": "conclusion", "title": "一句话结论", "visible": true, "data": {}},
+    {"card_type": "step_flow", "title": "分步转机指引", "visible": true, "data": {}},
+    {"card_type": "airport_map", "title": "航站楼地图", "visible": true, "data": {}},
+    {"card_type": "queue", "title": "排队情况", "visible": true, "data": {}},
+    {"card_type": "time_budget", "title": "时间预算", "visible": true, "data": {}},
+    {"card_type": "baggage", "title": "行李直挂判断", "visible": true, "data": {}},
+    {"card_type": "offline_pack", "title": "离线信息包", "visible": true, "data": {}}
+  ],
+  "queue_data_available": true,
+  "airline_hotline": "+974 4023 0000",
+  "airport_info_desk": "到达厅问讯台 / 转机安检旁服务台",
+  "free_wifi": "HIA Free WiFi（无需密码，全航站楼覆盖）",
+  "share_url": "https://transit.fly.ai/plan/doh-demo"
+}

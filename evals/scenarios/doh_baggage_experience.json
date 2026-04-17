@@ -1,0 +1,43 @@
+{
+  "_meta": {
+    "name": "doh_baggage_experience",
+    "description": "Non-through-checked baggage with QR+LH separate-ticket — source_type should be 'rule' (ticket structure) not 'experience'",
+    "mode": "baggage"
+  },
+  "command": ["baggage", "--in", "QR123", "--out", "LH456", "--via", "DOH", "--separate-ticket"],
+  "assertions": [
+    {
+      "id": "verdict_recheck",
+      "description": "Separate-ticket QR+LH at DOH should be recheck_required",
+      "path": "verdict",
+      "op": "equals",
+      "value": "recheck_required"
+    },
+    {
+      "id": "source_type_rule",
+      "description": "Ticket-structure judgment must use source_type 'rule', not 'experience'",
+      "path": "source_type",
+      "op": "equals",
+      "value": "rule"
+    },
+    {
+      "id": "judgment_level_present",
+      "description": "judgment_level must be 1, 2, or 3",
+      "path": "judgment_level",
+      "op": "in",
+      "value": [1, 2, 3]
+    },
+    {
+      "id": "how_to_confirm_present",
+      "description": "how_to_confirm must be a non-empty string",
+      "path": "how_to_confirm",
+      "op": "non_empty_str"
+    },
+    {
+      "id": "reason_present",
+      "description": "reason field must be non-empty",
+      "path": "reason",
+      "op": "non_empty_str"
+    }
+  ]
+}

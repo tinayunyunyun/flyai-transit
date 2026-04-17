@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlyAI Transit — 商业计划书 · 5 min Pitch</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+
+  :root {
+    --bg: #fafbfd;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --green: #059669;
+    --green-light: #ecfdf5;
+    --amber: #d97706;
+    --amber-light: #fffbeb;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --border: #e2e8f0;
+    --slide-max: 1100px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; scroll-snap-type: y mandatory; }
+
+  body {
+    font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Navigation ── */
+  .nav {
+    position: fixed;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .nav-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .nav-dot:hover, .nav-dot.active {
+    background: var(--accent);
+    transform: scale(1.4);
+  }
+
+  .nav-dot::after {
+    content: attr(data-label);
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--muted);
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+    font-family: 'Noto Sans SC', sans-serif;
+  }
+
+  .nav-dot:hover::after { opacity: 1; }
+
+  /* ── Slide Base ── */
+  .slide {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 80px;
+    scroll-snap-align: start;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide-inner {
+    max-width: var(--slide-max);
+    width: 100%;
+    animation: fadeUp 0.6s ease-out;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Slide 0: Cover ── */
+  .slide-cover {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 40%, #1e40af 100%);
+    color: white;
+    text-align: center;
+    position: relative;
+  }
+
+  .slide-cover::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 30% 50%, rgba(59,130,246,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 80%, rgba(16,185,129,0.1) 0%, transparent 50%);
+    animation: bgPulse 8s ease-in-out infinite;
+  }
+
+  @keyframes bgPulse {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.05) rotate(2deg); }
+  }
+
+  .cover-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 100px;
+    padding: 6px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    position: relative;
+  }
+
+  .cover-title {
+    font-size: 56px;
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 20px;
+    position: relative;
+    letter-spacing: -0.02em;
+  }
+
+  .cover-title span {
+    background: linear-gradient(135deg, #60a5fa, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .cover-sub {
+    font-size: 20px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.7);
+    max-width: 600px;
+    margin: 0 auto 48px;
+    position: relative;
+    line-height: 1.6;
+  }
+
+  .cover-meta {
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    position: relative;
+  }
+
+  /* ── Typography ── */
+  .slide-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .slide-title {
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+  }
+
+  .slide-subtitle {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 700px;
+    margin-bottom: 48px;
+    line-height: 1.6;
+  }
+
+  /* ── Cards Grid ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    transition: all 0.3s;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+  }
+
+  .card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .card-desc {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ── Stat Cards ── */
+  .stat-row {
+    display: flex;
+    gap: 20px;
+    margin: 32px 0;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+    flex: 1;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 40px;
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-num.green { color: var(--green); }
+  .stat-num.amber { color: var(--amber); }
+  .stat-num.red { color: var(--red); }
+
+  .stat-label {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* ── Flow Diagram ── */
+  .flow-box {
+    background: #0f172a;
+    border-radius: 16px;
+    padding: 32px;
+    margin: 24px 0;
+    color: #e2e8f0;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 13.5px;
+    line-height: 2;
+    overflow-x: auto;
+  }
+
+  .flow-green { color: #34d399; }
+  .flow-yellow { color: #fbbf24; }
+  .flow-gray { color: #94a3b8; }
+  .flow-red { color: #f87171; }
+  .flow-blue { color: #60a5fa; }
+
+  /* ── Badge ── */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-amber { background: var(--amber-light); color: var(--amber); }
+  .badge-blue { background: var(--accent-light); color: var(--accent); }
+  .badge-red { background: var(--red-light); color: var(--red); }
+
+  /* ── Table ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin: 20px 0;
+  }
+
+  thead tr {
+    border-bottom: 2px solid var(--border);
+  }
+
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 700;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: top;
+  }
+
+  tbody tr:hover { background: #fafbfd; }
+
+  /* ── Geo Map ── */
+  .geo-container {
+    background: #0f172a;
+    border-radius: 20px;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+    margin: 24px 0;
+  }
+
+  .geo-map {
+    width: 100%;
+    height: 380px;
+    position: relative;
+  }
+
+  .geo-point {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #3b82f6;
+    box-shadow: 0 0 20px rgba(59,130,246,0.6);
+    animation: geoPointPulse 2s ease-in-out infinite;
+    z-index: 2;
+  }
+
+  .geo-point.hub {
+    width: 18px;
+    height: 18px;
+    background: #f59e0b;
+    box-shadow: 0 0 30px rgba(245,158,11,0.7);
+    animation: geoHubPulse 1.5s ease-in-out infinite;
+  }
+
+  .geo-point.dest {
+    background: #10b981;
+    box-shadow: 0 0 20px rgba(16,185,129,0.6);
+  }
+
+  @keyframes geoPointPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+  }
+
+  @keyframes geoHubPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 30px rgba(245,158,11,0.7); }
+    50% { transform: scale(1.5); box-shadow: 0 0 50px rgba(245,158,11,0.5); }
+  }
+
+  .geo-label {
+    position: absolute;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.8);
+    white-space: nowrap;
+    z-index: 3;
+    letter-spacing: 0.05em;
+  }
+
+  .geo-label.hub-label { color: #fbbf24; font-size: 13px; }
+
+  .geo-route {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  .geo-route path {
+    fill: none;
+    stroke-width: 1.5;
+    stroke-dasharray: 6 4;
+    animation: routeDash 20s linear infinite;
+  }
+
+  .route-inbound { stroke: rgba(59,130,246,0.5); }
+  .route-outbound { stroke: rgba(16,185,129,0.4); }
+
+  @keyframes routeDash {
+    to { stroke-dashoffset: -200; }
+  }
+
+  .geo-legend {
+    display: flex;
+    gap: 24px;
+    margin-top: 20px;
+    justify-content: center;
+  }
+
+  .geo-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+  }
+
+  .geo-legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  /* ── Comparison Block ── */
+  .compare-row {
+    display: grid;
+    grid-template-columns: 1fr 40px 1fr;
+    gap: 0;
+    align-items: center;
+    margin: 32px 0;
+  }
+
+  .compare-card {
+    border-radius: 16px;
+    padding: 28px;
+  }
+
+  .compare-card.before {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+  }
+
+  .compare-card.after {
+    background: var(--green-light);
+    border: 1px solid #a7f3d0;
+  }
+
+  .compare-vs {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--muted);
+  }
+
+  /* ── Pipeline / Steps ── */
+  .pipeline {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    margin: 32px 0;
+  }
+
+  .pipeline-step {
+    flex: 1;
+    padding: 20px 16px;
+    text-align: center;
+    border-radius: 12px;
+    position: relative;
+  }
+
+  .pipeline-step .step-num {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .pipeline-step .step-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .pipeline-step .step-desc {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .pipeline-arrow {
+    align-self: center;
+    color: #cbd5e1;
+    font-size: 20px;
+    padding: 0 4px;
+  }
+
+  /* ── Callout ── */
+  .callout {
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 20px 0;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .callout-blue { background: var(--accent-light); border-left: 4px solid var(--accent); color: #1e40af; }
+  .callout-green { background: var(--green-light); border-left: 4px solid var(--green); color: #065f46; }
+  .callout-amber { background: var(--amber-light); border-left: 4px solid var(--amber); color: #92400e; }
+
+  /* ── Vibe Section ── */
+  .vibe-metric {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .vibe-metric:last-child { border-bottom: none; }
+
+  .vibe-bar-track {
+    flex: 1;
+    height: 8px;
+    background: #f1f5f9;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .vibe-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    animation: barFill 1.5s ease-out;
+  }
+
+  @keyframes barFill {
+    from { width: 0; }
+  }
+
+  .vibe-label {
+    width: 140px;
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .vibe-value {
+    width: 80px;
+    text-align: right;
+    font-size: 14px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* ── Quote ── */
+  .quote-block {
+    border-left: 4px solid var(--accent);
+    padding: 20px 28px;
+    background: var(--accent-light);
+    border-radius: 0 12px 12px 0;
+    margin: 24px 0;
+  }
+
+  .quote-text {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1e40af;
+    line-height: 1.5;
+  }
+
+  /* ── Cards Section ── */
+  .product-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: 24px 0;
+  }
+
+  .p-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+
+  .p-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    border-color: var(--accent);
+  }
+
+  .p-card-icon { font-size: 28px; margin-bottom: 10px; }
+  .p-card-name { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .p-card-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+  /* ── Timeline ── */
+  .timeline {
+    position: relative;
+    padding-left: 40px;
+    margin: 24px 0;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent), var(--green));
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 24px;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -29px;
+    top: 6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+  }
+
+  .timeline-phase {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .timeline-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .timeline-desc {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ── Footer ── */
+  .slide-footer {
+    position: absolute;
+    bottom: 24px;
+    left: 80px;
+    right: 80px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .slide { padding: 40px 24px; }
+    .cover-title { font-size: 36px; }
+    .slide-title { font-size: 28px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .product-cards { grid-template-columns: 1fr 1fr; }
+    .nav { display: none; }
+    .geo-map { height: 260px; }
+    .compare-row { grid-template-columns: 1fr; gap: 16px; }
+    .compare-vs { display: none; }
+    .stat-row { flex-direction: column; }
+  }
+
+  /* ── Highlight ── */
+  mark {
+    background: linear-gradient(120deg, rgba(59,130,246,0.15) 0%, rgba(16,185,129,0.15) 100%);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  strong.accent { color: var(--accent); }
+  strong.green { color: var(--green); }
+
+  /* ── Slide page indicator ── */
+  .page-num {
+    position: absolute;
+    bottom: 28px;
+    right: 80px;
+    font-size: 12px;
+    color: #cbd5e1;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation Dots -->
+<nav class="nav" id="navDots">
+  <button class="nav-dot active" data-label="封面" onclick="goSlide(0)"></button>
+  <button class="nav-dot" data-label="痛点" onclick="goSlide(1)"></button>
+  <button class="nav-dot" data-label="定位" onclick="goSlide(2)"></button>
+  <button class="nav-dot" data-label="产品力" onclick="goSlide(3)"></button>
+  <button class="nav-dot" data-label="信任架构" onclick="goSlide(4)"></button>
+  <button class="nav-dot" data-label="地理战略" onclick="goSlide(5)"></button>
+  <button class="nav-dot" data-label="Vibe工程" onclick="goSlide(6)"></button>
+  <button class="nav-dot" data-label="分发策略" onclick="goSlide(7)"></button>
+  <button class="nav-dot" data-label="路线图" onclick="goSlide(8)"></button>
+  <button class="nav-dot" data-label="总结" onclick="goSlide(9)"></button>
+</nav>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- SLIDE 0: COVER                              -->
+<!-- ════════════════════════════════════════════ -->
+<section class="slide slide-cover" id="slide-0">
+  <div class="slide-inner" style="position:relative;">
+    <div class="cover-badge">Business Plan · 2026 Q2</div>
+    <h1 class="cover-title">
+      FlyAI <span>Transit</span>
+    </h1>
+    <p class="cover-sub">
+      给首次出境的中国旅客，一个<strong>诚实、可视、可分享</strong>的国际中转行动方案。
+    </p>
+    <div class="cover-meta">
+      <span>flyai-transit v3 · mossy-drifting-lecun</span>
+      <span>Phase 1 MVP · 10-14 天</span>
+      <span>AI-native 全栈产品</span>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- SLIDE 1: PROBLEM                            -->
+<!-- ════════════════════════════════════════════ -->
+<section class="slide" id="slide-1">
+  <div class="slide-inner">
+    <div class="slide-label">01 / 痛点与机会</div>
+    <h2 class="slide-title">1.5 亿中国出境旅客<br>中转环节是<mark>最大信息黑洞</mark></h2>
+    <p class="slide-subtitle">
+      机票比价已经成熟，但"多哈转机 1 小时够不够""行李要不要重新托运""过境免签到底行不行"——这些高风险决策，至今没有一个靠谱的中文产品回答。
+    </p>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-icon" style="background:#fef2f2;">😰</div>
+        <div class="card-title">信息碎片化</div>
+        <div class="card-desc">签证政策散落在外交部、使领馆、IATA Timatic；行李规则在航司官网深处；排队情况只有小红书零散帖子。旅客需要拼凑 5+ 个信息源才能做一个决策。</div>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#fffbeb;">🤖</div>
+        <div class="card-title">AI 幻觉高危</div>
+        <div class="card-desc">GPT/通义 对"日本 Shore Pass 能不能转机用"这类问题会自信地给出<strong>完全错误</strong>的答案。签证/入境信息的 AI 幻觉后果是被遣返，不是看错天气。</div>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#eff6ff;">📱</div>
+        <div class="card-title">无可视化产品</div>
+        <div class="card-desc">现有解决方案要么是纯文字 Markdown，要么是论坛帖子。没有一个产品能像 Flightradar24 对航班追踪那样，把中转体验<strong>可视化 + 可分享</strong>。</div>
+      </div>
+    </div>
+
+    <div class="stat-row" style="margin-top:32px;">
+      <div class="stat-card">
+        <div class="stat-num red">77%</div>
+        <div class="stat-label">无 Skill 辅助时 AI 中转建议准确率</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num green">100%</div>
+        <div class="stat-label">有 Skill + 规则约束后准确率</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num amber">0</div>
+        <div class="stat-label">市场上现有的中文可视化中转产品</div>
+      </div>
+    </div>
+
+    <div class="page-num">01 / 10</div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- SLIDE 2: POSITIONING                        -->
+<!-- ════════════════════════════════════════════ -->
+<section class="slide" id="slide-2">
+  <div class="slide-inner">
+    <div class="slide-label">02 / 产品定位</div>
+    <h2 class="slide-title">不做"更聪明的助手"<br>做<mark>中转信息的诚实搜索引擎</mark></h2>
+
+    <div class="quote-block">
+      <div class="quote-text">
+        "给首次出境、即将转机的中国旅客，一个诚实 + 可视 + 可分享的中转行动方案。"
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:36px;">
+      <div class="card" style="border-top: 3px solid var(--green);">
+        <div class="card-title" style="color:var(--green);">诚实 Honest</div>
+        <div class="card-desc">
+          <strong>规则类信息走白名单，经验类信息走 curated 语料，不知道就说"请问柜台"。</strong><br><br>
+          每条信息标注来源层级：<br>
+          <span class="badge badge-green">规则</span> 官方 API / 白名单<br>
+          <span class="badge badge-amber">经验</span> 真实旅客反馈<br>
+          <span class="badge" style="background:#f1f5f9;color:#94a3b8;">未知</span> 请以柜台为准
+        </div>
+      </div>
+      <div class="card" style="border-top: 3px solid var(--accent);">
+        <div class="card-title" style="color:var(--accent);">可视 Visual</div>
+        <div class="card-desc">
+          <strong>响应式网页，7 张信息卡片 + 精心设计的动效。</strong><br><br>
+          不是纯文字 Markdown，而是可以直接给不懂技术的家人看的网页。浅色主题、动效克制有意义、移动端优先。
+        </div>
+      </div>
+      <div class="card" style="border-top: 3px solid var(--amber);">
+        <div class="card-title" style="color:var(--amber);">可分享 Shareable</div>
+        <div class="card-desc">
+          <strong>/plan/{id} 独立链接，24h 过期。</strong><br><br>
+          一键截图分享到微信/小红书。每张卡片支持单独截图。中转方案不再是"只有我能看到"的对话记录。
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-blue" style="margin-top:32px;">
+      <strong>核心差异化</strong>：我们不做通用旅行助手，只做国际中转这一个场景。深度 > 广度。用准确性和可视化建立信任壁垒。
+    </div>
+
+    <div class="page-num">02 / 10</div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- SLIDE 3: PRODUCT POWER                      -->
+<!-- ════════════════════════════════════════════ -->
+<section class="slide" id="slide-3">
+  <div class="slide-inner">
+    <div class="slide-label">03 / 产品力</div>
+    <h2 class="slide-title">7+1 张卡片<br>覆盖中转全链路决策</h2>
+    <p class="slide-subtitle">每张卡片对应一个旅客必须做的决策，从落地到登机，不遗漏、不冗余。</p>
+
+    <div class="product-cards">
+      <div class="p-card">
+        <div class="p-card-icon">📋</div>
+        <div class="p-card-name">结论卡</div>
+        <div class="p-card-desc">一句话结论 + 时间压力标签，呼吸脉冲动效</div>
+      </div>
+      <div class="p-card">
+        <div class="p-card-icon">🚶</div>
+        <div class="p-card-name">分步动线卡</div>
+        <div class="p-card-desc">每步子卡横向滚动，路径虚线绘制动画</div>
+      </div>
+      <div class="p-card">
+        <div class="p-card-icon">🗺️</div>
+        <div class="p-card-name">航站楼地图</div>
+        <div class="p-card-desc">ifly 地图 + SVG 路径动画 + parallax</div>
+      </div>
+      <div class="p-card">
+        <div class="p-card-icon">👥</div>
+        <div class="p-card-name">排队情况</div>
+        <div class="p-card-desc">实时数据 + 数字跳动 count-up 动画</div>
+      </div>
+      <div class="p-card">
+        <div class="p-card-icon">⏱️</div>
+        <div class="p-card-name">时间预算</div>
+        <div class="p-card-desc">MCT vs 实际需求，进度条填充动画</div>
+      </div>
+      <div class="p-card">
+        <div class="p-card-icon">🧳</div>
+        <div class="p-card-name">行李重托运</div>
+        <div class="p-card-desc">四级判断 + 规则/经验分层 + 翻转展开</div>
+      </div>
+      <div class="p-card">
+        <div class="p-card-icon">📞</div>
+        <div class="p-card-name">离线信息</div>
+        <div class="p-card-desc">客服/问讯/WiFi，悬停微抬 + 一键复制</div>
+      </div>
+      <div class="p-card" style="border-color: var(--red); background: var(--red-light);">
+        <div class="p-card-icon">🚨</div>
+        <div class="p-card-name">延误应急</div>
+        <div class="p-card-desc">Mode B 专属，红色脉冲 + 实时倒计时</div>
+      </div>
+    </div>
+
+    <div class="compare-row">
+      <div class="compare-card before">
+        <div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:10px;">BEFORE — 现有方案</div>
+        <div style="font-size:13px;color:#7f1d1d;line-height:1.8;">
+          纯文字 Markdown 输出<br>
+          无信息来源标注<br>
+          无法分享给同行旅伴<br>
+          签证信息可能有 AI 幻觉<br>
+          仅限单一 AI 工具使用
+        </div>
+      </div>
+      <div class="compare-vs">→</div>
+      <div class="compare-card after">
+        <div style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:10px;">AFTER — FlyAI Transit</div>
+        <div style="font-size:13px;color:#065f46;line-height:1.8;">
+          7+1 可视化卡片 + 动效网页<br>
+          每条信息标注 规则/经验/未知<br>
+          /plan/{id} 链接 + 截图分享<br>
+          签证白名单机制，禁止 LLM 发挥<br>
+          pipx 安装，任何编码 agent 可调用
+        </div>
+      </div>
+    </div>
+
+    <div class="page-num">03 / 10</div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- SLIDE 4: TRUST ARCHITECTURE                 -->
+<!-- ════════════════════════════════════════════ -->
+<section class="slide" id="slide-4">
+  <div class="slide-inner">
+    <div class="slide-label">04 / 信任架构（核心护城河）</div>
+    <h2 class="slide-title">四级决策流<br><mark>硬规则优先，经验兜底，不知道就说不知道</mark></h2>
+    <p class="slide-subtitle">这不只是技术决策，这是产品价值观。在出入境信息领域，诚实是最稀缺的产品特性。</p>
+
+    <div class="flow-box">
+<span class="flow-blue">┌─ Step 1 ─────────────────────────────────────────────┐</span>
+│  查 knowledge/ 人工 curated 硬规则                    │
+│  (MCT、签证白名单、官方 lounge)                       │
+│  <span class="flow-green">命中 → 用, source=official 🟢 规则</span>                   │
+│  <span class="flow-gray">未命中 → Step 2</span>                                      │
+<span class="flow-blue">├─ Step 2 ─────────────────────────────────────────────┤</span>
+│  调实时 fetcher (Aviationstack / 机场 API)            │
+│  <span class="flow-green">成功 → 用, 带 fetched_at 🟢 规则</span>                     │
+│  <span class="flow-gray">失败/超额 → Step 3</span>                                    │
+<span class="flow-yellow">├─ Step 3 ─────────────────────────────────────────────┤</span>
+│  查 knowledge/experiences/ 经验语料                    │
+│  (小红书 curated、旅客博客)                           │
+│  <span class="flow-yellow">命中 → 用, 🟡 经验 + 原帖链接</span>                        │
+│  <span class="flow-gray">未命中 → Step 4</span>                                      │
+<span class="flow-red">├─ Step 4 ─────────────────────────────────────────────┤</span>
+│  兜底 ⚪ "请以航司柜台/机场官方为准"                  │
+<span class="flow-red">└──────────────────────────────────────────────────────┘</span>
+
+<span class="flow-red">⚠ 签证信息：白名单未命中 → 直接 Step 4，不走经验层</span>
+<span class="flow-red">  → 严禁 LLM 对签证/入境结论自由发挥</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">为什么不让 AI 直接回答签证问题？</div>
+        <div class="card-desc" style="line-height:1.8;">
+          <strong>后果不对称</strong>。天气错了换件衣服，签证错了被拒入境。<br><br>
+          FlyAI Transit v1.3 曾出现过 "日本 Shore Pass 可用于转机" 的错误——这是一个<strong>飞机旅客完全不适用</strong>的政策。<br><br>
+          解法：签证信息走白名单机制，<code>visa_whitelist.json</code> 里没有的，一律不回答。
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">经验层的价值</div>
+        <div class="card-desc" style="line-height:1.8;">
+          <strong>"多哈安检到底要排多久？"</strong>——这种问题官方 API 没有答案。<br><br>
+          真实旅客的小红书帖子是最有价值的数据源。我们手工筛选 30-50 条，标注来源 + 抓取日期 + 适用条件。<br><br>
+          <strong>不是替代官方信息，而是补充官方覆盖不到的缝隙。</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-num">04 / 10</div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- SLIDE 5: GEO STRATEGY                      -->
+<!-- ════════════════════════════════════════════ -->
+<section class="slide" id="slide-5">
+  <div class="slide-inner">
+    <div class="slide-label">05 / 地理战略 · Geo View</div>
+    <h2 class="slide-title">DOH 多哈为起点<br><mark>打穿一个枢纽，再复制到全球</mark></h2>
+    <p class="slide-subtitle">中国旅客飞欧洲/非洲的核心中转枢纽。单航站楼 + 5 Concourse 结构，96h 过境免签——最适合验证"规则 vs 经验"分层策略。</p>
+
+    <!-- Geo Map Visualization -->
+    <div class="geo-container">
+      <div class="geo-map">
+        <!-- SVG Routes -->
+        <svg class="geo-route" viewBox="0 0 1000 380" preserveAspectRatio="xMidYMid meet">
+          <!-- China → DOH routes (inbound) -->
+          <path class="route-inbound" d="M 780,140 Q 600,100 520,195" />
+          <path class="route-inbound" d="M 800,170 Q 650,130 520,195" />
+          <path class="route-inbound" d="M 770,200 Q 640,170 520,195" />
+          <!-- DOH → Europe routes (outbound) -->
+          <path class="route-outbound" d="M 520,195 Q 400,120 310,95" />
+          <path class="route-outbound" d="M 520,195 Q 380,130 280,110" />
+          <path class="route-outbound" d="M 520,195 Q 420,140 350,120" />
+          <path class="route-outbound" d="M 520,195 Q 360,100 250,80" />
+          <!-- DOH → Africa -->
+          <path class="route-outbound" d="M 520,195 Q 430,240 380,280" />
+          <path class="route-outbound" d="M 520,195 Q 450,260 400,310" />
+          <!-- DOH → SE Asia -->
+          <path class="route-outbound" d="M 520,195 Q 600,240 700,260" />
+        </svg>
+
+        <!-- China Cities -->
+        <div class="geo-point" style="left:77%;top:35%"></div>
+        <div class="geo-label" style="left:79%;top:33%">PVG 上海</div>
+        <div class="geo-point" style="left:79%;top:43%"></div>
+        <div class="geo-label" style="left:81%;top:41%">CAN 广州</div>
+        <div class="geo-point" style="left:76%;top:50%"></div>
+        <div class="geo-label" style="left:78%;top:48%">HKG 香港</div>
+
+        <!-- DOH Hub -->
+        <div class="geo-point hub" style="left:50%;top:49%"></div>
+        <div class="geo-label hub-label" style="left:43%;top:54%">DOH 多哈</div>
+
+        <!-- European Destinations -->
+        <div class="geo-point dest" style="left:29%;top:22%"></div>
+        <div class="geo-label" style="left:22%;top:19%">LHR 伦敦</div>
+        <div class="geo-point dest" style="left:34%;top:28%"></div>
+        <div class="geo-label" style="left:27%;top:26%">CDG 巴黎</div>
+        <div class="geo-point dest" style="left:33%;top:18%"></div>
+        <div class="geo-label" style="left:28%;top:13%">AMS 阿姆斯特丹</div>
+        <div class="geo-point dest" style="left:25%;top:15%"></div>
+        <div class="geo-label" style="left:17%;top:12%">FCO 罗马</div>
+
+        <!-- African Destinations -->
+        <div class="geo-point dest" style="left:37%;top:72%"></div>
+        <div class="geo-label" style="left:31%;top:70%">NBO 内罗毕</div>
+        <div class="geo-point dest" style="left:39%;top:80%"></div>
+        <div class="geo-label" style="left:33%;top:78%">JNB 约堡</div>
+
+        <!-- Phase 2 airports (dimmed) -->
+        <div class="geo-point" style="left:69%;top:58%;opacity:0.3;width:8px;height:8px;"></div>
+        <div class="geo-label" style="left:71%;top:56%;opacity:0.3;">SIN</div>
+        <div class="geo-point" style="left:82%;top:30%;opacity:0.3;width:8px;height:8px;"></div>
+        <div class="geo-label" style="left:84%;top:28%;opacity:0.3;">NRT</div>
+        <div class="geo-point" style="left:80%;top:35%;opacity:0.3;width:8px;height:8px;"></div>
+        <div class="geo-label" style="left:82%;top:33%;opacity:0.3;">ICN</div>
+      </div>
+
+      <div class="geo-legend">
+        <div class="geo-legend-item">
+          <div class="geo-legend-dot" style="background:#3b82f6;"></div>
+          中国出发城市
+        </div>
+        <div class="geo-legend-item">
+          <div class="geo-legend-dot" style="background:#f59e0b;"></div>
+          Phase 1 深度枢纽 (DOH)
+        </div>
+        <div class="geo-legend-item">
+          <div class="geo-legend-dot" style="background:#10b981;"></div>
+          目的地辐射
+        </div>
+        <div class="geo-legend-item">
+          <div class="geo-legend-dot" style="background:#3b82f6;opacity:0.3;"></div>
+          Phase 2 基础机场
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:24px;">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:32px;font-weight:900;color:var(--amber);">96h</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px;">卡塔尔过境免签时长</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;">中国护照适用，条件严格<br>最适合演示"规则 vs 经验"策略</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:32px;font-weight:900;color:var(--accent);">5</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px;">Concourse (A/B/C/D/E)</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;">单航站楼结构，gate 字母前缀<br>= concourse，API terminal=null 不是 bug</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:32px;font-weight:900;color:var(--green);">No.1</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px;">卡塔尔航空枢纽</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;">中国→欧洲/非洲核心中转点<br>Oneworld 联盟行李直挂覆盖广</div>
+      </div>
+    </div>
+
+    <div class="page-num">05 / 10</div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- SLIDE 6: VIBE ENGINEERING                   -->
+<!-- ════════════════════════════════════════════ -->
+<section class="slide" id="slide-6">
+  <div class="slide-inner">
+    <div class="slide-label">06 / Vibe 工程效率</div>
+    <h2 class="slide-title">AI-native 开发范式<br><mark>10-30x 人效压缩的实证</mark></h2>
+    <p class="slide-subtitle">
+      这不是一个传统工程团队的项目。FlyAI Transit 本身就是 "Vibe Coding" 范式的产物——由一个非程序员用 Claude Code 驱动的全栈产品。
+    </p>
+
+    <div class="grid-2">
+      <div>
+        <h3 style="font-size:16px;margin-bottom:20px;">多会话并行编排</h3>
+        <div class="flow-box" style="font-size:12px;line-height:1.9;">
+<span class="flow-blue">S1</span> <span class="flow-gray">[Opus 4.6]</span>  架构契约 + Schema
+    ├──→ <span class="flow-green">S2</span> <span class="flow-gray">[Sonnet]</span> Backend Core
+    ├──→ <span class="flow-green">S3</span> <span class="flow-gray">[Sonnet]</span> Fetchers + Cache
+    ├──→ <span class="flow-yellow">S4</span> <span class="flow-gray">[Sonnet]</span> DOH 知识 curate
+    └──→ <span class="flow-green">S5</span> <span class="flow-gray">[Sonnet]</span> Web 前端 + 动效
+              └─ S2-S5 ──→ <span class="flow-blue">S6</span> 联调
+                              └─→ <span class="flow-gray">S7</span> <span class="flow-gray">[Haiku]</span> 文档
+        </div>
+
+        <div class="callout callout-green" style="margin-top:16px;">
+          <strong>模型分层调度</strong>：架构决策用 Opus（贵但一次性），实现用 Sonnet（性价比），文档用 Haiku（最便宜）。
+        </div>
+      </div>
+
+      <div>
+        <h3 style="font-size:16px;margin-bottom:20px;">效率对比</h3>
+
+        <div class="vibe-metric">
+          <div class="vibe-label">Token 消耗</div>
+          <div class="vibe-bar-track"><div class="vibe-bar-fill" style="width:60%;background:var(--accent);"></div></div>
+          <div class="vibe-value" style="color:var(--accent);">-40%</div>
+        </div>
+        <div class="vibe-metric">
+          <div class="vibe-label">费用</div>
+          <div class="vibe-bar-track"><div class="vibe-bar-fill" style="width:38%;background:var(--green);"></div></div>
+          <div class="vibe-value" style="color:var(--green);">$2.60</div>
+        </div>
+        <div class="vibe-metric">
+          <div class="vibe-label">墙钟时间</div>
+          <div class="vibe-bar-track"><div class="vibe-bar-fill" style="width:42%;background:var(--amber);"></div></div>
+          <div class="vibe-value" style="color:var(--amber);">-58%</div>
+        </div>
+        <div class="vibe-metric">
+          <div class="vibe-label">人工审校点</div>
+          <div class="vibe-bar-track"><div class="vibe-bar-fill" style="width:100%;background:var(--green);"></div></div>
+          <div class="vibe-value" style="color:var(--green);">3 个</div>
+        </div>
+
+        <table style="margin-top:24px;">
+          <thead>
+            <tr><th>维度</th><th>单会话</th><th>多会话拆分</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Token</td><td>~450k</td><td><strong>~270k</strong></td></tr>
+            <tr><td>费用</td><td>~$6.75</td><td><strong>~$2.60</strong></td></tr>
+            <tr><td>墙钟</td><td>~12h</td><td><strong>~5h</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout callout-amber" style="margin-top:24px;">
+      <strong>Vibe Engineering 的本质洞察</strong>：代码不是目的，产品才是。非程序员 + AI 编程工具的组合，把"能不能做"的门槛降低了 100 倍，但"做得好不好"仍然取决于产品判断力——数据源选择、信任架构设计、用户体验打磨。FlyAI Transit 就是这个命题的一手实证。
+    </div>
+
+    <div class="page-num">06 / 10</div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- SLIDE 7: DISTRIBUTION                       -->
+<!-- ════════════════════════════════════════════ -->
+<section class="slide" id="slide-7">
+  <div class="slide-inner">
+    <div class="slide-label">07 / 分发与生态</div>
+    <h2 class="slide-title">跨工具通用<br><mark>不绑定任何单一 AI 平台</mark></h2>
+    <p class="slide-subtitle">
+      Phase 1 用 pipx 一条命令安装，CLI 输出 JSON 到 stdout——任何编码 agent（Claude Code / Cursor / Windsurf / Copilot）都能 shell 调用。
+    </p>
+
+    <div style="text-align:center;margin:32px 0;">
+      <div class="flow-box" style="display:inline-block;text-align:center;padding:20px 40px;">
+        <code style="font-size:18px;color:#34d399;">$ pipx install flyai-transit</code>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="card" style="text-align:center;padding:20px;">
+        <div style="font-size:24px;margin-bottom:8px;">🤖</div>
+        <div style="font-size:13px;font-weight:700;">Claude Code</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;">Skill + CLI 双通道</div>
+      </div>
+      <div class="card" style="text-align:center;padding:20px;">
+        <div style="font-size:24px;margin-bottom:8px;">⚡</div>
+        <div style="font-size:13px;font-weight:700;">Cursor</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;">Shell 调用 CLI</div>
+      </div>
+      <div class="card" style="text-align:center;padding:20px;">
+        <div style="font-size:24px;margin-bottom:8px;">🌊</div>
+        <div style="font-size:13px;font-weight:700;">Windsurf</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;">Shell 调用 CLI</div>
+      </div>
+      <div class="card" style="text-align:center;padding:20px;">
+        <div style="font-size:24px;margin-bottom:8px;">🔧</div>
+        <div style="font-size:13px;font-weight:700;">Any Agent</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;">JSON stdout 通用协议</div>
+      </div>
+    </div>
+
+    <h3 style="font-size:16px;margin:32px 0 16px;">数据源矩阵（Phase 1 实测验证）</h3>
+    <table>
+      <thead>
+        <tr><th>数据源</th><th>类型</th><th>Phase 1</th><th>成本</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Aviationstack</strong></td>
+          <td>实时航班状态 + 位置追踪</td>
+          <td><span class="badge badge-green">必做</span></td>
+          <td>免费 100次/月</td>
+        </tr>
+        <tr>
+          <td><strong>机场官网 MCT</strong></td>
+          <td>最短中转时间</td>
+          <td><span class="badge badge-green">必做</span></td>
+          <td>人工 curate</td>
+        </tr>
+        <tr>
+          <td><strong>visa_whitelist.json</strong></td>
+          <td>签证白名单</td>
+          <td><span class="badge badge-green">必做</span></td>
+          <td>人工 + 交叉验证</td>
+        </tr>
+        <tr>
+          <td><strong>ifly / flightqueue</strong></td>
+          <td>航站楼图 + 排队</td>
+          <td><span class="badge badge-green">必做</span></td>
+          <td>v1.3 代码迁移</td>
+        </tr>
+        <tr>
+          <td><strong>小红书 curated</strong></td>
+          <td>经验语料 30-50 条</td>
+          <td><span class="badge badge-green">必做</span></td>
+          <td>人工筛选</td>
+        </tr>
+        <tr>
+          <td><strong>Fliggy 内部 API</strong></td>
+          <td>机票/酒店/行程</td>
+          <td><span class="badge" style="background:#f1f5f9;color:#94a3b8;">待接入</span></td>
+          <td>需授权</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-num">07 / 10</div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- SLIDE 8: ROADMAP                            -->
+<!-- ════════════════════════════════════════════ -->
+<section class="slide" id="slide-8">
+  <div class="slide-inner">
+    <div class="slide-label">08 / 路线图与商业化</div>
+    <h2 class="slide-title">三阶段路线<br><mark>从 1 个枢纽到全球 AI 中转网络</mark></h2>
+
+    <div class="grid-2">
+      <div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-phase">Phase 0 · 2-3 天</div>
+            <div class="timeline-title">调研 & 环境搭建</div>
+            <div class="timeline-desc">Aviationstack 实测 · 仓库初始化 · DOH 知识框架</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-phase" style="color:var(--green);">Phase 1 · 10-14 天 ← 当前</div>
+            <div class="timeline-title">MVP — DOH 深度版</div>
+            <div class="timeline-desc">
+              Backend 5 模块 · 4 fetchers · DOH 知识 curate<br>
+              Web 7+1 卡片 · CLI + Skill · 4 eval 场景<br>
+              + 3-5 个基础机场 (NRT/ICN/HKG/SIN)
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-phase">Phase 2 · 2-3 周</div>
+            <div class="timeline-title">扩展 — Tier 1 全覆盖</div>
+            <div class="timeline-desc">
+              10 个 Tier 1 机场 · Node 包装 + ClawHub 上架<br>
+              真实用户反馈 · Fliggy API 接入（如获授权）
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-phase">Phase 3 · 未排期</div>
+            <div class="timeline-title">高阶 — 用户网络</div>
+            <div class="timeline-desc">
+              用户账号 + 行程存储 · 推送通知<br>
+              Apple Wallet 登机卡 · 经验语料半自动 pipeline
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="font-size:16px;margin-bottom:16px;">Phase 1 验收标准 (DoD)</h3>
+        <div class="card" style="font-size:13px;line-height:2;">
+          <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:4px;"><span style="color:var(--accent);">01</span> CLI 命令输出 JSON + share_url</div>
+          <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:4px;"><span style="color:var(--accent);">02</span> 7 卡片 + 动效 + 响应式三端适配</div>
+          <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:4px;"><span style="color:var(--accent);">03</span> Eval 10 次跑，关键字段 100% 一致</div>
+          <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:4px;"><span style="color:var(--accent);">04</span> DOH 签证输出必须带条件 + 出处</div>
+          <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:4px;"><span style="color:var(--accent);">05</span> 三种 badge 可视区分</div>
+          <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:4px;"><span style="color:var(--accent);">06</span> Aviationstack 实际可用 + 降级正常</div>
+          <div style="display:flex;gap:8px;align-items:flex-start;"><span style="color:var(--accent);">07</span> pipx 干净安装，跨 agent 可调用</div>
+        </div>
+
+        <h3 style="font-size:16px;margin:24px 0 16px;">商业化触发条件</h3>
+        <div class="card" style="font-size:13px;background:var(--amber-light);border-color:#fde68a;">
+          以下<strong>任一满足</strong>即升级付费数据源：<br>
+          <div style="margin-top:8px;line-height:2;">
+            · 接入 open.fly.ai 真实流量<br>
+            · 日活 > 3 个真实用户<br>
+            · 商业用途<br>
+            · 日调用 > 20 次
+          </div>
+          <div style="margin-top:8px;color:#92400e;font-weight:600;">
+            Aviationstack Basic: $49.99/月 → 10,000 次
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-num">08 / 10</div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- SLIDE 9: ECOSYSTEM                          -->
+<!-- ════════════════════════════════════════════ -->
+<section class="slide" id="slide-9">
+  <div class="slide-inner">
+    <div class="slide-label">09 / 生态位 · FlyAI 技能矩阵</div>
+    <h2 class="slide-title">Transit 是第五块拼图<br><mark>飞猪 AI 旅行助手完整技能矩阵</mark></h2>
+    <p class="slide-subtitle">
+      FlyAI 已经从 v1.0 到 v1.3 迭代了四个旅行技能。Transit 是第一个从"对话式辅助"升级为"独立产品"的技能。
+    </p>
+
+    <table>
+      <thead>
+        <tr><th>技能</th><th>版本</th><th>能力</th><th>形态</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Travel Outfit Planner</strong></td>
+          <td><span class="badge badge-blue">v1.1</span></td>
+          <td>旅行胶囊衣橱，穿搭公式，打包清单</td>
+          <td>Skill (对话式)</td>
+        </tr>
+        <tr>
+          <td><strong>Flight Baggage Check</strong></td>
+          <td><span class="badge badge-blue">v1.2</span></td>
+          <td>航司行李合规，超限预警，截图必交</td>
+          <td>Skill (对话式)</td>
+        </tr>
+        <tr>
+          <td><strong>Family Travel Care</strong></td>
+          <td><span class="badge badge-blue">v1.3</span></td>
+          <td>婴幼/老人/孕妇特殊旅客照护</td>
+          <td>Skill (对话式)</td>
+        </tr>
+        <tr>
+          <td><strong>Transit Navigator</strong></td>
+          <td><span class="badge badge-blue">v1.3</span></td>
+          <td>国际中转动线、签证、行李规则</td>
+          <td>Skill (对话式)</td>
+        </tr>
+        <tr style="background:var(--accent-light);">
+          <td><strong>FlyAI Transit</strong></td>
+          <td><span class="badge badge-green">v3 NEW</span></td>
+          <td>中转全链路：实时数据 + 可视化 + 分享</td>
+          <td><strong>独立产品</strong> (CLI + Web + Skill)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2" style="margin-top:32px;">
+      <div class="card" style="border-top: 3px solid var(--accent);">
+        <div class="card-title">传播力设计</div>
+        <div class="card-desc" style="line-height:1.8;">
+          <strong>截图分享</strong> → 微信群/朋友圈天然传播<br>
+          <strong>链接分享</strong> → /plan/{id} 24h 有效<br>
+          <strong>单卡分享</strong> → 每张卡片独立截图<br>
+          <strong>小红书闭环</strong> → 从小红书获取经验数据，产出可分享回小红书的可视化内容<br><br>
+          <em>产品即内容，内容即传播。</em>
+        </div>
+      </div>
+      <div class="card" style="border-top: 3px solid var(--green);">
+        <div class="card-title">对飞猪的战略价值</div>
+        <div class="card-desc" style="line-height:1.8;">
+          <strong>能力展示</strong> → 飞猪 AI 技术的最佳 showcase<br>
+          <strong>数据飞轮</strong> → 用户行为反哺机场知识库<br>
+          <strong>生态入口</strong> → 中转方案 → 机票预订 → 酒店<br>
+          <strong>接入预备</strong> → 架构预留 Fliggy API 接口<br><br>
+          <em>从工具到平台的第一步。</em>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-num">09 / 10</div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════ -->
+<!-- SLIDE 10: SUMMARY                           -->
+<!-- ════════════════════════════════════════════ -->
+<section class="slide slide-cover" id="slide-10" style="text-align:left;">
+  <div class="slide-inner" style="position:relative;">
+    <div class="cover-badge">Summary</div>
+    <h1 class="cover-title" style="font-size:42px;">
+      FlyAI Transit<br>
+      <span style="font-size:36px;">= 诚实 × 可视 × 可分享</span>
+    </h1>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:48px;">
+      <div>
+        <div style="font-size:13px;font-weight:700;color:rgba(255,255,255,0.5);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px;">核心数字</div>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:12px;">
+            <span style="color:rgba(255,255,255,0.6);font-size:14px;">MVP 工期</span>
+            <span style="font-size:24px;font-weight:900;color:#34d399;">10-14 天</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:12px;">
+            <span style="color:rgba(255,255,255,0.6);font-size:14px;">AI 开发成本</span>
+            <span style="font-size:24px;font-weight:900;color:#60a5fa;">$2.60</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:12px;">
+            <span style="color:rgba(255,255,255,0.6);font-size:14px;">Phase 1 深度机场</span>
+            <span style="font-size:24px;font-weight:900;color:#fbbf24;">DOH 多哈</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span style="color:rgba(255,255,255,0.6);font-size:14px;">准确性 (with Skill)</span>
+            <span style="font-size:24px;font-weight:900;color:#34d399;">100%</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:13px;font-weight:700;color:rgba(255,255,255,0.5);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px;">为什么是现在</div>
+        <div style="display:flex;flex-direction:column;gap:14px;font-size:14px;color:rgba(255,255,255,0.75);line-height:1.7;">
+          <div style="display:flex;gap:12px;">
+            <span style="color:#60a5fa;font-weight:700;flex-shrink:0;">01</span>
+            <span>AI 编程工具成熟 → 非程序员也能造全栈产品</span>
+          </div>
+          <div style="display:flex;gap:12px;">
+            <span style="color:#60a5fa;font-weight:700;flex-shrink:0;">02</span>
+            <span>中国出境游复苏 → 中转需求爆发式增长</span>
+          </div>
+          <div style="display:flex;gap:12px;">
+            <span style="color:#60a5fa;font-weight:700;flex-shrink:0;">03</span>
+            <span>AI 幻觉问题凸显 → "诚实"成为稀缺产品特性</span>
+          </div>
+          <div style="display:flex;gap:12px;">
+            <span style="color:#60a5fa;font-weight:700;flex-shrink:0;">04</span>
+            <span>卡塔尔航空中国航线扩张 → DOH 成最佳切入点</span>
+          </div>
+          <div style="display:flex;gap:12px;">
+            <span style="color:#60a5fa;font-weight:700;flex-shrink:0;">05</span>
+            <span>FlyAI 技能矩阵已 v1.3 → Transit 是自然升级</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:48px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-size:13px;color:rgba(255,255,255,0.4);">
+        FlyAI Transit v3 · mossy-drifting-lecun · 2026 Q2
+      </div>
+      <div style="font-size:14px;color:rgba(255,255,255,0.6);">
+        <strong style="color:#34d399;">Ready to build.</strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Navigation
+  const slides = document.querySelectorAll('.slide');
+  const dots = document.querySelectorAll('.nav-dot');
+
+  function goSlide(i) {
+    slides[i].scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // Update active dot on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const idx = Array.from(slides).indexOf(entry.target);
+        dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      }
+    });
+  }, { threshold: 0.5 });
+
+  slides.forEach(s => observer.observe(s));
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    const current = Array.from(dots).findIndex(d => d.classList.contains('active'));
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
+      e.preventDefault();
+      if (current < slides.length - 1) goSlide(current + 1);
+    }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      if (current > 0) goSlide(current - 1);
+    }
+  });
+</script>
+
+</body>
+</html>

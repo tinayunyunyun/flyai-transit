@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PVG → DOH → LHR 转机方案 — FlyAI Transit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Semi+Condensed:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   CINEMATIC WIDESCREEN — LIGHT THEME · Production Build
+   All 7 cards from plan_doh.json · All animations preserved
+   ========================================================================== */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+:root{
+  /* LIGHT PALETTE — Cinematic warmth */
+  --bg:#F8F5EF;
+  --bg-card:#FFFFFF;
+  --bg-warm:#F0EBE2;
+  --bg-dark:#0A0A0A;
+  --ink:#1A1715;
+  --ink-2:#3A3530;
+  --ink-3:#6E655C;
+  --ink-4:#9E9590;
+  --gold:#946A10; /* was #D4A020 — darkened for 4.5:1 contrast on --bg */
+  --gold-b:#E8B82E;
+  --gold-dim:rgba(212,160,32,0.15);
+  --gold-pale:#FDF5DC;
+  --sage:#3D8B4C;
+  --sage-bg:rgba(61,139,76,0.08);
+  --amber:#C08D16;
+  --amber-bg:rgba(192,141,22,0.08);
+  --div:#DDD6CC;
+  --div-s:#E8E2D8;
+  --fd:'Bebas Neue','Arial Black',sans-serif;
+  --fb:'Barlow Semi Condensed','Helvetica Neue',sans-serif;
+  --fm:'Roboto Mono','Courier New',monospace;
+
+  /* TYPE SCALE — 8 sizes only (1.333 Perfect Fourth) */
+  --ts-xs:10px;  /* labels, captions */
+  --ts-sm:12px;  /* badges, meta */
+  --ts-base:14px;/* body text */
+  --ts-md:16px;  /* card labels, emphasis */
+  --ts-lg:20px;  /* card titles, h3 */
+  --ts-xl:28px;  /* section subtitles */
+  --ts-2xl:48px; /* section titles */
+  /* Hero IATA: 96-140px is exception — display scale */
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--fb);font-weight:400;font-size:var(--ts-base);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ═══════════════════════════════════════════════════════
+   TOPBAR — frosted glass on light bg
+   ═══════════════════════════════════════════════════════ */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(248,245,239,0.88);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);border-bottom:1px solid var(--div-s);height:52px}
+.topbar-in{max-width:860px;margin:0 auto;padding:0 24px;height:100%;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--fd);font-size:24px;color:var(--ink);letter-spacing:0.04em}
+.logo em{font-style:normal;color:var(--gold)}
+.topbar-r{display:flex;align-items:center;gap:8px}
+.topbar-r .meta{font-family:var(--fm);font-size:var(--ts-xs);color:var(--ink-4)}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border-radius:2px;font-family:var(--fb);font-size:var(--ts-sm);font-weight:600;min-height:36px;cursor:pointer;border:none;transition:all 0.15s;letter-spacing:0.02em}
+.btn-o{background:var(--bg-card);border:1px solid var(--div);color:var(--ink-3)}
+.btn-o:hover{border-color:var(--gold);color:var(--gold)}
+.btn-g{background:var(--gold);color:var(--bg-dark);box-shadow:0 4px 12px rgba(212,160,32,0.25)}
+.btn-g:hover{transform:translateY(-1px);background:var(--gold-b)}
+
+/* ═══════════════════════════════════════════════════════
+   HERO — Stays dark (cinematic photo requires dark overlay)
+   ═══════════════════════════════════════════════════════ */
+.hero{position:relative;width:100%;height:100vh;min-height:600px;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;color:#fff}
+.hero__bg{position:absolute;inset:0;background:url('public/images/doh/hero-banner.jpg') center/cover no-repeat;filter:brightness(0.28) saturate(0.75);transform:scale(1);animation:heroZoom 15s ease-out forwards}
+@keyframes heroZoom{from{transform:scale(1)}to{transform:scale(1.15)}}
+.hero__ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,10,0.4) 0%,rgba(10,10,10,0.15) 40%,rgba(10,10,10,0.5) 75%,var(--bg) 100%)}
+.hero__ct{position:relative;z-index:2;text-align:center;padding:0 24px}
+
+.hero__label{font-family:var(--fm);font-size:var(--ts-sm);font-weight:500;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold);margin-bottom:32px;opacity:0;animation:fadeUp 0.6s ease-out 0.3s forwards}
+.hero__route{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:20px}
+.hero__iata{font-family:var(--fd);font-size:96px;letter-spacing:-0.04em;line-height:1;color:#fff}
+@media(min-width:768px){.hero__iata{font-size:140px}}
+.hero__iata--left{opacity:0;transform:translateX(-80px);animation:slideL 0.8s cubic-bezier(0.16,1,0.3,1) 0.4s forwards}
+.hero__iata--right{opacity:0;transform:translateX(80px);animation:slideR 0.8s cubic-bezier(0.16,1,0.3,1) 0.4s forwards}
+@keyframes slideL{from{opacity:0;transform:translateX(-80px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideR{from{opacity:0;transform:translateX(80px)}to{opacity:1;transform:translateX(0)}}
+
+.hero__route-line{display:flex;flex-direction:column;align-items:center;padding:0 24px;position:relative}
+.hero__route-line::before{content:'';display:block;width:0;height:2px;background:linear-gradient(90deg,rgba(212,160,32,0.25),var(--gold),rgba(212,160,32,0.25));box-shadow:0 0 8px var(--gold),0 0 20px rgba(212,160,32,0.4);animation:drawLine 0.8s ease-out 0.7s forwards}
+@keyframes drawLine{from{width:0}to{width:120px}}
+@media(min-width:768px){@keyframes drawLine{from{width:0}to{width:200px}}}
+
+.hero__dot{width:12px;height:12px;border-radius:50%;background:var(--gold);margin-top:-7px;box-shadow:0 0 20px var(--gold);opacity:0;animation:dotIn 0.5s ease-out 1.2s forwards,dotGlow 2s ease-in-out 1.7s infinite}
+@keyframes dotIn{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
+@keyframes dotGlow{0%,100%{box-shadow:0 0 20px var(--gold);transform:scale(1)}50%{box-shadow:0 0 30px var(--gold),0 0 60px rgba(212,160,32,0.4);transform:scale(1.2)}}
+.hero__dot-label{font-family:var(--fd);font-size:20px;color:var(--gold);margin-top:6px;letter-spacing:0.05em;opacity:0;animation:fadeUp 0.5s ease-out 1.4s forwards}
+
+.hero__sub{font-size:var(--ts-md);font-weight:300;color:rgba(255,255,255,0.6);opacity:0;animation:fadeUp 0.5s ease-out 1.0s forwards}
+.hero__sub .mono{font-family:var(--fm);font-size:12px;letter-spacing:0.5px}
+
+/* Hero status strip */
+.hero__status{margin-top:40px;display:flex;gap:40px;justify-content:center}
+.hero__st{text-align:center;opacity:0;transform:translateY(20px)}
+.hero__st:nth-child(1){animation:fadeUp 0.5s ease-out 1.5s forwards}
+.hero__st:nth-child(2){animation:fadeUp 0.5s ease-out 1.6s forwards}
+.hero__st:nth-child(3){animation:fadeUp 0.5s ease-out 1.7s forwards}
+.hero__st:nth-child(4){animation:fadeUp 0.5s ease-out 1.8s forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.hero__st-val{font-family:var(--fm);font-size:var(--ts-lg);font-weight:700;color:var(--gold)}
+.hero__st-val.ok{color:#6EE7A0}
+.hero__st-lbl{font-size:var(--ts-xs);font-weight:500;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:0.1em;margin-top:4px}
+
+.hero__scroll{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);z-index:2;font-family:var(--fm);font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.25);opacity:0;animation:fadeUp 0.5s ease-out 2s forwards,scrollB 2s ease-in-out 2.5s infinite}
+@keyframes scrollB{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(6px)}}
+
+/* ═══════════════════════════════════════════════════════
+   LIGHT CONTENT AREA — below hero
+   ═══════════════════════════════════════════════════════ */
+.divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transform:scaleX(0);transform-origin:center}
+.divider--thick{height:3px;background:linear-gradient(90deg,transparent 5%,var(--gold) 30%,var(--gold) 70%,transparent 95%);transform:scaleX(0);transform-origin:center}
+.divider.anim-vis,.divider--thick.anim-vis{animation:divGrow 0.8s ease-out forwards}
+@keyframes divGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+.section{max-width:860px;margin:0 auto;padding:48px 24px}
+.section__title{font-family:var(--fd);font-size:var(--ts-2xl);letter-spacing:0.02em;line-height:1;color:var(--ink);margin-bottom:6px}
+.section__sub{font-family:var(--fm);font-size:var(--ts-xs);letter-spacing:0.15em;text-transform:uppercase;color:var(--ink-4);margin-bottom:36px}
+
+/* Scroll trigger */
+.anim{opacity:0;transform:translateY(32px);transition:none}
+.anim.anim-vis{animation:slideUp 0.65s cubic-bezier(0.16,1,0.3,1) forwards}
+@keyframes slideUp{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:2px;font-family:var(--fm);font-size:var(--ts-xs);font-weight:500;letter-spacing:0.5px}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%}
+.b-rule{background:var(--sage-bg);color:var(--sage)}.b-rule::before{background:var(--sage)}
+.b-exp{background:var(--amber-bg);color:var(--amber)}.b-exp::before{background:var(--amber)}
+
+/* ═══════════════════════════════════════════════════════
+   CARD 1: CONCLUSION DETAIL (below hero)
+   ═══════════════════════════════════════════════════════ */
+.conclusion-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cd{background:var(--bg-card);padding:20px 24px}
+.cd h4{font-family:var(--fd);font-size:var(--ts-lg);color:var(--ink);letter-spacing:0.02em;margin-bottom:6px}
+.cd p{font-size:var(--ts-base);color:var(--ink-2);line-height:1.6}
+.cd .cond{margin:8px 0 0 16px;font-size:var(--ts-base);color:var(--ink-3);line-height:1.7}
+.cd .disc{font-size:var(--ts-xs);color:var(--ink-4);font-style:italic;margin-top:6px}
+
+/* ═══════════════════════════════════════════════════════
+   CARD 2: STEP FLOW TIMELINE
+   ═══════════════════════════════════════════════════════ */
+.timeline{display:flex;flex-direction:column}
+.step{display:grid;grid-template-columns:72px 1fr;min-height:90px}
+.step__nc{display:flex;flex-direction:column;align-items:center;padding-top:4px}
+.step__n{font-family:var(--fd);font-size:var(--ts-2xl);line-height:1;color:var(--gold);opacity:0;transform:scale(1.2)}
+.anim-vis .step__n{animation:slamIn 0.4s cubic-bezier(0.16,1,0.3,1) forwards}
+@keyframes slamIn{from{opacity:0;transform:scale(1.4)}60%{opacity:1;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+.step__line{flex:1;width:2px;background:var(--div);margin-top:6px}
+.step__ct h3{font-family:var(--fb);font-size:var(--ts-md);font-weight:600;color:var(--ink);margin-bottom:4px}
+.step__ct p{font-size:var(--ts-base);color:var(--ink-2);line-height:1.55}
+.step-sign{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:2px 10px;border-radius:2px;background:rgba(61,100,148,0.08);color:#3D6494;font-family:var(--fm);font-size:var(--ts-xs);font-weight:500}
+.step-warn{display:block;margin-top:6px;padding:6px 10px;border-radius:2px;background:rgba(192,141,22,0.06);border-left:2px solid var(--amber);font-size:var(--ts-sm);color:var(--ink-3);line-height:1.5}
+.step-needs{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.step-needs span{font-family:var(--fm);font-size:var(--ts-xs);color:var(--ink-3);background:var(--bg-warm);padding:2px 8px;border-radius:2px}
+.step__time{font-family:var(--fm);font-size:var(--ts-sm);color:var(--gold);margin-top:6px;font-weight:500}
+
+/* ═══════════════════════════════════════════════════════
+   CARD 3: AIRPORT MAP
+   ═══════════════════════════════════════════════════════ */
+.map-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 0}
+.map-svg{width:100%;max-width:380px}
+.map-legend{display:flex;gap:20px;font-size:var(--ts-sm);color:var(--ink-3)}
+.map-legend .ldot{width:10px;height:10px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:4px}
+.map-note{text-align:center;font-size:var(--ts-sm);color:var(--ink-4);background:var(--bg-warm);padding:8px 16px;border-radius:2px;width:100%}
+
+/* ═══════════════════════════════════════════════════════
+   CARDS (Queue, Budget, Baggage, Offline) — LIGHT
+   ═══════════════════════════════════════════════════════ */
+.cards{display:flex;flex-direction:column;gap:2px}
+.card{background:var(--bg-card);padding:22px 24px;box-shadow:0 1px 4px rgba(26,23,21,0.04);transition:box-shadow 0.2s}
+.card:hover{box-shadow:0 4px 16px rgba(26,23,21,0.07)}
+.card__hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.card__lbl{font-family:var(--fb);font-size:var(--ts-base);font-weight:500;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-3)}
+
+/* Flip digits — LIGHT version */
+.card__val{font-family:var(--fm);font-size:var(--ts-2xl);font-weight:700;color:var(--gold);line-height:1;display:inline-block;perspective:400px}
+.card__val .fd{display:inline-block;opacity:0;transform:rotateX(-90deg);transform-origin:center bottom}
+.anim-vis .fd{animation:flipIn 0.5s cubic-bezier(0.16,1,0.3,1) forwards}
+.anim-vis .fd:nth-child(2){animation-delay:0.1s}
+.anim-vis .fd:nth-child(3){animation-delay:0.2s}
+@keyframes flipIn{from{opacity:0;transform:rotateX(-90deg)}60%{opacity:1;transform:rotateX(10deg)}to{opacity:1;transform:rotateX(0)}}
+.card__unit{font-size:var(--ts-md);font-weight:400;color:var(--ink-4);margin-left:4px}
+
+/* Budget bars — shimmer on LIGHT */
+.bbar{margin-top:14px}
+.bbar__trk{width:100%;height:10px;background:var(--bg-warm);border:1px solid var(--div-s);overflow:hidden;border-radius:1px}
+.bbar__fill{height:100%;background:linear-gradient(90deg,var(--gold) 0%,#FFCC33 40%,#FFF5CC 50%,#FFCC33 60%,var(--gold) 100%);background-size:200% 100%;width:0!important;transition:none}
+.anim-vis .bbar__fill{animation:barFill 1s ease-out forwards,shimmer 2.5s ease-in-out 1s infinite}
+@keyframes barFill{from{width:0!important}to{width:var(--tw)!important}}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.bbar__labels{display:flex;justify-content:space-between;margin-top:4px;font-family:var(--fm);font-size:var(--ts-xs);color:var(--ink-4)}
+
+/* Budget summary bars */
+.bar-row{margin-bottom:14px}
+.bar-row:last-child{margin-bottom:0}
+.bar-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+.bar-lbl{font-size:var(--ts-base);color:var(--ink-2);font-weight:500}
+.bar-val{font-family:var(--fm);font-size:var(--ts-base);font-weight:600;color:var(--ink)}
+.bar-val.green{color:var(--sage)}
+.bar-trk{height:8px;background:var(--bg-warm);border-radius:1px;overflow:hidden}
+.bar-fill{height:100%;border-radius:1px;width:0%;transition:width 1s cubic-bezier(0.22,1,0.36,1)}
+.bar-fill.f-ink{background:var(--ink)}.bar-fill.f-sky{background:#3D6494}.bar-fill.f-gold{background:linear-gradient(90deg,var(--gold),var(--gold-b))}.bar-fill.f-sage{background:var(--sage)}
+
+/* Verdict */
+.verdict{display:flex;align-items:flex-start;gap:14px;padding:20px 24px;background:var(--sage-bg)}
+.verdict__ic{width:40px;height:40px;border-radius:50%;background:var(--sage);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:18px;color:#fff;flex-shrink:0}
+.verdict__main{font-family:var(--fd);font-size:var(--ts-xl);color:var(--sage);letter-spacing:0.02em}
+.verdict__sub{font-size:var(--ts-base);color:var(--ink-2);margin-top:3px;line-height:1.55}
+.conf{display:flex;align-items:center;gap:4px;margin:12px 0}
+.conf-bar{width:20px;height:3px;border-radius:2px;background:var(--div)}
+.conf-bar.on{background:var(--sage)}
+.conf-txt{font-size:var(--ts-xs);color:var(--ink-4);margin-left:6px}
+.tag-code{font-family:var(--fm);font-weight:700;font-size:var(--ts-base);color:var(--ink);background:var(--bg-warm);padding:3px 10px;border-radius:2px;border:1px solid var(--div-s);letter-spacing:0.5px}
+
+/* Tip toggle */
+.tip-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;min-height:44px;border:1px dashed var(--div);background:none;cursor:pointer;font-family:var(--fb);font-size:var(--ts-base);font-weight:500;color:var(--ink-2);transition:all 0.15s;margin-top:10px}
+.tip-btn:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-pale)}
+.tip-content{display:none;padding:12px 0 0}
+.tip-content.open{display:block}
+.tip-step{display:flex;gap:10px;padding:8px 10px;background:var(--bg-warm);margin-bottom:6px;font-size:var(--ts-base);color:var(--ink-2);line-height:1.5}
+.tip-step .tn{width:20px;height:20px;border-radius:50%;background:var(--div);color:var(--ink-3);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.confirm-box{padding:12px 14px;background:rgba(61,100,148,0.06);border:1px solid rgba(61,100,148,0.15);font-size:var(--ts-base);color:#3D6494;line-height:1.6;margin-top:8px}
+
+/* Offline */
+.off-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg);border:1px solid var(--div-s);margin-bottom:8px;transition:all 0.15s}
+.off-row:last-of-type{margin-bottom:0}
+.off-row:hover{border-color:var(--gold);background:var(--gold-pale)}
+.off-ico{font-size:16px;flex-shrink:0;width:28px;text-align:center}
+.off-info{flex:1;min-width:0}
+.off-lbl{font-size:var(--ts-xs);color:var(--ink-4);font-weight:500}
+.off-val{font-size:var(--ts-base);font-weight:600;color:var(--ink);margin-top:1px}
+.copy{flex-shrink:0;padding:8px 14px;min-height:36px;border:1px solid var(--div);background:var(--bg-card);font-size:var(--ts-xs);font-weight:600;color:var(--ink-3);cursor:pointer;font-family:var(--fb);transition:all 0.15s}
+.copy:hover{border-color:var(--gold);color:var(--gold)}
+.copy.copied{background:var(--sage-bg);border-color:var(--sage);color:var(--sage)}
+
+/* Photo strip */
+.photo-strip{width:100%;overflow:hidden}
+.photo-strip__track{display:flex;width:max-content;animation:filmScroll 60s linear infinite}
+.photo-strip__track img{width:50vw;min-width:360px;height:160px;object-fit:cover;filter:brightness(0.85) saturate(0.95);display:block;flex-shrink:0}
+@keyframes filmScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* Source credit */
+.sc{font-size:var(--ts-xs);font-style:italic;color:var(--ink-4);margin-top:12px;text-align:right}
+
+/* Footer */
+.footer{text-align:center;padding:48px 24px 64px;border-top:1px solid var(--div)}
+.footer__brand{font-family:var(--fd);font-size:var(--ts-xl);letter-spacing:0.1em;color:var(--gold)}
+.footer__sub{font-family:var(--fm);font-size:var(--ts-xs);letter-spacing:0.2em;text-transform:uppercase;color:var(--ink-4);margin-top:6px}
+.footer__note{font-size:var(--ts-sm);color:var(--ink-4);font-weight:300;margin-top:16px}
+.footer__id{font-family:var(--fm);font-size:var(--ts-xs);color:var(--div);margin-top:8px}
+
+/* ═══════════════════════════════════════════════════════
+   FIX #1: DELAY BADGE — surface inbound delay
+   ═══════════════════════════════════════════════════════ */
+.delay-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:2px;background:rgba(192,64,32,0.15);border:1px solid rgba(192,64,32,0.3);color:#FF6B4A;font-family:var(--fm);font-size:12px;font-weight:600;margin-top:12px;letter-spacing:0.3px}
+.delay-badge .pulse{width:6px;height:6px;border-radius:50%;background:#FF6B4A;animation:delayPulse 1.5s ease-in-out infinite}
+@keyframes delayPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.4)}}
+
+/* ═══════════════════════════════════════════════════════
+   FIX: ANCHOR NAV — sticky section navigation
+   ═══════════════════════════════════════════════════════ */
+.anchor-nav{position:sticky;top:52px;z-index:40;background:rgba(248,245,239,0.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--div-s);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.anchor-nav::-webkit-scrollbar{display:none}
+.anchor-nav-in{max-width:860px;margin:0 auto;padding:0 24px;display:flex;gap:4px;height:40px;align-items:center}
+.anchor-nav a{font-family:var(--fm);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-4);text-decoration:none;padding:6px 12px;border-radius:2px;white-space:nowrap;transition:all 0.15s;flex-shrink:0}
+.anchor-nav a:hover{color:var(--gold);background:var(--gold-dim)}
+.anchor-nav a.active{color:var(--gold);background:var(--gold-dim);font-weight:600}
+
+/* ═══════════════════════════════════════════════════════
+   FIX #2: DIFFERENTIATED CARD BORDERS (no more uniform gold left)
+   ═══════════════════════════════════════════════════════ */
+/* DIFFERENTIATED CARD BORDERS — each card earns its own visual treatment */
+/* Queue cards: top accent line */
+.card--queue{border-top:3px solid var(--gold);border-radius:0 0 2px 2px}
+/* Budget card: top gradient accent */
+.card--budget{border-top:3px solid var(--gold-b);border-radius:0 0 2px 2px}
+/* Conclusion detail: bottom gold accent */
+.cd{border-bottom:2px solid var(--gold);box-shadow:0 2px 8px rgba(26,23,21,0.05)}
+/* Step content: subtle gray timeline, NOT gold */
+.step__ct{border-left:2px solid var(--div);padding:6px 0 28px 20px}
+/* Baggage verdict: green left — semantically correct, stays */
+.verdict{border-left:4px solid var(--sage)}
+/* Offline: clean, no border decoration */
+.card--offline{border:none;box-shadow:none;background:transparent;padding:0}
+/* Error state: red left accent */
+.error-state{border-left:3px solid #C04020}
+
+/* ═══════════════════════════════════════════════════════
+   FIX #3: INTERACTION STATES
+   ═══════════════════════════════════════════════════════ */
+/* Skeleton loading */
+.skeleton{background:linear-gradient(90deg,var(--bg-warm) 25%,var(--div-s) 50%,var(--bg-warm) 75%);background-size:200% 100%;animation:skeletonShimmer 1.5s ease-in-out infinite;border-radius:2px;color:transparent!important}
+.skeleton *{visibility:hidden}
+@keyframes skeletonShimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.skeleton-line{height:14px;border-radius:2px;margin-bottom:8px}
+.skeleton-line.w60{width:60%}.skeleton-line.w80{width:80%}.skeleton-line.w40{width:40%}
+
+/* Empty state */
+.empty-state{text-align:center;padding:32px 20px;color:var(--ink-3)}
+.empty-state__icon{font-size:32px;margin-bottom:12px;opacity:0.5}
+.empty-state__title{font-family:var(--fd);font-size:20px;color:var(--ink-3);margin-bottom:6px}
+.empty-state__desc{font-size:13px;color:var(--ink-4);line-height:1.6;max-width:320px;margin:0 auto}
+.empty-state__action{display:inline-flex;align-items:center;gap:4px;margin-top:12px;padding:6px 14px;border:1px solid var(--div);border-radius:2px;font-size:12px;font-weight:500;color:var(--ink-3);cursor:pointer;background:none;transition:all 0.15s}
+.empty-state__action:hover{border-color:var(--gold);color:var(--gold)}
+
+/* Error state */
+.error-state{padding:16px 20px;background:rgba(192,64,32,0.06);border-left:3px solid #C04020;border-radius:0 2px 2px 0;color:var(--ink-2)}
+.error-state__title{font-family:var(--fm);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:#C04020;margin-bottom:4px}
+.error-state__desc{font-size:13px;line-height:1.55}
+.error-state__retry{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:4px 12px;border:1px solid rgba(192,64,32,0.3);border-radius:2px;font-size:11px;font-weight:600;color:#C04020;cursor:pointer;background:none;transition:all 0.15s}
+.error-state__retry:hover{background:rgba(192,64,32,0.08)}
+
+/* Image fallback */
+.img-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--bg-warm),var(--div-s));color:var(--ink-4);font-family:var(--fm);font-size:11px;letter-spacing:0.1em;text-transform:uppercase}
+
+/* ═══════════════════════════════════════════════════════
+   FIX: Emotional close + copy-all
+   ═══════════════════════════════════════════════════════ */
+.bon-voyage{text-align:center;padding:24px;font-family:var(--fd);font-size:24px;color:var(--gold);letter-spacing:0.02em;opacity:0;transition:opacity 0.8s ease}
+.bon-voyage.vis{opacity:1}
+.copy-all{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:10px;margin-top:12px;border:1px solid var(--gold);border-radius:2px;background:var(--gold-dim);color:var(--gold);font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;transition:all 0.15s}
+.copy-all:hover{background:var(--gold-pale);border-color:var(--gold-b)}
+.copy-all.copied{background:var(--sage-bg);border-color:var(--sage);color:var(--sage)}
+
+/* LAYOUT VARIANTS — break monotonous rhythm */
+.section--compact{padding:32px 24px}
+.section--duo{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:860px;margin:0 auto;padding:48px 24px}
+.section--duo .section__header{grid-column:1/-1}
+.section--full{padding:48px 0}
+
+/* Responsive */
+@media(max-width:768px){
+  .section--duo{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .hero__iata{font-size:72px!important}
+  .hero__status{gap:20px;flex-wrap:wrap}
+  .anchor-nav-in{gap:2px;padding:0 12px}
+  .anchor-nav a{padding:5px 8px;font-size:9px}
+  .delay-badge{font-size:10px;padding:4px 10px}
+  .section{padding:36px 16px}
+  .section__title{font-size:36px}
+  .conclusion-grid{grid-template-columns:1fr}
+  .step{grid-template-columns:56px 1fr}
+  .step__n{font-size:40px}
+  .card{padding:18px 18px}
+  .card__val{font-size:36px}
+  .verdict{flex-direction:column;gap:10px;padding:16px}
+}
+
+/* Reduced motion */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}
+  .hero__bg{transform:scale(1.05)}
+  .hero__iata--left,.hero__iata--right,.hero__label,.hero__sub,.hero__dot,.hero__dot-label,.hero__st,.hero__scroll{opacity:1;transform:none}
+  .anim{opacity:1;transform:none}
+  .anim .step__n,.anim .fd{opacity:1;transform:none}
+  .divider,.divider--thick{transform:scaleX(1)}
+  .bbar__fill{width:var(--tw)!important}
+  .bar-fill{transition:none}
+  .photo-strip__track{animation:none}
+}
+</style>
+</head>
+<body>
+
+<!-- SKIP LINK -->
+<a href="#main-content" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;z-index:100;padding:12px 24px;background:var(--gold);color:#fff;font-weight:600;font-size:var(--ts-base)" onfocus="this.style.cssText='position:fixed;left:16px;top:16px;z-index:100;padding:12px 24px;background:var(--gold);color:#fff;font-weight:600;font-size:14px;border-radius:2px'" onblur="this.style.cssText='position:absolute;left:-9999px'">跳到主要内容</a>
+
+<!-- TOPBAR -->
+<div class="topbar" role="banner">
+  <div class="topbar-in">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="logo">FLY<em>AI</em></div>
+      <span style="width:1px;height:14px;background:var(--div)"></span>
+      <span style="font-size:13px;color:var(--ink-3);font-weight:500">转机指引 · DOH</span>
+    </div>
+    <div class="topbar-r">
+      <span class="meta">有效至 04/16 10:00</span>
+      <button class="btn btn-o" onclick="copyLink()">复制链接</button>
+      <button class="btn btn-g" onclick="screenshot()">截图分享</button>
+    </div>
+  </div>
+</div>
+
+<!-- ANCHOR NAV -->
+<nav class="anchor-nav" id="anchor-nav" style="display:none" role="navigation" aria-label="卡片导航">
+  <div class="anchor-nav-in">
+    <a href="#sec-steps">步骤</a>
+    <a href="#sec-map">地图</a>
+    <a href="#sec-queue">排队</a>
+    <a href="#sec-budget">时间</a>
+    <a href="#sec-baggage">行李</a>
+    <a href="#sec-offline">离线</a>
+  </div>
+</nav>
+
+<!-- ═══ HERO (dark, cinematic) ═══ -->
+<section class="hero">
+  <div class="hero__bg"></div>
+  <div class="hero__ov"></div>
+  <div class="hero__ct">
+    <p class="hero__label">FlyAI Transit Guide</p>
+    <div class="hero__route">
+      <span class="hero__iata hero__iata--left">PVG</span>
+      <div class="hero__route-line">
+        <div class="hero__dot"></div>
+        <span class="hero__dot-label">DOH</span>
+      </div>
+      <span class="hero__iata hero__iata--right">LHR</span>
+    </div>
+    <p class="hero__sub"><span class="mono">QR123</span> 上海浦东 &rarr; 哈马德国际机场 &rarr; 伦敦希思罗 <span class="mono">QR456</span></p>
+    <div class="delay-badge" style="opacity:0;animation:fadeUp 0.5s ease-out 1.1s forwards"><span class="pulse"></span> QR123 入境航班延误约 20 分钟 · 转机时间已从 3h 调整为 2h40m</div>
+    <div class="hero__status">
+      <div class="hero__st"><div class="hero__st-val">3h</div><div class="hero__st-lbl">转机时间</div></div>
+      <div class="hero__st"><div class="hero__st-val ok">充裕</div><div class="hero__st-lbl">时间压力</div></div>
+      <div class="hero__st"><div class="hero__st-val ok">免入境</div><div class="hero__st-lbl">入境要求</div></div>
+      <div class="hero__st"><div class="hero__st-val" style="color:var(--gold-b)">直挂</div><div class="hero__st-lbl">行李</div></div>
+    </div>
+  </div>
+  <div class="hero__scroll">Scroll to begin ↓</div>
+</section>
+
+<!-- ═══ CARD 1: CONCLUSION DETAIL ═══ -->
+<main id="main-content">
+<div style="max-width:860px;margin:0 auto;padding:24px 24px 0">
+  <div class="conclusion-grid anim">
+    <div class="cd">
+      <h4>IMMIGRATION</h4>
+      <p>DOH 哈马德机场转机无需入境，设有 airside 转机通道</p>
+      <div style="margin-top:8px"><span class="badge b-rule">规则</span></div>
+    </div>
+    <div class="cd">
+      <h4>VISA</h4>
+      <p>中国护照持有人可享 96 小时卡塔尔过境免签</p>
+      <ul class="cond"><li>持有效护照</li><li>持已确认的续程机票</li><li>停留不超过 96 小时</li></ul>
+      <p class="disc">请以航司柜台/机场官方/出入境管理部门为准</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider--thick anim" style="margin-top:32px"></div>
+
+<!-- ═══ CARD 2: STEP FLOW ═══ -->
+<section class="section" id="sec-steps">
+  <h2 class="section__title anim">分步指引</h2>
+  <p class="section__sub anim">TRANSIT STEPS · C18 到达 → B12 出发</p>
+  <div class="timeline">
+    <div class="step anim">
+      <div class="step__nc"><span class="step__n">01</span><div class="step__line"></div></div>
+      <div class="step__ct">
+        <h3>下机后跟随 Transfer 指示牌</h3>
+        <p>从 C18 号门下机后，跟随头顶蓝色指示牌【Transfer / Connections】方向前行</p>
+        <div class="step-sign">Transfer / Connections</div>
+        <div class="step-warn">⚠️ 不要误走 Arrivals / Immigration 方向，否则需出境再重新安检</div>
+        <div class="step-needs"><span>护照</span><span>后段登机牌</span></div>
+        <p class="step__time">~ 5 MIN</p>
+        <span class="badge b-rule" style="margin-top:4px">规则</span>
+      </div>
+    </div>
+    <div class="step anim">
+      <div class="step__nc"><span class="step__n">02</span><div class="step__line"></div></div>
+      <div class="step__ct">
+        <h3>通过转机安检</h3>
+        <p>进入转机专用安检通道，将电子设备、液体取出放入托盘。DOH 安检通常较快，预计 10-15 分钟</p>
+        <div class="step-sign">Security / Transfer Security</div>
+        <div class="step-warn">⚠️ 记得提前将随身携带的液体（100ml 以内）装入透明袋</div>
+        <div class="step-needs"><span>护照</span><span>登机牌</span></div>
+        <p class="step__time">~ 15 MIN</p>
+        <span class="badge b-exp" style="margin-top:4px">经验</span>
+      </div>
+    </div>
+    <div class="step anim">
+      <div class="step__nc"><span class="step__n">03</span><div class="step__line"></div></div>
+      <div class="step__ct">
+        <h3>前往 B Concourse 候机楼</h3>
+        <p>安检后，从 C 区步行或乘坐内部接驳车前往 B 区（约 10 分钟步行）。B12 登机口在 B 区中段</p>
+        <div class="step-sign">Concourse B / B Gates</div>
+        <div class="step-warn">⚠️ DOH 免税区较大，容易迷路。建议紧跟头顶指示牌</div>
+        <div class="step-needs"><span>登机牌</span></div>
+        <p class="step__time">~ 12 MIN</p>
+        <span class="badge b-rule" style="margin-top:4px">规则</span>
+      </div>
+    </div>
+    <div class="step anim">
+      <div class="step__nc"><span class="step__n">04</span><div class="step__line"></div></div>
+      <div class="step__ct">
+        <h3>抵达 B12 登机口候机</h3>
+        <p>到达 B12 登机口后可在座位区等候。建议提前 45 分钟抵达。QR456 预计 14:30 开始登机</p>
+        <div class="step-sign">Gate B12</div>
+        <div class="step-needs"><span>登机牌</span></div>
+        <p class="step__time">~ 5 MIN</p>
+        <span class="badge b-rule" style="margin-top:4px">规则</span>
+      </div>
+    </div>
+  </div>
+  <p class="sc">via 官方规则 + 旅客经验</p>
+</section>
+
+<!-- Photo strip -->
+<div class="photo-strip">
+  <div class="photo-strip__track">
+    <img src="public/images/doh/departures.jpg" alt="Departures"><img src="public/images/doh/lounges.jpg" alt="Lounge"><img src="public/images/doh/shop.jpg" alt="Shopping"><img src="public/images/doh/dine.jpg" alt="Dining"><img src="public/images/doh/departures.jpg" alt="Departures"><img src="public/images/doh/lounges.jpg" alt="Lounge"><img src="public/images/doh/shop.jpg" alt="Shopping"><img src="public/images/doh/dine.jpg" alt="Dining">
+  </div>
+</div>
+
+<div class="divider anim"></div>
+
+<!-- ═══ CARD 3: AIRPORT MAP ═══ -->
+<section class="section" id="sec-map">
+  <h2 class="section__title anim">航站楼地图</h2>
+  <p class="section__sub anim">TERMINAL MAP · DOH 单航站楼 · 5 Concourse</p>
+  <div class="anim">
+    <div class="map-wrap">
+      <svg class="map-svg" viewBox="0 0 380 300" role="img" aria-label="哈马德国际机场航站楼地图：从 C18 到达经安检至 B12 出发">
+        <ellipse cx="175" cy="155" rx="145" ry="112" fill="var(--bg-warm)" stroke="var(--div)" stroke-width="1.5"/>
+        <line x1="175" y1="155" x2="90" y2="72" stroke="var(--div)" stroke-width="8" stroke-linecap="round"/>
+        <line x1="175" y1="155" x2="250" y2="72" stroke="var(--div)" stroke-width="8" stroke-linecap="round"/>
+        <line x1="175" y1="155" x2="315" y2="155" stroke="var(--div)" stroke-width="8" stroke-linecap="round"/>
+        <line x1="175" y1="155" x2="255" y2="232" stroke="var(--div)" stroke-width="8" stroke-linecap="round"/>
+        <line x1="175" y1="155" x2="85" y2="232" stroke="var(--div)" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="175" cy="155" r="16" fill="var(--gold-pale)" stroke="var(--gold)" stroke-width="1.5"/>
+        <text x="175" y="159" text-anchor="middle" fill="var(--gold)" font-size="8" font-weight="700" font-family="var(--fm)">SEC</text>
+        <path d="M 90 90 L 110 118 L 175 155 L 220 198 L 255 218" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 4" class="transfer-path"/>
+        <circle cx="90" cy="72" r="16" fill="#E8F0FA" stroke="#3D6494" stroke-width="2"/>
+        <text x="90" y="76" text-anchor="middle" fill="#1D4ED8" font-size="12" font-weight="700">C</text>
+        <text x="90" y="55" text-anchor="middle" fill="#3D6494" font-size="9" font-weight="600">C18 到达</text>
+        <circle cx="250" cy="72" r="16" fill="var(--bg)" stroke="var(--div)" stroke-width="1.5"/>
+        <text x="250" y="76" text-anchor="middle" fill="var(--ink-3)" font-size="12" font-weight="700">D</text>
+        <circle cx="315" cy="155" r="16" fill="var(--bg)" stroke="var(--div)" stroke-width="1.5"/>
+        <text x="315" y="159" text-anchor="middle" fill="var(--ink-3)" font-size="12" font-weight="700">E</text>
+        <circle cx="255" cy="232" r="16" fill="var(--sage-bg)" stroke="var(--sage)" stroke-width="2"/>
+        <text x="255" y="236" text-anchor="middle" fill="var(--sage)" font-size="12" font-weight="700">B</text>
+        <text x="255" y="254" text-anchor="middle" fill="var(--sage)" font-size="9" font-weight="600">B12 出发</text>
+        <circle cx="85" cy="232" r="16" fill="var(--bg)" stroke="var(--div)" stroke-width="1.5"/>
+        <text x="85" y="236" text-anchor="middle" fill="var(--ink-3)" font-size="12" font-weight="700">A</text>
+        <text x="175" y="290" text-anchor="middle" fill="var(--ink-4)" font-size="10" font-weight="500">Hamad International Airport · DOH</text>
+      </svg>
+      <div class="map-legend">
+        <span><span class="ldot" style="background:#E8F0FA;border:2px solid #3D6494"></span>到达 (C)</span>
+        <span><span class="ldot" style="background:var(--gold-pale);border:2px solid var(--gold)"></span>安检</span>
+        <span><span class="ldot" style="background:var(--sage-bg);border:2px solid var(--sage)"></span>出发 (B)</span>
+      </div>
+      <div class="map-note">单航站楼 · 无需切换 · 5 Concourse (A–E)</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider anim"></div>
+
+<!-- ═══ CARDS 4+5: QUEUE + BUDGET (side by side) ═══ -->
+<section class="section--duo" id="sec-queue">
+  <div class="section__header anim">
+    <h2 class="section__title">排队 &amp; 时间</h2>
+    <p class="section__sub">QUEUE &amp; TIME BUDGET · 实时排队预估 + 时间分配</p>
+  </div>
+  <div id="sec-queue-col">
+  <div class="cards">
+    <div class="card card--queue anim">
+      <div class="card__hd">
+        <span class="card__lbl">🔍 转机安检 Security</span>
+        <div><span class="card__val"><span class="fd">1</span><span class="fd">5</span></span><span class="card__unit">min</span></div>
+      </div>
+      <div class="bbar">
+        <div class="bbar__trk"><div class="bbar__fill" style="--tw:50%"></div></div>
+        <div class="bbar__labels"><span>畅通 5min</span><span>中等繁忙</span><span>拥挤 30min</span></div>
+      </div>
+      <div style="margin-top:6px"><span class="badge b-rule">规则</span> <span class="sc" style="display:inline;margin:0">via flightqueue.com</span></div>
+    </div>
+    <div class="card card--queue anim">
+      <div class="card__hd">
+        <span class="card__lbl">🛂 入境审查 Immigration</span>
+        <div><span class="card__val" style="color:var(--sage)"><span class="fd">0</span></span><span class="card__unit">min</span></div>
+      </div>
+      <div style="font-size:14px;color:var(--ink-2);margin-top:4px">无需入境，转机通道无排队</div>
+      <div style="margin-top:6px"><span class="badge b-rule">规则</span></div>
+    </div>
+  </div>
+  </div>
+
+  <div id="sec-budget">
+  <div class="card card--budget anim" id="budget-card">
+    <div class="card__hd"><span class="card__lbl">时间预算</span><span style="font-family:var(--fm);font-size:var(--ts-xs);color:var(--sage)">180 min 转机（含延误调整）</span></div>
+    <div class="bar-row">
+      <div class="bar-head"><span class="bar-lbl">总转机时间</span><span class="bar-val">180 min</span></div>
+      <div class="bar-trk"><div class="bar-fill f-ink" data-w="100"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-head"><span class="bar-lbl">MCT 最短中转 <span style="font-family:var(--fm);font-size:9px;padding:2px 6px;background:var(--bg-warm);color:var(--ink-3);letter-spacing:0.5px">REF</span></span><span class="bar-val">60 min</span></div>
+      <div class="bar-trk"><div class="bar-fill f-sky" data-w="33"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-head"><span class="bar-lbl">实际所需时间</span><span class="bar-val">55 min</span></div>
+      <div class="bar-trk"><div class="bar-fill f-gold" data-w="31"></div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-head"><span class="bar-lbl">缓冲时间</span><span class="bar-val green">+125 min</span></div>
+      <div class="bar-trk"><div class="bar-fill f-sage" data-w="69"></div></div>
+    </div>
+    <p style="font-size:13px;color:var(--ink-3);margin-top:16px;line-height:1.6;padding-left:14px;border-left:2px solid var(--gold-pale)">
+      MCT 60 分钟 · 实际需 55 分钟 · 缓冲 125 分钟。充裕的转机时间，可悠闲探索免税店、享用美食或在休息室小憩。
+    </p>
+    <p class="sc">via dohahamadairport.com + FlyAI 智能计算</p>
+  </div>
+  </div>
+</section>
+
+<div class="divider anim"></div>
+
+<!-- ═══ CARD 6: BAGGAGE ═══ -->
+<section class="section" id="sec-baggage">
+  <h2 class="section__title anim">行李判断</h2>
+  <p class="section__sub anim">BAGGAGE · 直挂状态确认</p>
+  <div class="anim">
+    <div class="verdict">
+      <div class="verdict__ic">OK</div>
+      <div>
+        <div class="verdict__main">THROUGH CHECK</div>
+        <div class="verdict__sub">行李小票终点为 LHR（最终目的地），同航司 QR 联程票，行李将自动直挂</div>
+      </div>
+    </div>
+    <div class="conf">
+      <div class="conf-bar on"></div><div class="conf-bar"></div><div class="conf-bar"></div>
+      <span class="conf-txt">判断等级 1 · 规则确认（高可信度）</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin:12px 0">
+      <span style="font-size:14px;color:var(--ink-3)">行李小票终点</span>
+      <span class="tag-code">LHR</span>
+      <span style="font-size:12px;color:var(--ink-4)">· 非联运 · 非代码共享</span>
+    </div>
+    <button class="tip-btn" onclick="toggleTip()">
+      <span>📋 如何确认行李小票？</span>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" id="tip-arrow"><path d="M19 9l-7 7-7-7"/></svg>
+    </button>
+    <div class="tip-content" id="tip-content">
+      <div class="tip-step"><span class="tn">1</span>找到托运行李时收到的行李小票（贴在登机牌背面或单独条形码纸）</div>
+      <div class="tip-step"><span class="tn">2</span>查看小票上的三字码序列（如 PVG → DOH → LHR）</div>
+      <div class="tip-step"><span class="tn">3</span>若最后一个三字码是最终目的地 LHR → 行李直挂确认</div>
+      <div class="tip-step"><span class="tn">4</span>若三字码止于 DOH → 需在中转行李转盘取回再托运</div>
+      <div class="confirm-box"><strong>具体操作：</strong>查看行李小票上最后一个三字码是否为 LHR；若为 DOH 则需在转机行李转盘取出再托运</div>
+    </div>
+    <p class="sc">via 卡塔尔航空联程行李政策 · <span class="badge b-rule" style="display:inline-flex;vertical-align:middle">规则</span></p>
+  </div>
+</section>
+
+<div class="divider anim"></div>
+
+<!-- ═══ CARD 7: OFFLINE PACK ═══ -->
+<section class="section section--compact" id="sec-offline">
+  <h2 class="section__title anim">离线信息</h2>
+  <p class="section__sub anim">OFFLINE PACK · 关键联系方式 · 截图备用</p>
+  <div class="anim">
+    <div class="off-row">
+      <div class="off-ico">📞</div>
+      <div class="off-info"><div class="off-lbl">Qatar Airways 客服热线</div><div class="off-val">+974 4023 0000</div></div>
+      <button class="copy" onclick="copyText(this,'+974 4023 0000')">复制</button>
+    </div>
+    <div class="off-row">
+      <div class="off-ico">🛎️</div>
+      <div class="off-info"><div class="off-lbl">机场问讯台</div><div class="off-val">到达厅问讯台 / 转机安检旁服务台</div></div>
+      <button class="copy" onclick="copyText(this,'到达厅问讯台 / 转机安检旁服务台')">复制</button>
+    </div>
+    <div class="off-row">
+      <div class="off-ico">📶</div>
+      <div class="off-info"><div class="off-lbl">免费 Wi-Fi</div><div class="off-val">HIA Free WiFi（无需密码，全航站楼覆盖）</div></div>
+      <button class="copy" onclick="copyText(this,'HIA Free WiFi')">复制</button>
+    </div>
+    <button class="copy-all" onclick="copyAll()">📋 一键复制全部离线信息</button>
+    <div style="text-align:center;margin-top:14px;padding-top:10px;border-top:1px dashed var(--div-s);font-size:11px;color:var(--ink-4)">☁️ 建议截图保存 · 离线可用</div>
+  </div>
+</section>
+
+<!-- ═══ INTERACTION STATES REFERENCE (hidden in production, shown for review) ═══ -->
+<section class="section" style="border:2px dashed var(--div);border-radius:4px;margin-top:8px">
+  <h2 class="section__title" style="font-size:var(--ts-xl);color:var(--ink-3)">交互状态参考</h2>
+  <p class="section__sub">INTERACTION STATES · 生产环境按条件渲染</p>
+
+  <!-- Loading skeleton example -->
+  <div style="margin-bottom:24px">
+    <p style="font-family:var(--fm);font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--ink-4);margin-bottom:8px">LOADING STATE — 骨架屏</p>
+    <div class="card card--queue" style="border-top-color:var(--div)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="skeleton skeleton-line w60" style="height:16px"></div>
+        <div class="skeleton skeleton-line w40" style="height:32px;width:80px"></div>
+      </div>
+      <div class="skeleton skeleton-line w80" style="height:10px;margin-bottom:0"></div>
+    </div>
+  </div>
+
+  <!-- Empty state example -->
+  <div style="margin-bottom:24px">
+    <p style="font-family:var(--fm);font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--ink-4);margin-bottom:8px">EMPTY STATE — 数据缺失</p>
+    <div class="card card--queue" style="border-top-color:var(--div)">
+      <div class="empty-state">
+        <div class="empty-state__icon">📊</div>
+        <div class="empty-state__title">暂无排队数据</div>
+        <div class="empty-state__desc">当前时段排队数据不可用，建议到达后留意现场安检指示牌和工作人员引导</div>
+        <button class="empty-state__action">刷新试试</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error state example -->
+  <div style="margin-bottom:24px">
+    <p style="font-family:var(--fm);font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--ink-4);margin-bottom:8px">ERROR STATE — 加载失败</p>
+    <div class="card card--queue" style="border-top-color:#C04020">
+      <div class="error-state">
+        <div class="error-state__title">数据加载失败</div>
+        <div class="error-state__desc">无法获取排队信息。可能是网络问题，请检查连接后重试。</div>
+        <button class="error-state__retry">重试加载</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image fallback example -->
+  <div>
+    <p style="font-family:var(--fm);font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--ink-4);margin-bottom:8px">IMAGE FALLBACK — 图片加载失败</p>
+    <div style="height:100px;overflow:hidden;border-radius:2px">
+      <div class="img-fallback">Hamad International Airport · DOH</div>
+    </div>
+  </div>
+</section>
+
+<!-- Emotional close -->
+<div class="bon-voyage anim" id="bon-voyage">✈ 祝旅途愉快，一路顺风！</div>
+
+<div class="divider--thick anim"></div>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer anim" role="contentinfo">
+  <div class="footer__brand">FLYAI TRANSIT</div>
+  <div class="footer__sub">Your journey, intelligently guided</div>
+  <p class="footer__note">智能中转指南 · 为中国旅客定制 · 仅供参考，请以机场及航司官方为准</p>
+  <p class="footer__id">Plan ID: doh-demo · Expires: 2026-04-16T10:00:00Z</p>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('anim-vis');io.unobserve(e.target)}})},{threshold:0.12,rootMargin:'0px 0px -30px 0px'});
+  document.querySelectorAll('.anim,.divider,.divider--thick').forEach(function(el){
+    if(rm){el.classList.add('anim-vis')}else{io.observe(el)}
+  });
+
+  // Budget bars fill on scroll
+  if(!rm){
+    var bio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){
+      setTimeout(function(){e.target.querySelectorAll('.bar-fill').forEach(function(b,i){setTimeout(function(){b.style.width=b.getAttribute('data-w')+'%'},i*100)})},200);
+      bio.unobserve(e.target)}})},{threshold:0.2});
+    var bc=document.getElementById('budget-card');if(bc)bio.observe(bc);
+  }else{
+    document.querySelectorAll('.bar-fill').forEach(function(b){b.style.width=b.getAttribute('data-w')+'%'});
+  }
+
+  // SVG path draw
+  var path=document.querySelector('.transfer-path');
+  if(path&&!rm){
+    var len=path.getTotalLength();path.style.strokeDasharray=len;path.style.strokeDashoffset=len;
+    var pio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){path.style.transition='stroke-dashoffset 1.5s cubic-bezier(0.22,1,0.36,1)';path.style.strokeDashoffset='0';pio.unobserve(e.target)}})},{threshold:0.3});
+    pio.observe(path.closest('.section')||path.parentElement);
+  }else if(path){path.style.strokeDasharray='none';path.style.strokeDashoffset='0'}
+
+  // Photo parallax
+  if(!rm){var imgs=document.querySelectorAll('.photo-strip__track img');/* strip auto-scrolls via CSS */}
+
+  // Show anchor nav after scrolling past hero
+  var anav=document.getElementById('anchor-nav');
+  if(anav){
+    var heroEl=document.querySelector('.hero');
+    var navObs=new IntersectionObserver(function(es){
+      anav.style.display=es[0].isIntersecting?'none':'block';
+    },{threshold:0.1});
+    if(heroEl)navObs.observe(heroEl);
+  }
+
+  // Bon voyage fade in
+  var bv=document.getElementById('bon-voyage');
+  if(bv&&!rm){
+    var bvObs=new IntersectionObserver(function(es){
+      if(es[0].isIntersecting){bv.classList.add('vis');bvObs.unobserve(bv)}
+    },{threshold:0.5});
+    bvObs.observe(bv);
+  }else if(bv){bv.classList.add('vis')}
+
+  // Image fallback
+  document.querySelectorAll('.photo-strip__track img').forEach(function(img){
+    img.onerror=function(){
+      var fb=document.createElement('div');
+      fb.className='img-fallback';
+      fb.textContent='Hamad International Airport · DOH';
+      fb.style.width=img.style.width||'50vw';
+      fb.style.minWidth='360px';
+      fb.style.height='160px';
+      img.parentNode.replaceChild(fb,img);
+    };
+  });
+})();
+
+function toggleTip(){var c=document.getElementById('tip-content'),a=document.getElementById('tip-arrow');c.classList.toggle('open');a.style.transform=c.classList.contains('open')?'rotate(180deg)':'rotate(0)'}
+function copyText(btn,text){navigator.clipboard.writeText(text).catch(function(){var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t)});btn.textContent='已复制';btn.classList.add('copied');setTimeout(function(){btn.textContent='复制';btn.classList.remove('copied')},2000)}
+function copyAll(){
+  var all='=== FlyAI Transit 离线信息 ===\n\n';
+  all+='Qatar Airways 客服: +974 4023 0000\n';
+  all+='机场问讯台: 到达厅问讯台 / 转机安检旁服务台\n';
+  all+='WiFi: HIA Free WiFi（无需密码）\n';
+  all+='\nPlan: https://transit.fly.ai/plan/doh-demo';
+  var btn=document.querySelector('.copy-all');
+  navigator.clipboard.writeText(all).catch(function(){var t=document.createElement('textarea');t.value=all;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t)});
+  btn.textContent='✅ 已复制全部信息';btn.classList.add('copied');
+  setTimeout(function(){btn.textContent='📋 一键复制全部离线信息';btn.classList.remove('copied')},2500);
+}
+function copyLink(){copyText(document.querySelector('.btn-o'),'https://transit.fly.ai/plan/doh-demo')}
+function screenshot(){alert('截图功能需要 html2canvas 库（在 Next.js 项目中已集成）')}
+</script>
+</body>
+</html>

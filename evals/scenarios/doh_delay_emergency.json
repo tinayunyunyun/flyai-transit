@@ -1,0 +1,63 @@
+{
+  "_meta": {
+    "name": "doh_delay_emergency",
+    "description": "QR123 delayed 40min at DOH — verify 4 key delay fields exist and are valid",
+    "mode": "delay"
+  },
+  "command": ["delay", "--in", "QR123", "--out", "QR570", "--via", "DOH", "--delay", "40"],
+  "assertions": [
+    {
+      "id": "mct_minutes_present",
+      "description": "mct_minutes field must exist (can be null if airport has no MCT data)",
+      "path": "mct_minutes",
+      "op": "key_exists"
+    },
+    {
+      "id": "remaining_time_present",
+      "description": "remaining_transit_minutes must exist and be an integer",
+      "path": "remaining_transit_minutes",
+      "op": "exists"
+    },
+    {
+      "id": "actual_need_present",
+      "description": "actual_need_minutes must exist and be positive",
+      "path": "actual_need_minutes",
+      "op": "gt",
+      "value": 0
+    },
+    {
+      "id": "verdict_present",
+      "description": "verdict must be one of the 3 valid values",
+      "path": "verdict",
+      "op": "in",
+      "value": ["can_make_it", "unlikely", "impossible"]
+    },
+    {
+      "id": "plan_id_has_delay_prefix",
+      "description": "delay plan_id must contain 'delay'",
+      "path": "plan_id",
+      "op": "contains",
+      "value": "delay"
+    },
+    {
+      "id": "share_url_present",
+      "description": "share_url must be present",
+      "path": "share_url",
+      "op": "exists"
+    },
+    {
+      "id": "delay_minutes_matches_input",
+      "description": "delay_minutes in output must equal input (40)",
+      "path": "delay_minutes",
+      "op": "equals",
+      "value": 40
+    },
+    {
+      "id": "remaining_less_than_original",
+      "description": "remaining_transit_minutes < original_transit_minutes",
+      "path": "remaining_transit_minutes",
+      "op": "lt_field",
+      "compare_to": "original_transit_minutes"
+    }
+  ]
+}

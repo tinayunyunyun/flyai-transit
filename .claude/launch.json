@@ -1,0 +1,26 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "share-page",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["node_modules/.bin/next", "dev"],
+      "cwd": "${workspaceFolder}/web/share",
+      "port": 3000
+    },
+    {
+      "name": "bp-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "3849"],
+      "cwd": "${workspaceFolder}/bp",
+      "port": 3849
+    },
+    {
+      "name": "docs-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "3851"],
+      "cwd": "${workspaceFolder}/docs",
+      "port": 3851
+    }
+  ]
+}

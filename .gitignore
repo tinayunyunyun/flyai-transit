@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment files
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Cache
+.diskcache/
+.cache/
+*.cache
+
+# Node (web/share, bp/)
+node_modules/
+.next/
+out/
+
+# Misc
+*.log
+
+# Large binary assets — not appropriate for git
+视觉效果参考/
+*.mov
+*.mp4
+bp/*.pdf
+bp/demo.png
+Figma make页面展示/
+
+# Secrets archive workspace — never commit
+secrets_workspace/
+
+# Encrypted API key blob IS tracked: cli/flyai_transit/secrets.enc (binary, ~1KB)
+# Plain-text API key lives only in .env (already ignored above)
+
+# Claude Code personal state (keep launch.json tracked, ignore the rest)
+.claude/settings.local.json
+.claude/worktrees/
+.claude/**/cache/

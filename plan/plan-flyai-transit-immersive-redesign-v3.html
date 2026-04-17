@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlyAI Transit 分享页 — 沉浸式视觉重构方案 v3</title>
+<style>
+  :root {
+    --bg: #f8f9fb;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #1a202c;
+    --muted: #718096;
+    --accent: #7c3aed;
+    --accent-soft: #f5f3ff;
+    --accent2: #0ea5e9;
+    --green: #10b981;
+    --green-soft: #ecfdf5;
+    --yellow: #f59e0b;
+    --yellow-soft: #fffbeb;
+    --red: #ef4444;
+    --red-soft: #fef2f2;
+    --code-bg: #f1f5f9;
+    --sidebar-w: 270px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  .layout { display: flex; min-height: 100vh; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 24px 0;
+  }
+
+  .sidebar-header {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+
+  .sidebar-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .sidebar-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .sidebar nav a {
+    display: block;
+    padding: 6px 20px;
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+
+  .sidebar nav a:hover,
+  .sidebar nav a.active {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+  }
+
+  .sidebar nav a.h3 { padding-left: 32px; font-size: 12px; }
+  .sidebar nav a.h4 { padding-left: 44px; font-size: 11.5px; }
+  .sidebar nav .section-divider {
+    padding: 10px 20px 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #cbd5e1;
+  }
+
+  .main { flex: 1; min-width: 0; }
+
+  /* ── Top bar ── */
+  .top-bar {
+    background: linear-gradient(135deg, #2d1b69 0%, #7c3aed 50%, #0ea5e9 100%);
+    color: white;
+    padding: 36px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .top-bar::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+
+  .top-bar::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; right: 80px;
+    width: 140px; height: 140px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+  }
+
+  .top-bar .badge-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .top-bar .chip {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .top-bar h1 {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .top-bar .subtitle {
+    font-size: 14px;
+    opacity: 0.8;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .top-bar .principles {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  .top-bar .principle-item {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  .top-bar .principle-item strong {
+    display: block;
+    font-size: 11px;
+    opacity: 0.7;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 2px;
+  }
+
+  /* ── Content ── */
+  .content { padding: 40px 48px; max-width: 960px; }
+
+  h2 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 48px 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  h2:first-child { margin-top: 0; }
+
+  h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 28px 0 12px;
+    color: var(--text);
+  }
+
+  h4 {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin: 20px 0 8px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  p { margin-bottom: 12px; }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ── Callouts ── */
+  .callout {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 14px;
+    color: #4c1d95;
+  }
+
+  .callout.info {
+    background: #f0f9ff;
+    border-left-color: var(--accent2);
+    color: #0c4a6e;
+  }
+
+  .callout.warning {
+    background: var(--yellow-soft);
+    border-left-color: var(--yellow);
+    color: #92400e;
+  }
+
+  .callout.success {
+    background: var(--green-soft);
+    border-left-color: var(--green);
+    color: #064e3b;
+  }
+
+  .callout.danger {
+    background: var(--red-soft);
+    border-left-color: var(--red);
+    color: #7f1d1d;
+  }
+
+  /* ── Code ── */
+  code {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: "JetBrains Mono", "Fira Code", "SF Mono", Consolas, monospace;
+    font-size: 13px;
+    color: #7c3aed;
+  }
+
+  pre {
+    background: #1e1b2e;
+    border-radius: 10px;
+    padding: 20px 24px;
+    overflow-x: auto;
+    margin: 16px 0;
+    border: 1px solid #312b4e;
+  }
+
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  /* ── Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 13.5px;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  thead tr { background: #f5f3ff; }
+  th {
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 700;
+    color: #4c1d95;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-bottom: 2px solid #ddd6fe;
+  }
+
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tbody tr:hover { background: #fafafa; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  /* ── Lists ── */
+  ul, ol { padding-left: 24px; margin: 10px 0; }
+  li { margin-bottom: 6px; }
+
+  /* ── Badges ── */
+  .badge-purple { background: var(--accent-soft); color: #4c1d95; border: 1px solid #ddd6fe; border-radius: 4px; padding: 1px 8px; font-size: 12px; font-weight: 600; }
+  .badge-blue   { background: #f0f9ff; color: #0c4a6e; border: 1px solid #bae6fd; border-radius: 4px; padding: 1px 8px; font-size: 12px; font-weight: 600; }
+  .badge-green  { background: var(--green-soft); color: #065f46; border: 1px solid #a7f3d0; border-radius: 4px; padding: 1px 8px; font-size: 12px; font-weight: 600; }
+  .badge-gray   { background: #f1f5f9; color: #64748b; border: 1px solid var(--border); border-radius: 4px; padding: 1px 8px; font-size: 12px; font-weight: 600; }
+  .badge-orange { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; border-radius: 4px; padding: 1px 8px; font-size: 12px; font-weight: 600; }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+  /* ── Hero section card ── */
+  .hero-spec-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 16px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+
+  .hero-spec-header {
+    background: linear-gradient(135deg, #1e1b2e, #2d1b69);
+    color: white;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .hero-spec-icon { font-size: 28px; }
+
+  .hero-spec-header h4 {
+    color: white;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .hero-spec-header p {
+    font-size: 12px;
+    opacity: 0.7;
+    margin: 2px 0 0;
+  }
+
+  .hero-spec-body { padding: 20px 24px; }
+
+  /* ── Layer display ── */
+  .layer-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .layer-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: #fafafa;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+
+  .layer-num {
+    background: var(--accent);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .layer-content { flex: 1; }
+  .layer-name { font-weight: 700; font-size: 13.5px; }
+  .layer-desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  /* ── Section card ── */
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 12px 0;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+
+  .section-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .section-num-badge {
+    background: var(--accent);
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* ── Phrase cards ── */
+  .phrase-scene {
+    background: #fafafa;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin: 12px 0;
+    overflow: hidden;
+  }
+
+  .phrase-scene-header {
+    background: #f5f3ff;
+    border-bottom: 1px solid #ddd6fe;
+    padding: 10px 16px;
+    font-weight: 700;
+    font-size: 14px;
+    color: #4c1d95;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .phrase-item {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+  }
+
+  .phrase-item:last-child { border-bottom: none; }
+
+  .phrase-zh { font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .phrase-en { color: var(--muted); font-size: 13px; font-style: italic; }
+
+  /* ── Session plan ── */
+  .session-table { margin: 16px 0; }
+
+  .session-row {
+    display: grid;
+    grid-template-columns: 56px 90px 80px 1fr 1fr;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+    align-items: start;
+    background: var(--surface);
+  }
+
+  .session-row:first-child {
+    background: #f5f3ff;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    border-radius: 8px 8px 0 0;
+  }
+
+  .session-row:last-child { border-bottom: none; border-radius: 0 0 8px 8px; }
+
+  .session-tag {
+    background: var(--accent);
+    color: white;
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-block;
+  }
+
+  /* ── Scroll progress ── */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #7c3aed, #0ea5e9);
+    z-index: 1000;
+    transition: width 0.1s;
+  }
+
+  /* ── Prohibited list ── */
+  .prohibit-list { margin: 12px 0; }
+
+  .prohibit-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    font-size: 13.5px;
+  }
+
+  .prohibit-icon { flex-shrink: 0; }
+
+  .allow-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    background: var(--green-soft);
+    border: 1px solid #a7f3d0;
+    font-size: 13.5px;
+  }
+
+  /* ── Checklist ── */
+  .checklist { list-style: none; padding-left: 0; }
+  .checklist li { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+  .checklist li::before { content: "□"; color: var(--muted); flex-shrink: 0; }
+
+  details {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 12px 0;
+  }
+
+  summary {
+    padding: 12px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--accent);
+    user-select: none;
+  }
+
+  details[open] summary { border-bottom: 1px solid var(--border); }
+  details > div { padding: 16px; }
+
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .content { padding: 24px 20px; }
+    .top-bar { padding: 24px 20px; }
+    .session-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-label">设计方案</div>
+      <div class="sidebar-name">flyai-transit-immersive-redesign-v3<br>分享页视觉重构</div>
+    </div>
+    <nav>
+      <div class="section-divider">概述</div>
+      <a href="#context">Context 背景</a>
+      <a href="#principles">核心原则</a>
+      <a href="#phase-strategy">产出策略 Phase 1/2</a>
+
+      <div class="section-divider">一、Hero 首屏</div>
+      <a href="#hero">Hero 飞机降落动画</a>
+      <a class="h3" href="#hero-layers">层级结构</a>
+      <a class="h3" href="#hero-anim">飞机动画</a>
+
+      <div class="section-divider">二、常规版板块</div>
+      <a href="#s2-1">2.1 核心内容区</a>
+      <a href="#s2-2">2.2 锚点导航</a>
+      <a href="#s2-3">2.3 转机步骤</a>
+      <a href="#s2-4">2.4 出入境规则</a>
+      <a href="#s2-5">2.5 重新值机/托运</a>
+      <a href="#s2-6">2.6 换航站楼（动态）</a>
+      <a href="#s2-7">2.7 沟通话术</a>
+      <a class="h3" href="#phrase-normal">常规版 4 场景</a>
+      <a class="h3" href="#phrase-delay">延误版 4 场景</a>
+      <a href="#s2-8">2.8 机场娱乐</a>
+      <a href="#s2-9">2.9 当地娱乐</a>
+
+      <div class="section-divider">三、延误版差异</div>
+      <a href="#s3-delay">延误版核心区</a>
+
+      <div class="section-divider">四、图片资源</div>
+      <a href="#s4-images">图片资源处理</a>
+
+      <div class="section-divider">五、执行计划</div>
+      <a href="#s5-plan">多会话执行计划</a>
+      <a class="h3" href="#s0-prompt">S0 图片准备</a>
+      <a class="h3" href="#s123-prompt">S1/S2/S3 Prompt 模板</a>
+
+      <div class="section-divider">六、关键文件</div>
+      <a href="#s6-files">关键文件清单</a>
+
+      <div class="section-divider">七、验证</div>
+      <a href="#s7-verify">验证 Checklist</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="top-bar">
+      <div class="badge-row">
+        <span class="chip">Design · v3</span>
+        <span class="chip">flyai-transit-immersive-redesign-v3</span>
+        <span class="chip">DOH · 多哈中转</span>
+      </div>
+      <h1>FlyAI Transit 分享页 — 沉浸式视觉重构方案 v3</h1>
+      <div class="subtitle">中文优先 · 用户视角文案 · 动态模块 · 沉浸真实</div>
+      <div class="principles">
+        <div class="principle-item"><strong>原则1</strong>中文优先，去掉无意义英文</div>
+        <div class="principle-item"><strong>原则2</strong>用户视角文案，不用术语</div>
+        <div class="principle-item"><strong>原则3</strong>动态模块，无需换楼时不显示</div>
+        <div class="principle-item"><strong>原则4</strong>沉浸真实，充满责任/专业/贴心</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ── Context ── -->
+      <h2 id="context">Context 背景</h2>
+      <p>当前分享页视觉质量中等，需要全面重构为沉浸式、真实感、专业贴心的高品质页面。</p>
+
+      <h3 id="principles">核心原则</h3>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0;">
+        <div style="background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 10px; padding: 14px 16px;">
+          <div style="font-weight: 700; color: #4c1d95; margin-bottom: 6px;">① 中文优先</div>
+          <div style="font-size: 13.5px; color: #6d28d9;">去掉一切无意义英文，仅在固定信息所需时展示英文（航班号 QR123、机场代码 DOH、登机口 B12 等）</div>
+        </div>
+        <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 14px 16px;">
+          <div style="font-weight: 700; color: #0c4a6e; margin-bottom: 6px;">② 用户视角文案</div>
+          <div style="font-size: 13.5px; color: #0369a1;">不用术语：<del>MCT</del>→「最少转机时间」，<del>判断等级1</del>→「确认度高」，简洁清晰友好直白</div>
+        </div>
+        <div style="background: var(--green-soft); border: 1px solid #a7f3d0; border-radius: 10px; padding: 14px 16px;">
+          <div style="font-weight: 700; color: #065f46; margin-bottom: 6px;">③ 动态模块</div>
+          <div style="font-size: 13.5px; color: #047857;">无需换航站楼时该模块不显示（风格生成中可保留全部模块）</div>
+        </div>
+        <div style="background: var(--yellow-soft); border: 1px solid #fde68a; border-radius: 10px; padding: 14px 16px;">
+          <div style="font-weight: 700; color: #78350f; margin-bottom: 6px;">④ 沉浸真实</div>
+          <div style="font-size: 13.5px; color: #92400e;">物理世界写照，充满责任/专业/贴心的服务指引</div>
+        </div>
+      </div>
+
+      <h3 id="phase-strategy">产出策略</h3>
+
+      <p><strong>Phase 1（风格选型）</strong>：使用 3 个设计 Skill 各生成 2 版 = <strong>6 个 HTML 文件</strong>供选择</p>
+
+      <table>
+        <thead><tr><th>#</th><th>Skill</th><th>文件名</th><th>风格方向</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>/frontend-design</code></td><td><code>visual-v2-fd-a.html</code></td><td>创意前端 A — 视觉冲击力、大胆排版</td></tr>
+          <tr><td>2</td><td><code>/frontend-design</code></td><td><code>visual-v2-fd-b.html</code></td><td>创意前端 B — 动效叙事、电影感</td></tr>
+          <tr><td>3</td><td><code>/ui-ux-pro-max</code></td><td><code>visual-v2-uiux-a.html</code></td><td>专业 UI/UX A — 信息架构清晰、设计系统一致性</td></tr>
+          <tr><td>4</td><td><code>/ui-ux-pro-max</code></td><td><code>visual-v2-uiux-b.html</code></td><td>专业 UI/UX B — 情感化设计、品牌调性</td></tr>
+          <tr><td>5</td><td><code>/impeccable</code></td><td><code>visual-v2-imp-a.html</code></td><td>精调 A — 字体/间距/色彩精确、高级质感</td></tr>
+          <tr><td>6</td><td><code>/impeccable</code></td><td><code>visual-v2-imp-b.html</code></td><td>精调 B — 组件一致性、设计规范严谨</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>Phase 2（确认风格后）</strong>：将选中风格应用到延误版 + States 版</p>
+
+      <!-- ── Section 1: Hero ── -->
+      <h2 id="hero">一、Hero 首屏 — 飞机降落动画（核心亮点）</h2>
+
+      <div class="hero-spec-card">
+        <div class="hero-spec-header">
+          <div class="hero-spec-icon">✈️</div>
+          <div>
+            <h4>Hero 首屏（100vh）</h4>
+            <p>GSAP MotionPathPlugin + Ken Burns + ScrollTrigger 三层视差</p>
+          </div>
+        </div>
+        <div class="hero-spec-body">
+          <h4 id="hero-layers">层级结构</h4>
+          <div class="layer-stack">
+            <div class="layer-item">
+              <div class="layer-num">L1</div>
+              <div class="layer-content">
+                <div class="layer-name">DOH 机场照片 <code>hero-banner.jpg</code></div>
+                <div class="layer-desc">Ken Burns 缓慢放大动画（scale 1→1.12, 20s）</div>
+              </div>
+            </div>
+            <div class="layer-item">
+              <div class="layer-num">L2</div>
+              <div class="layer-content">
+                <div class="layer-name">渐变遮罩</div>
+                <div class="layer-desc">顶部暗 → 中间透明 → 底部融入页面底色</div>
+              </div>
+            </div>
+            <div class="layer-item">
+              <div class="layer-num" style="background: #f59e0b;">L3</div>
+              <div class="layer-content">
+                <div class="layer-name">A350-900 飞机 PNG <code>airplane</code></div>
+                <div class="layer-desc">GSAP MotionPathPlugin 降落动画：右侧屏外+上方进入 → 沿贝塞尔曲线下降 → 轻微上下浮动 → 滚动时视差上移+渐隐</div>
+              </div>
+            </div>
+            <div class="layer-item">
+              <div class="layer-num" style="background: #10b981;">L4</div>
+              <div class="layer-content">
+                <div class="layer-name">文字层（仅主副标题）</div>
+                <div class="layer-desc">渐入动画</div>
+              </div>
+            </div>
+          </div>
+
+          <h4 id="hero-anim">飞机动画技术规格</h4>
+          <table>
+            <thead><tr><th>参数</th><th>值</th></tr></thead>
+            <tbody>
+              <tr><td>库</td><td>GSAP 3.12 (CDN) + MotionPathPlugin + ScrollTrigger</td></tr>
+              <tr><td>入场路径</td><td>贝塞尔曲线，右侧屏外 + 上方进入</td></tr>
+              <tr><td>autoRotate</td><td><code>true</code>（沿曲线自然倾斜）</td></tr>
+              <tr><td>到达后</td><td>轻微上下浮动（yoyo）</td></tr>
+              <tr><td>滚动交互</td><td>视差上移 + 渐隐</td></tr>
+              <tr><td>素材</td><td><code>A350-900_1.png</code>（侧面右向，1.1MB，透明背景）</td></tr>
+            </tbody>
+          </table>
+
+          <div style="background: #1e1b2e; border-radius: 8px; padding: 14px 18px; margin-top: 12px;">
+            <div style="color: #94a3b8; font-size: 12px; margin-bottom: 8px;">文字内容（仅此两行，无其他元素）</div>
+            <div style="color: #e2e8f0; font-size: 16px; font-weight: 700;">FLY.AI · 北京飞印度 · 多哈机场中转指南</div>
+            <div style="color: #94a3b8; font-size: 14px; margin-top: 4px;">QR123 哈马德国际机场 QR456</div>
+          </div>
+
+          <div class="callout danger" style="margin-top: 12px;">
+            ⚠️ Hero 中<strong>不要</strong>放状态条、标签、延误徽章、滚动提示等任何其他元素。
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Section 2: 常规版 ── -->
+      <h2 id="s2-1">二、常规版板块结构</h2>
+
+      <h3>2.1 核心内容区 — 结构化关键信息卡</h3>
+
+      <div class="callout info">
+        不是 TAB。是让用户在首屏下方「一眼看清」关键信息的前置区域。每张卡包含 2-3 行结构化短语，用户视角文案，无术语。
+      </div>
+
+      <p>5 张<strong>毛玻璃卡片</strong>（backdrop-filter: blur(16px)），移动端横向可滚动：</p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 16px 0;">
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+          <div style="font-size: 18px; margin-bottom: 6px;">⏱</div>
+          <div style="font-weight: 700; margin-bottom: 8px; color: var(--accent);">转机时间</div>
+          <div style="font-size: 13px; color: var(--text); line-height: 1.6;">转机总时长 3 小时<br>最少需要 60 分钟完成转机<br>时间充裕，可以逛逛免税店</div>
+        </div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+          <div style="font-size: 18px; margin-bottom: 6px;">🗺️</div>
+          <div style="font-weight: 700; margin-bottom: 8px; color: var(--accent);">航站楼</div>
+          <div style="font-size: 13px; color: var(--text); line-height: 1.6;">单航站楼，无需换楼<br>C18 到达 → B12 出发<br>步行约 12 分钟</div>
+        </div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+          <div style="font-size: 18px; margin-bottom: 6px;">🛂</div>
+          <div style="font-weight: 700; margin-bottom: 8px; color: var(--accent);">出入境</div>
+          <div style="font-size: 13px; color: var(--text); line-height: 1.6;">转机不用入境，走机场内部通道<br>可享 96 小时过境免签<br>无需提前办签证</div>
+        </div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+          <div style="font-size: 18px; margin-bottom: 6px;">🧳</div>
+          <div style="font-weight: 700; margin-bottom: 8px; color: var(--accent);">值机托运</div>
+          <div style="font-size: 13px; color: var(--text); line-height: 1.6;">不用重新办值机<br>同一航司联程票，行李自动送达<br>行李小票终点 LHR</div>
+        </div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;">
+          <div style="font-size: 18px; margin-bottom: 6px;">✈️</div>
+          <div style="font-weight: 700; margin-bottom: 8px; color: var(--accent);">行李直挂</div>
+          <div style="font-size: 13px; color: var(--text); line-height: 1.6;">行李直挂已确认，确认度高<br>到达后不用取行李重新托运<br>查看行李小票确认方法</div>
+        </div>
+      </div>
+
+      <h3 id="s2-2">2.2 锚点导航（滚动到第二屏后底部浮出）</h3>
+
+      <div class="callout info">
+        <strong>动态</strong>：仅显示当前行程需要的模块。如无需换航站楼则不显示该 TAB。
+        样式：sticky bottom，毛玻璃背景，当前高亮。
+      </div>
+
+      <table>
+        <thead><tr><th>版本</th><th>导航项</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge-green">常规版</span></td><td>转机步骤 | 出入境规则 | 值机托运 | 沟通话术 | [换航站楼]*</td></tr>
+          <tr><td><span class="badge-orange">延误版</span></td><td>转机步骤 | 沟通话术 | 出入境规则 | 值机托运 | [换航站楼]* | 改签选择</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size: 13px; color: var(--muted);">* 标 <code>[]*</code> 表示动态，仅在需要时显示</p>
+
+      <h3 id="s2-3">2.3 转机步骤 + 一键保存</h3>
+
+      <p>增强点：</p>
+      <ul>
+        <li><strong>每步嵌入机场实拍照</strong>（120px 高，带毛玻璃时间标签）</li>
+        <li><strong>时间标签</strong> — 每步显示「约 X 分钟」</li>
+        <li><strong>顶部进度条</strong> — 总预估时间，shimmer 动画</li>
+        <li><strong>一键保存</strong>按钮</li>
+      </ul>
+
+      <table>
+        <thead><tr><th>步骤</th><th>内容</th><th>照片</th><th>时间</th></tr></thead>
+        <tbody>
+          <tr><td><strong>步骤 1</strong></td><td>下机后跟随转机指示牌，不要走入境通道</td><td><code>arrivals</code></td><td>约 5 分钟</td></tr>
+          <tr><td><strong>步骤 2</strong></td><td>通过转机安检，电子设备和液体取出放入托盘</td><td><code>services</code></td><td>约 15 分钟</td></tr>
+          <tr><td><strong>步骤 3</strong></td><td>前往 B 区候机楼，跟紧头顶指示牌</td><td><code>departures</code></td><td>约 12 分钟</td></tr>
+          <tr><td><strong>步骤 4</strong></td><td>抵达 B12 登机口候机，建议提前 45 分钟抵达</td><td><code>lounges</code></td><td>约 5 分钟</td></tr>
+        </tbody>
+      </table>
+
+      <h3 id="s2-4">2.4 出入境规则（2 列布局）+ 一键保存</h3>
+
+      <table>
+        <thead><tr><th>左列</th><th>右列</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>
+              <strong>当地入境/过境要求</strong>（官方来源）<br>
+              <ul style="margin-top: 6px; font-size: 13px;">
+                <li>哈马德机场转机无需入境，设有机场内部转机通道</li>
+                <li>中国护照可享 96 小时卡塔尔过境免签</li>
+                <li>条件：持有效护照、持已确认续程机票、停留不超过 96 小时</li>
+              </ul>
+              <strong>中国领事馆相关要求</strong>（官方来源）<br>
+              <ul style="margin-top: 6px; font-size: 13px;">
+                <li>请以航司柜台/机场官方/出入境管理部门为准</li>
+              </ul>
+            </td>
+            <td>
+              <strong>旅客经验提醒</strong>（实际经验）<br>
+              <ul style="margin-top: 6px; font-size: 13px;">
+                <li>转机通道标识清晰，跟着 Transfer 走即可</li>
+                <li>无需填写入境卡</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size: 13px; color: var(--muted);">低透明度照片铺底（<code>discover.jpg</code>），每列为独立毛玻璃卡</p>
+
+      <h3 id="s2-5">2.5 重新值机 / 托运行李 + 一键保存</h3>
+
+      <div class="callout info">
+        <strong>结构</strong>：判断结论 + 行李小票固定展示（对所有用户相同），仅「操作步骤」部分用 Tab 切换 3 种情况。
+      </div>
+
+      <h4>固定展示区（不切换）</h4>
+
+      <div style="background: var(--green-soft); border: 1px solid #a7f3d0; border-radius: 10px; padding: 14px 16px; margin: 10px 0;">
+        <div style="font-weight: 700; color: #065f46; margin-bottom: 6px;">✅ 判断参考横幅</div>
+        <div style="font-size: 13.5px;">根据你的航班信息，大概率不用重新办值机，行李应该直达 LHR</div>
+        <div style="font-size: 12px; color: #047857; margin-top: 4px;">依据：同航司联程票 / 行李小票终点 LHR / 无需取出行李</div>
+      </div>
+
+      <div style="background: #fafafa; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin: 10px 0; display: flex; gap: 16px;">
+        <div style="flex: 1;">
+          <div style="font-weight: 700; margin-bottom: 6px;">行李小票怎么看</div>
+          <div style="font-size: 13.5px;">翻到登机牌背面或找到单独的行李贴纸，看最后一个三字码。如果是 LHR，说明行李直达。</div>
+        </div>
+        <div style="width: 120px; flex-shrink: 0; background: var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--muted); text-align: center; padding: 8px;">
+          baggage_tag<br>真实行李小票照片<br>（base64内联）
+        </div>
+      </div>
+
+      <h4>Tab 切换区（仅步骤部分）</h4>
+
+      <table>
+        <thead><tr><th>Tab</th><th>步骤</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="badge-green">当前推荐</span><br>无需重新值机 &amp; 行李直达</td>
+            <td>① 下机直走转机通道 → ② 过安检 → ③ 到登机口等候</td>
+          </tr>
+          <tr>
+            <td>需要重新值机 &amp; 行李直达</td>
+            <td>① 下机找转机值机柜台 → ② 办理后段登机牌 → ③ 过安检 → ④ 到登机口</td>
+          </tr>
+          <tr>
+            <td>需要重新值机 &amp; 托运行李</td>
+            <td>① 走入境通道取行李 → ② 找值机柜台重新托运 → ③ 过安检出发 → ④ 到登机口</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 id="s2-6">2.6 换航站楼 / 机场（动态模块）+ 一键保存</h3>
+
+      <div class="callout">
+        <strong>动态</strong>：如果无需换航站楼（如 DOH 单航站楼），整个模块不显示。风格生成中保留展示。
+      </div>
+
+      <h4>2.6a 需要换航站楼时</h4>
+      <ul>
+        <li><strong>真实机场平面图（非绘制）</strong> — 从机场官方网站下载真实航站楼平面图图片（DOH: dohahamadairport.com，CDG: parisaeroport.fr 等），格式 JPG/PNG → base64 内联，<strong>不绘制 SVG 替代</strong></li>
+        <li><strong>换乘指引</strong>：航站楼间交通工具（机场内部巴士/轨道/步行通道）</li>
+      </ul>
+
+      <h4>2.6b 需要换机场时</h4>
+      <p>DOH 已查明的交通信息：</p>
+      <ul>
+        <li>🚇 多哈地铁红线 — 直达 T1，票价 2 里亚尔（约 4 元），30-40 分钟到市区</li>
+        <li>🚌 公交 747/777/109 路到市中心</li>
+        <li>🚕 出租车 — 航站楼外排队，24 小时运营</li>
+        <li>📱 Uber / Careem — DOH 可用</li>
+      </ul>
+
+      <h3 id="s2-7">2.7 沟通话术（常规版 vs 延误版完全不同）+ 一键保存</h3>
+
+      <div class="callout info">
+        基于知乎/小红书/旅行论坛真实痛点。不会英语的旅客最怕的场景 + 备用策略（手机翻译 + 写纸条出示）。<br>
+        每张卡：标题 + 使用场景说明 + 中文原文 + 英文（供出示/朗读） + 一键复制
+      </div>
+
+      <h4 id="phrase-normal">常规版 — 4 场景（每场景 2-3 个痛点话术）</h4>
+      <div class="callout warning" style="margin-bottom: 12px;">
+        不含具体航班号，统一用 xx123 / xx456 等占位。无废话开头（~~Hello / 你好~~），直切要点。
+      </div>
+
+      <div class="phrase-scene">
+        <div class="phrase-scene-header">🧳 行李确认<span style="font-size: 12px; opacity: 0.7; font-weight: 400; margin-left: 8px;">痛点：不确定行李是否直达，到目的地才发现行李没到</span></div>
+        <div class="phrase-item">
+          <div class="phrase-zh">① 请帮我看一下行李小票，最终目的地是不是 LHR？</div>
+          <div class="phrase-en">Could you check my baggage tag — is the final destination LHR?</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-zh">② 如果行李不是直达的，我在哪里取行李重新托运？</div>
+          <div class="phrase-en">If it's not tagged through, where do I collect and re-check?</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-zh">③ 行李小票上写的最后一个代码是什么意思？</div>
+          <div class="phrase-en">What does the last code on my baggage tag mean?</div>
+        </div>
+      </div>
+
+      <div class="phrase-scene">
+        <div class="phrase-scene-header">🔍 找路/迷路<span style="font-size: 12px; opacity: 0.7; font-weight: 400; margin-left: 8px;">痛点：免税区太大走岔、指示牌看不懂</span></div>
+        <div class="phrase-item">
+          <div class="phrase-zh">① 我要去 B12 登机口，怎么走最快？大概多久？</div>
+          <div class="phrase-en">How do I get to Gate B12 fastest? How long?</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-zh">② 转机安检通道在哪？我跟着指示牌走到了入境通道。</div>
+          <div class="phrase-en">Where is the transfer security? I accidentally followed the arrivals signs.</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-zh">③ 这里有没有机场内部交通可以到 B 区？</div>
+          <div class="phrase-en">Is there a shuttle or train to Concourse B?</div>
+        </div>
+      </div>
+
+      <div class="phrase-scene">
+        <div class="phrase-scene-header">🛂 安检沟通<span style="font-size: 12px; opacity: 0.7; font-weight: 400; margin-left: 8px;">痛点：听不懂安检员指令、东西被扣</span></div>
+        <div class="phrase-item">
+          <div class="phrase-zh">① 我听不懂英语，请指给我看需要怎么做（出示此句）</div>
+          <div class="phrase-en">I don't understand English. Please show me what to do.</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-zh">② 这个充电宝可以带上飞机吗？多大容量的不行？</div>
+          <div class="phrase-en">Can I bring this power bank on board? What's the limit?</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-zh">③ 液体超了，可以倒掉一些吗？还是必须全部扔掉？</div>
+          <div class="phrase-en">Can I pour some out, or must I discard it all?</div>
+        </div>
+      </div>
+
+      <div class="phrase-scene">
+        <div class="phrase-scene-header">☎️ 登机口变更<span style="font-size: 12px; opacity: 0.7; font-weight: 400; margin-left: 8px;">痛点：广播听不懂、登机口换了不知道</span></div>
+        <div class="phrase-item">
+          <div class="phrase-zh">① 航班 xx456 登机口换了吗？新的在哪里？</div>
+          <div class="phrase-en">Has the gate for flight xx456 changed? Where is the new gate?</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-zh">② 我在原来的登机口等了很久没人，是不是已经换地方了？</div>
+          <div class="phrase-en">I've been waiting at the old gate with no one around. Has it moved?</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-zh">③ 这个航班是不是延误了？预计什么时候登机？</div>
+          <div class="phrase-en">Is this flight delayed? When will boarding start?</div>
+        </div>
+      </div>
+
+      <h4 id="phrase-delay">延误版 — 4 场景（每场景 2-3 个紧急话术）</h4>
+
+      <div class="phrase-scene" style="border-color: #fecaca;">
+        <div class="phrase-scene-header" style="background: #fef2f2; border-bottom-color: #fecaca; color: #7f1d1d;">⚡ 落地前抢时间<span style="font-size: 12px; opacity: 0.7; font-weight: 400; margin-left: 8px;">痛点：延误到达，必须比其他乘客先下机</span></div>
+        <div class="phrase-item">
+          <div class="phrase-zh">① 我的转机马上起飞了，能不能让我先下飞机？（出示登机牌上的转机信息）</div>
+          <div class="phrase-en">My connection departs soon — may I deplane first? (Show boarding pass)</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-zh">② 能广播一下请前排乘客让转机旅客先走吗？</div>
+          <div class="phrase-en">Could you make an announcement for connecting passengers to deplane first?</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-zh">③ 落地后有没有地面工作人员来接转机旅客？</div>
+          <div class="phrase-en">Will there be ground staff meeting connecting passengers?</div>
+        </div>
+      </div>
+
+      <div class="phrase-scene" style="border-color: #fecaca;">
+        <div class="phrase-scene-header" style="background: #fef2f2; border-bottom-color: #fecaca; color: #7f1d1d;">🏃 安检/通关加速<span style="font-size: 12px; opacity: 0.7; font-weight: 400; margin-left: 8px;">痛点：排队太长，每一分钟都在流失</span></div>
+        <div class="phrase-item">
+          <div class="phrase-zh">① 我的转机航班马上关闭登机了，能不能走快速通道？（出示登机牌）</div>
+          <div class="phrase-en">My connection is closing — is there a fast track? (Show boarding pass)</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-zh">② 不好意思，我赶不上转机了，能让我先过吗？（向排队的人出示登机牌）</div>
+          <div class="phrase-en">Sorry, I'm missing my connection — may I go ahead? (Show boarding pass to queue)</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-zh">③ 有没有工作人员可以带我快速通过？</div>
+          <div class="phrase-en">Is there someone who can escort me through quickly?</div>
+        </div>
+      </div>
+
+      <div class="phrase-scene" style="border-color: #fecaca;">
+        <div class="phrase-scene-header" style="background: #fef2f2; border-bottom-color: #fecaca; color: #7f1d1d;">📢 到了登机口但已关闭<span style="font-size: 12px; opacity: 0.7; font-weight: 400; margin-left: 8px;">痛点：跑到了但舱门关了</span></div>
+        <div class="phrase-item">
+          <div class="phrase-zh">① 我是 xx456 的乘客，前序航班延误，请联系机组开门！</div>
+          <div class="phrase-en">I'm on flight xx456, delayed arrival — please contact crew to reopen!</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-zh">② 还有没有办法登机？飞机还没推出吧？</div>
+          <div class="phrase-en">Is there any chance to board? Has the aircraft pushed back?</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-zh">③ 如果上不了，最近的改签柜台在哪？</div>
+          <div class="phrase-en">If I can't board, where is the nearest rebooking desk?</div>
+        </div>
+      </div>
+
+      <div class="phrase-scene" style="border-color: #fecaca;">
+        <div class="phrase-scene-header" style="background: #fef2f2; border-bottom-color: #fecaca; color: #7f1d1d;">✈️ 改签柜台沟通<span style="font-size: 12px; opacity: 0.7; font-weight: 400; margin-left: 8px;">痛点：需要快速改签到下一班</span></div>
+        <div class="phrase-item">
+          <div class="phrase-zh">① 前序航班 xx123 延误导致我错过了 xx456，请帮我改到最近一班。这是联程票。</div>
+          <div class="phrase-en">Flight xx123 was delayed, I missed xx456. Please rebook to next available. This is a through ticket.</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-zh">② 改签需要额外付费吗？延误不是我的原因。</div>
+          <div class="phrase-en">Is there a rebooking fee? The delay wasn't my fault.</div>
+        </div>
+        <div class="phrase-item">
+          <div class="phrase-zh">③ 等待期间可以使用休息室吗？有没有餐食券？</div>
+          <div class="phrase-en">Can I access a lounge while waiting? Any meal vouchers?</div>
+        </div>
+      </div>
+
+      <h3 id="s2-8">2.8 机场娱乐休闲 + 一键保存</h3>
+
+      <div class="callout info">内容全部来源于官网（dohahamadairport.com / qatarairways.com），不编造。照片卡片网格：照片全出血 + 底部渐变叠字 + 位置 + 简介 + 类别。</div>
+
+      <table>
+        <thead><tr><th>设施</th><th>照片 key</th><th>官网来源介绍</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>🌿 热带花园 The Orchard</td>
+            <td><code>discover</code></td>
+            <td>6000 平米室内热带花园，300+ 棵树、25000 棵植物，1.2 公里数字灯带。所有转机旅客免费进入。航站楼中心位置</td>
+          </tr>
+          <tr>
+            <td>🛋️ Al Mourjan 贵宾室</td>
+            <td><code>lounges</code></td>
+            <td>卡航商务舱/头等舱旅客免费。阿拉伯风格内饰，自助餐+单点菜单，家庭区带儿童游戏室</td>
+          </tr>
+          <tr>
+            <td>🛍️ 免税购物区</td>
+            <td><code>shop</code></td>
+            <td>65+ 家品牌店铺，24 小时营业。The Orchard 周围集中</td>
+          </tr>
+          <tr>
+            <td>🍽️ 餐饮美食</td>
+            <td><code>dine</code></td>
+            <td>60+ 家餐厅。推荐 Basta（卡塔尔菜）、Comptoir Libanais（黎巴嫩菜）、Evergreen Organics（素食）</td>
+          </tr>
+          <tr>
+            <td>😴 休息/睡眠</td>
+            <td><code>relax</code></td>
+            <td>免费休息区 L 型躺椅。付费 Sleep 'n Fly 胶囊舱。Oryx 机场酒店可按小时入住（含泳池健身房）</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 id="s2-9">2.9 当地娱乐休闲（需出境）+ 一键保存</h3>
+
+      <div class="callout info">需真实照片（Unsplash/Pixabay 下载）。内容来源：visitqatar.com / mia.org.qa / thepearlqatar.com 等官网，不编造。</div>
+
+      <table>
+        <thead><tr><th>景点</th><th>图片搜索词</th><th>官网来源介绍</th><th>实用信息</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>🏛️ 瓦其夫集市</td>
+            <td><code>souq waqif doha</code></td>
+            <td>百年传统市场，2006 年修缮。鹅卵石小巷有香料店（藏红花、黑柠檬）、黄金首饰、手工艺品、猎鹰市场</td>
+            <td>全天（周五下午 4 点后）/ 免费 / 2-3 小时 / 带现金可砍价</td>
+          </tr>
+          <tr>
+            <td>🎨 伊斯兰艺术博物馆</td>
+            <td><code>museum islamic art doha</code></td>
+            <td>贝聿铭设计，人工岛上。18 展厅，7-20 世纪伊斯兰艺术 1400+ 件。顶层 IDAM 餐厅俯瞰多哈湾</td>
+            <td>周六-二 9-19 / 周四 9-21 / 周三闭馆 / 50 里亚尔 / 2-3h / 遮肩膝</td>
+          </tr>
+          <tr>
+            <td>💎 珍珠岛 The Pearl</td>
+            <td><code>the pearl qatar</code></td>
+            <td>人工岛奢华购物区。威尼斯风运河区色彩斑斓，游艇码头。350+ 品牌、130+ 店铺、各国餐厅</td>
+            <td>全天 / 免费 / 2-4h / 适合拍照+购物</td>
+          </tr>
+          <tr>
+            <td>🌅 滨海大道 Corniche</td>
+            <td><code>doha corniche skyline</code></td>
+            <td>7 公里海滨步道，多哈天际线全景。专用跑步骑行道。可乘传统帆船夜游</td>
+            <td>全天 / 免费 / 1-2h / 日落前去最美</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- ── Section 3: 延误版 ── -->
+      <h2 id="s3-delay">三、延误版差异</h2>
+
+      <h3>核心内容区（延误版）</h3>
+
+      <div style="background: #fef2f2; border: 2px solid #ef4444; border-radius: 10px; padding: 18px 20px; margin: 12px 0;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+          <span style="font-size: 22px;">⚠️</span>
+          <span style="font-weight: 700; font-size: 16px; color: #7f1d1d;">当前已延误 75 分钟，可能错过后续航班</span>
+        </div>
+        <div style="font-size: 14px; color: #991b1b; margin-bottom: 12px;">剩余转机时间约 1 小时 45 分 / 最少需要 60 分钟 / 实际约需 55 分钟</div>
+        <div style="display: flex; gap: 10px;">
+          <span style="background: #ef4444; color: white; padding: 6px 16px; border-radius: 6px; font-size: 13px; font-weight: 600;">查看备选航班</span>
+          <span style="background: #fecaca; color: #7f1d1d; padding: 6px 16px; border-radius: 6px; font-size: 13px; font-weight: 600;">加急转机指南</span>
+        </div>
+      </div>
+
+      <h3>延误版板块顺序</h3>
+      <ol>
+        <li>Hero（同常规版标题，氛围更紧张）</li>
+        <li>延误版核心内容区（一整块红色横幅）</li>
+        <li>转机步骤（加急版）— <code>rush_steps</code>，红色急标识，机场照片</li>
+        <li><strong>沟通话术（延误版）</strong> — 4 张紧急场景卡</li>
+        <li>出入境规则</li>
+        <li>重新值机/托运</li>
+        <li>换航站楼/机场（动态）</li>
+        <li><strong>航班选择</strong> — 备选航班列表 + 「去预订」按钮 + 「查看更多」</li>
+      </ol>
+
+      <!-- ── Section 4: Images ── -->
+      <h2 id="s4-images">四、图片资源处理</h2>
+
+      <table>
+        <thead><tr><th>图片</th><th>来源</th><th>处理方式</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>A350-900_1.png</td>
+            <td><code>~/Desktop/机票/.../a350-900/</code></td>
+            <td>转 WebP (1000px宽, q90) → base64 内联</td>
+          </tr>
+          <tr>
+            <td>hero-banner.jpg</td>
+            <td><code>public/images/doh/</code></td>
+            <td>压缩后 base64 内联</td>
+          </tr>
+          <tr>
+            <td>机场照片 ×5</td>
+            <td><code>public/images/doh/</code></td>
+            <td>base64 内联关键照片</td>
+          </tr>
+          <tr>
+            <td>行李小票真实照片</td>
+            <td>Wikimedia Commons Category:Bag_tags（CC 协议）</td>
+            <td>下载真实行李标签照片，标注关键区域（三字码/条码/航班号）</td>
+          </tr>
+          <tr>
+            <td>机场平面图</td>
+            <td>各机场官方网站下载真实航站楼地图（非绘制）</td>
+            <td>仅换航站楼场景使用</td>
+          </tr>
+          <tr>
+            <td>多哈景点 ×4</td>
+            <td>Unsplash（souq waqif / islamic art / pearl qatar / corniche）</td>
+            <td>下载后 base64 内联</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- ── Section 5: Sessions ── -->
+      <h2 id="s5-plan">五、多会话执行计划</h2>
+
+      <div class="callout info">
+        每个 HTML 文件 ~3000 行（CSS 400 + HTML 2000 + JS 200 + 图片引用 400）。6 个文件总计 ~18000 行代码，单会话无法完成。
+      </div>
+
+      <pre><code>S0 (图片准备) ──────┐
+                     ├──→ S1 (/frontend-design × 2)  ─┐
+                     ├──→ S2 (/ui-ux-pro-max × 2)     ├──→ 用户选择
+                     └──→ S3 (/impeccable × 2)        ─┘</code></pre>
+
+      <table>
+        <thead><tr><th>会话</th><th>模型</th><th>并行</th><th>内容</th><th>产出</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="badge-gray">S0</span></td>
+            <td>Sonnet</td>
+            <td>—</td>
+            <td>图片准备：飞机 WebP 转换 + 下载多哈景点照片 + 下载行李小票照片 + 所有图片 base64 编码写入 manifest</td>
+            <td><code>image-manifest.json</code></td>
+          </tr>
+          <tr>
+            <td><span class="badge-purple">S1</span></td>
+            <td>Opus</td>
+            <td>↕ 并行</td>
+            <td>调用 <code>/frontend-design</code> 生成 2 版<br>A: 视觉冲击 / B: 电影感</td>
+            <td><code>visual-v2-fd-a.html</code><br><code>visual-v2-fd-b.html</code></td>
+          </tr>
+          <tr>
+            <td><span class="badge-purple">S2</span></td>
+            <td>Opus</td>
+            <td>↕ 并行</td>
+            <td>调用 <code>/ui-ux-pro-max</code> 生成 2 版<br>A: 信息架构 / B: 情感化</td>
+            <td><code>visual-v2-uiux-a.html</code><br><code>visual-v2-uiux-b.html</code></td>
+          </tr>
+          <tr>
+            <td><span class="badge-purple">S3</span></td>
+            <td>Opus</td>
+            <td>↕ 并行</td>
+            <td>调用 <code>/impeccable</code> 生成 2 版<br>A: 质感精调 / B: 规范严谨</td>
+            <td><code>visual-v2-imp-a.html</code><br><code>visual-v2-imp-b.html</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout success">S1/S2/S3 在 S0 完成后可<strong>同时启动</strong>。</div>
+
+      <h3 id="s0-prompt">S0 Prompt — 图片资源准备</h3>
+
+      <div class="section-card">
+        <div style="font-weight: 700; margin-bottom: 10px; color: var(--accent);">S0 任务概述</div>
+        <p style="font-size: 13.5px;">工作目录：<code>/Users/yunzhi/Workspace/03_Sandbox/flyai bb/flyai-transit/web/share/</code></p>
+        <ol style="font-size: 13.5px; margin-top: 8px;">
+          <li>飞机图片优化 — 源文件 <code>A350-900_1.png</code>（1.1MB），用 sips 缩放到宽 1000px，确认 &lt;200KB</li>
+          <li>下载多哈景点照片 ×4（Unsplash），每张缩放宽 800px</li>
+          <li>下载行李小票照片（Wikimedia Commons Category:Bag_tags）</li>
+          <li>对所有关键图片生成 base64 → 写入 <code>public/images/image-manifest.json</code></li>
+          <li>验证：<code>ls -lh</code> 列出所有图片及大小，确认总量合理</li>
+        </ol>
+      </div>
+
+      <h3 id="s123-prompt">S1/S2/S3 共用 Prompt 模板</h3>
+
+      <div class="callout warning">
+        S1/S2/S3 仅替换 5 个占位符：<strong>【SKILL_NAME】【FILE_A】【FILE_B】【STYLE_A】【STYLE_B】</strong><br>
+        模板将所有内容直接内联，不依赖外部文件读取。
+      </div>
+
+      <table>
+        <thead><tr><th>会话</th><th>SKILL_NAME</th><th>FILE_A / STYLE_A</th><th>FILE_B / STYLE_B</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>S1</td>
+            <td><code>/frontend-design</code></td>
+            <td><code>visual-v2-fd-a.html</code><br>视觉冲击力、大胆排版、强烈首屏视觉张力</td>
+            <td><code>visual-v2-fd-b.html</code><br>动效叙事、电影感、沉浸式滚动体验</td>
+          </tr>
+          <tr>
+            <td>S2</td>
+            <td><code>/ui-ux-pro-max</code></td>
+            <td><code>visual-v2-uiux-a.html</code><br>信息架构极致清晰、设计系统一致性、专业理性</td>
+            <td><code>visual-v2-uiux-b.html</code><br>情感化设计、品牌调性温暖、贴心服务感</td>
+          </tr>
+          <tr>
+            <td>S3</td>
+            <td><code>/impeccable</code> 相关技能</td>
+            <td><code>visual-v2-imp-a.html</code><br>字体/间距/色彩极致精确、高级质感、细节完美</td>
+            <td><code>visual-v2-imp-b.html</code><br>组件系统一致性、设计规范严谨、像素级对齐</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h4>Prompt 模板关键指令（禁止事项）</h4>
+
+      <div class="prohibit-list">
+        <div class="prohibit-item"><span class="prohibit-icon">❌</span><span><strong>禁止读取或参考以下旧文件</strong>：visual-preview-full.html、visual-preview-states.html、visual-preview-full-delay.html 以及任何 visual-preview-* 文件</span></div>
+        <div class="prohibit-item"><span class="prohibit-icon">❌</span><span>Hero 里的 4 项状态条（转机时间/时间压力/入境要求/行李）</span></div>
+        <div class="prohibit-item"><span class="prohibit-icon">❌</span><span>"FlyAI Transit Guide" 标签</span></div>
+        <div class="prohibit-item"><span class="prohibit-icon">❌</span><span>"IMMIGRATION" / "VISA" 英文标题的 2 列卡片</span></div>
+        <div class="prohibit-item"><span class="prohibit-icon">❌</span><span>QueueCard 翻牌数字 / TimeBudgetCard 进度条</span></div>
+        <div class="prohibit-item"><span class="prohibit-icon">❌</span><span>旧版 BaggageCard（OK/!/? 图标）/ 旧版 OfflinePackCard</span></div>
+        <div class="prohibit-item"><span class="prohibit-icon">❌</span><span>手绘 SVG 机场地图</span></div>
+        <div class="prohibit-item"><span class="prohibit-icon">❌</span><span>术语：MCT、判断等级、SourceBadge、Verdict、TimePressure</span></div>
+        <div class="prohibit-item"><span class="prohibit-icon">❌</span><span>无意义英文：不要用 "BAGGAGE · 直挂状态确认" 等中英混合标题</span></div>
+      </div>
+
+      <h4>Prompt 模板技术规格</h4>
+
+      <div class="section-card">
+        <p style="font-size: 13.5px; font-weight: 600; margin-bottom: 8px;">GSAP CDN（在 &lt;head&gt; 中加载）</p>
+        <pre style="margin: 0;"><code>&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/MotionPathPlugin.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"&gt;&lt;/script&gt;</code></pre>
+        <p style="font-size: 13.5px; font-weight: 600; margin: 12px 0 8px;">Google Fonts（在 &lt;head&gt; 中加载）</p>
+        <pre style="margin: 0;"><code>&lt;link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Semi+Condensed:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"&gt;</code></pre>
+      </div>
+
+      <!-- ── Section 6: Files ── -->
+      <h2 id="s6-files">六、关键文件</h2>
+
+      <table>
+        <thead><tr><th>文件</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td><code>web/share/mocks/plan_doh.json</code></td><td>常规版 mock 数据</td></tr>
+          <tr><td><code>web/share/mocks/plan_doh_delay.json</code></td><td>延误版 mock 数据</td></tr>
+          <tr><td><code>web/share/public/images/doh/hero-banner.jpg</code></td><td>DOH 机场背景 (1.7MB)</td></tr>
+          <tr><td><code>web/share/public/images/doh/*.jpg</code></td><td>10 张机场照片 (48-124KB)</td></tr>
+          <tr><td><code>~/Desktop/机票/.../a350-900/A350-900_1.png</code></td><td>飞机素材 (1.1MB)</td></tr>
+          <tr><td><code>web/share/public/images/image-manifest.json</code></td><td>S0 产出的 base64 manifest</td></tr>
+          <tr><td><code>web/share/app/globals.css</code></td><td>现有 CSS 变量/动画参考</td></tr>
+          <tr><td><code>web/share/components/cards/*.tsx</code></td><td>现有卡片组件参考</td></tr>
+          <tr><td><code>.claude/plans/flyai-transit-immersive-redesign-v3.md</code></td><td>本方案（所有会话共用）</td></tr>
+        </tbody>
+      </table>
+
+      <!-- ── Section 7: Verify ── -->
+      <h2 id="s7-verify">七、验证 Checklist</h2>
+
+      <div class="callout warning">生成完每个 HTML 后，必须自检以下所有项目。任何一项不通过则修改后重新检查。</div>
+
+      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px;">
+        <ul class="checklist">
+          <li>Hero 中只有主副标题，没有状态条/标签/徽章</li>
+          <li>Hero 有 GSAP 飞机降落动画（MotionPathPlugin）</li>
+          <li>紧接 Hero 下方有 5 张结构化信息卡（非旧版 4 项状态条）</li>
+          <li>有 sticky bottom 锚点导航（不是 sticky top）</li>
+          <li>转机步骤每步嵌入了机场实拍照片</li>
+          <li>出入境规则是 2 列布局（官方左 / 经验右）</li>
+          <li>值机托运有 3 个 Tab 切换（步骤部分），有真实行李小票照片</li>
+          <li>沟通话术有 4 个场景 × 2-3 条话术（不是 1 句话/卡）</li>
+          <li>机场娱乐有 5 卡照片网格 + 详细介绍</li>
+          <li>当地娱乐有 4 卡照片网格 + 实用信息</li>
+          <li>全页面无 MCT / 判断等级 / IMMIGRATION / VISA 等旧术语</li>
+          <li>全页面无 "FlyAI Transit Guide" 标签</li>
+          <li>全页面标题和文案为中文（仅航班号/机场代码用英文）</li>
+          <li>两版之间风格差异明显可辨</li>
+        </ul>
+      </div>
+
+      <div style="margin-top: 48px; padding: 20px 24px; background: linear-gradient(135deg, #f5f3ff, #f0f9ff); border-radius: 12px; border: 1px solid #ddd6fe; text-align: center;">
+        <div style="font-size: 18px; margin-bottom: 8px;">🎬</div>
+        <div style="font-weight: 700; font-size: 15px; color: #4c1d95; margin-bottom: 6px;">验证流程</div>
+        <div style="font-size: 13.5px; color: #6d28d9;">
+          ① 浏览器打开 6 个 HTML — 飞机动画 + 所有板块渲染<br>
+          ② 对比 6 版风格 — 确认每版有明显区别<br>
+          ③ 文案检查 — 确认无术语、无多余英文、用户视角<br>
+          ④ 沟通话术 — 确认常规版 4 场景内容与方案一致<br>
+          ⑤ 图片 — 确认所有图片正常显示<br>
+          ⑥ 移动端 375px 响应式测试
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+  window.addEventListener('scroll', function() {
+    var scrolled = window.scrollY;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = (scrolled / max) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+  });
+
+  document.querySelectorAll('.sidebar a').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      var href = this.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        e.preventDefault();
+        var target = document.querySelector(href);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

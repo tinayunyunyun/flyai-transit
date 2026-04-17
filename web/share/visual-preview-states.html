@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlyAI Transit — Component States Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Semi+Condensed:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   DESIGN SYSTEM
+   ══════════════════════════════════════════════════════════════ */
+:root {
+  --bg: #F8F5EF; --bg-card: #FFFFFF; --bg-warm: #F0EBE2; --bg-dark: #0A0A0A;
+  --ink: #1A1715; --ink-2: #3A3530; --ink-3: #6E655C; --ink-4: #9E9590;
+  --gold: #946A10; --gold-b: #E8B82E; --gold-dim: rgba(212,160,32,0.15); --gold-pale: #FDF5DC;
+  --sage: #3D8B4C; --sage-bg: rgba(61,139,76,0.08);
+  --amber: #C08D16; --amber-bg: rgba(192,141,22,0.08);
+  --sky: #3D6494; --delay-red: #C04020;
+  --div: #DDD6CC; --div-s: #E8E2D8;
+  --fd: 'Bebas Neue', 'Arial Black', sans-serif;
+  --fb: 'Barlow Semi Condensed', 'Helvetica Neue', sans-serif;
+  --fm: 'Roboto Mono', 'Courier New', monospace;
+  --ts-xs: 10px; --ts-sm: 12px; --ts-base: 14px; --ts-md: 16px;
+  --ts-lg: 20px; --ts-xl: 28px; --ts-2xl: 48px;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--fb); font-weight: 400;
+  font-size: var(--ts-base); line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ══ Storybook Layout ══ */
+.page-header {
+  background: var(--ink); color: white; padding: 32px 40px;
+  border-bottom: 3px solid var(--gold);
+}
+.page-header h1 { font-family: var(--fd); font-size: 36px; letter-spacing: 0.08em; }
+.page-header h1 span { color: var(--gold); }
+.page-header p { font-family: var(--fm); font-size: var(--ts-sm); color: var(--ink-4); letter-spacing: 0.08em; margin-top: 4px; }
+
+.toc {
+  background: var(--bg-card); border-bottom: 1px solid var(--div-s);
+  padding: 12px 40px; position: sticky; top: 0; z-index: 100;
+  display: flex; flex-wrap: wrap; gap: 4px;
+}
+.toc a {
+  font-family: var(--fm); font-size: 10px; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-4); text-decoration: none;
+  padding: 4px 10px; border-radius: 2px; white-space: nowrap;
+  transition: all 0.15s;
+}
+.toc a:hover { color: var(--gold); background: var(--gold-dim); }
+
+.component-section {
+  max-width: 900px; margin: 0 auto; padding: 48px 40px;
+  border-bottom: 1px solid var(--div-s);
+}
+.component-title {
+  font-family: var(--fd); font-size: var(--ts-xl); color: var(--ink);
+  letter-spacing: 0.05em; margin-bottom: 4px;
+}
+.component-desc {
+  font-family: var(--fm); font-size: var(--ts-xs); color: var(--ink-4);
+  letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 24px;
+}
+
+.state-group { margin-bottom: 32px; }
+.state-label {
+  font-family: var(--fm); font-size: var(--ts-xs); font-weight: 600;
+  color: var(--gold); letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 12px; padding: 4px 10px;
+  background: var(--gold-dim); display: inline-block; border-radius: 2px;
+}
+.state-content {
+  background: var(--bg-card); border: 1px solid var(--div-s);
+  padding: 24px; border-radius: 2px;
+}
+.state-content + .state-group { margin-top: 24px; }
+
+/* ══ Component Styles (reused from full preview) ══ */
+.source-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 10px; border-radius: 2px;
+  font-family: var(--fm); font-size: var(--ts-xs); font-weight: 500; letter-spacing: 0.08em;
+}
+.source-badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.source-badge.rule { background: var(--sage-bg); color: var(--sage); }
+.source-badge.rule::before { background: var(--sage); }
+.source-badge.experience { background: var(--amber-bg); color: var(--amber); }
+.source-badge.experience::before { background: var(--amber); }
+.source-badge.unknown { background: var(--bg-warm); color: var(--ink-4); }
+.source-badge.unknown::before { background: var(--ink-4); }
+
+/* Conclusion */
+.conclusion-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.conclusion-card {
+  background: var(--bg-card); padding: 20px; border-bottom: 2px solid var(--gold);
+  box-shadow: 0 2px 8px rgba(26,23,21,0.05);
+}
+.conclusion-card h4 { font-family: var(--fd); font-size: var(--ts-lg); color: var(--ink); letter-spacing: 0.05em; margin-bottom: 6px; }
+.conclusion-card p { font-size: var(--ts-base); color: var(--ink-2); line-height: 1.6; }
+.conclusion-card ul { margin: 8px 0 0 16px; font-size: var(--ts-base); color: var(--ink-3); line-height: 1.6; }
+.conclusion-card .disclaimer { font-size: var(--ts-xs); color: var(--ink-4); font-style: italic; margin-top: 6px; }
+
+/* Steps */
+.step-item { display: grid; grid-template-columns: 72px 1fr; min-height: 90px; }
+.step-num-col { display: flex; flex-direction: column; align-items: center; padding-top: 4px; }
+.step-num { font-family: var(--fd); font-size: var(--ts-2xl); line-height: 1; color: var(--gold); }
+.step-line { flex: 1; width: 2px; background: var(--div); margin-top: 6px; }
+.step-content { border-left: 2px solid var(--div); padding: 6px 0 28px 20px; }
+.step-title { font-family: var(--fb); font-size: var(--ts-md); font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.step-desc { font-size: var(--ts-base); color: var(--ink-2); line-height: 1.6; }
+.step-sign {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 2px 10px; border-radius: 2px;
+  background: rgba(61,100,148,0.08); color: var(--sky); font-family: var(--fm); font-size: var(--ts-xs); font-weight: 500;
+}
+.step-mistake {
+  display: block; margin-top: 6px; padding: 6px 10px; border-radius: 2px;
+  background: rgba(192,141,22,0.06); border-left: 2px solid var(--amber);
+  font-size: var(--ts-sm); color: var(--ink-3); line-height: 1.6;
+}
+.step-needs { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.step-need { font-family: var(--fm); font-size: var(--ts-xs); color: var(--ink-3); background: var(--bg-warm); padding: 2px 8px; border-radius: 2px; }
+.step-time { font-family: var(--fm); font-size: var(--ts-sm); color: var(--gold); font-weight: 500; margin-top: 6px; }
+
+/* Map */
+.map-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 0; }
+.map-legend { display: flex; gap: 20px; font-size: var(--ts-sm); color: var(--ink-3); }
+.map-legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; vertical-align: middle; }
+.map-concourse-info { width: 100%; text-align: center; font-size: var(--ts-sm); color: var(--ink-4); background: var(--bg-warm); padding: 8px 16px; border-radius: 2px; }
+.map-fallback {
+  text-align: center; padding: 32px 24px; background: var(--bg-warm);
+  border-radius: 2px; border: 1px solid var(--div);
+}
+.map-fallback-emoji { font-size: 24px; margin-bottom: 12px; }
+
+/* Queue */
+.queue-item {
+  background: var(--bg-card); padding: 20px; border-top: 3px solid var(--gold);
+  border-radius: 0 0 2px 2px; box-shadow: 0 1px 4px rgba(26,23,21,0.04); margin-bottom: 2px;
+}
+.queue-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.queue-label { font-family: var(--fb); font-size: var(--ts-base); font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
+.queue-digits { font-family: var(--fm); font-size: var(--ts-2xl); font-weight: 700; color: var(--gold); line-height: 1; }
+.queue-unit { font-size: var(--ts-md); font-weight: 400; color: var(--ink-4); margin-left: 4px; }
+.queue-bar-wrap { margin-top: 14px; }
+.queue-bar-track { width: 100%; height: 10px; background: var(--bg-warm); border: 1px solid var(--div-s); overflow: hidden; border-radius: 1px; }
+.queue-bar-fill { height: 100%; border-radius: 1px; background: linear-gradient(90deg, var(--gold) 0%, #FFCC33 40%, #FFF5CC 50%, #FFCC33 60%, var(--gold) 100%); background-size: 200% 100%; }
+.queue-bar-labels { display: flex; justify-content: space-between; margin-top: 4px; font-family: var(--fm); font-size: var(--ts-xs); color: var(--ink-4); }
+.queue-summary { font-size: var(--ts-base); color: var(--ink-2); margin-top: 4px; }
+.queue-source { margin-top: 6px; display: flex; align-items: center; gap: 8px; }
+.queue-source-via { font-size: var(--ts-xs); font-style: italic; color: var(--ink-4); }
+
+/* Time Budget */
+.budget-card {
+  background: var(--bg-card); padding: 20px; border-top: 3px solid var(--gold-b);
+  border-radius: 0 0 2px 2px; box-shadow: 0 1px 4px rgba(26,23,21,0.04);
+}
+.budget-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.budget-label { font-family: var(--fb); font-size: var(--ts-base); font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
+.budget-label-sub { font-family: var(--fm); font-size: var(--ts-xs); color: var(--sage); }
+.bar-row { margin-bottom: 14px; }
+.bar-row:last-of-type { margin-bottom: 0; }
+.bar-row-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.bar-row-label { font-size: var(--ts-base); color: var(--ink-2); font-weight: 500; display: flex; align-items: center; gap: 6px; }
+.bar-row-value { font-family: var(--fm); font-size: var(--ts-base); font-weight: 600; color: var(--ink); }
+.bar-row-value.green { color: var(--sage); }
+.bar-row-value.amber { color: var(--amber); }
+.bar-row-value.red { color: var(--delay-red); }
+.bar-track { height: 8px; background: var(--bg-warm); border-radius: 1px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 1px; }
+.bar-fill.ink { background: var(--ink); }
+.bar-fill.sky { background: var(--sky); }
+.bar-fill.gold-grad { background: linear-gradient(90deg, var(--gold), var(--gold-b)); }
+.bar-fill.sage { background: var(--sage); }
+.bar-fill.amber { background: var(--amber); }
+.bar-fill.delay-red { background: var(--delay-red); }
+.bar-ref-badge { font-family: var(--fm); font-size: 9px; padding: 2px 6px; background: var(--bg-warm); color: var(--ink-3); letter-spacing: 0.08em; }
+.budget-note { font-size: 13px; color: var(--ink-3); margin-top: 16px; line-height: 1.6; padding-left: 14px; border-left: 2px solid var(--gold-pale); }
+
+/* Baggage */
+.baggage-verdict { display: flex; align-items: flex-start; gap: 14px; padding: 20px; }
+.baggage-verdict.through { background: var(--sage-bg); border-left: 4px solid var(--sage); }
+.baggage-verdict.recheck { background: rgba(192,141,22,0.06); border-left: 4px solid var(--amber); }
+.baggage-verdict.uncertain { background: var(--bg-warm); border-left: 4px solid var(--ink-4); }
+.baggage-icon {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--fd); font-size: 18px; color: white; flex-shrink: 0;
+}
+.baggage-icon.sage-bg { background: var(--sage); }
+.baggage-icon.amber-bg { background: var(--amber); }
+.baggage-icon.ink4-bg { background: var(--ink-4); }
+.baggage-label { font-family: var(--fd); font-size: var(--ts-xl); letter-spacing: 0.05em; }
+.baggage-label.sage-text { color: var(--sage); }
+.baggage-label.amber-text { color: var(--amber); }
+.baggage-label.ink4-text { color: var(--ink-4); }
+.baggage-reason { font-size: var(--ts-base); color: var(--ink-2); margin-top: 2px; line-height: 1.6; }
+.baggage-level { display: flex; align-items: center; gap: 4px; margin: 12px 0; }
+.baggage-level-bar { width: 20px; height: 3px; border-radius: 99px; }
+.baggage-level-bar.active { background: var(--sage); }
+.baggage-level-bar.active-amber { background: var(--amber); }
+.baggage-level-bar.active-ink4 { background: var(--ink-4); }
+.baggage-level-bar.inactive { background: var(--div); }
+.baggage-level-text { font-size: var(--ts-xs); color: var(--ink-4); margin-left: 6px; }
+.baggage-tag { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+.baggage-tag-label { font-size: var(--ts-base); color: var(--ink-3); }
+.baggage-tag-code { font-family: var(--fm); font-weight: 700; font-size: var(--ts-base); color: var(--ink); background: var(--bg-warm); padding: 2px 10px; border-radius: 2px; border: 1px solid var(--div-s); letter-spacing: 0.08em; }
+
+/* Delay Emergency */
+.delay-card {
+  padding: 20px; border-radius: 2px; border: 2px solid; overflow: visible;
+}
+.delay-card.can-make-it { background: linear-gradient(135deg, #FFFBEB, #FFF7ED); border-color: #FCD34D; }
+.delay-card.unlikely { background: linear-gradient(135deg, #FFF7ED, #FEF2F2); border-color: #FB923C; }
+.delay-card.impossible { background: linear-gradient(135deg, #FEF2F2, #FFF1F2); border-color: #F87171; }
+.delay-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+.delay-icon { font-size: 24px; }
+.delay-title-group { display: flex; align-items: center; gap: 8px; }
+.delay-meta-label { font-size: var(--ts-xs); color: #6B7280; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; }
+.delay-title { font-size: var(--ts-xl); font-weight: 700; font-family: var(--fb); }
+.delay-title.amber-text { color: #B45309; }
+.delay-title.orange-text { color: #C2410C; }
+.delay-title.red-text { color: #B91C1C; }
+.delay-sub { font-size: var(--ts-sm); color: #4B5563; margin-bottom: 16px; }
+.delay-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.delay-stat {
+  padding: 12px; border-radius: 12px; background: white; border: 1px solid #F3F4F6;
+  text-align: center;
+}
+.delay-stat-label { font-size: var(--ts-xs); color: #9CA3AF; margin-bottom: 4px; }
+.delay-stat-val { font-size: var(--ts-xl); font-weight: 700; font-family: var(--fm); }
+.delay-stat-val.red { color: #DC2626; }
+.delay-stat-val.amber { color: #B45309; }
+.delay-stat-val.orange { color: #C2410C; }
+.delay-stat-val.gray { color: #374151; }
+.delay-countdown {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 16px; border-radius: 12px; background: white; border: 1px solid #F3F4F6;
+  margin-bottom: 16px;
+}
+.delay-countdown-label { font-size: var(--ts-xs); color: #9CA3AF; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+.delay-countdown-val { font-family: var(--fm); font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.delay-countdown-unit { font-size: 18px; font-weight: 400; color: #9CA3AF; }
+
+/* Rush steps */
+.rush-step {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px;
+  border-radius: 12px; background: white; border: 1px solid #F3F4F6; margin-bottom: 8px;
+}
+.rush-step-num {
+  flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
+  background: #EF4444; color: white; font-size: var(--ts-xs); font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.rush-step-title { font-size: var(--ts-sm); font-weight: 600; color: #1F2937; }
+.rush-step-desc { font-size: var(--ts-xs); color: #6B7280; margin-top: 2px; line-height: 1.5; }
+.rush-step-time { display: flex; align-items: center; gap: 4px; margin-top: 6px; font-size: var(--ts-xs); color: #9CA3AF; }
+
+/* Alternative flights */
+.alt-flight {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px;
+  border-radius: 12px; border: 1px solid; margin-bottom: 8px;
+}
+.alt-flight.same-airline { border-color: #BFDBFE; background: #EFF6FF; }
+.alt-flight.diff-airline { border-color: #F3F4F6; background: #F9FAFB; }
+.alt-flight-same-badge {
+  position: absolute; top: 8px; right: 8px;
+  font-size: var(--ts-xs); font-weight: 500; color: #2563EB; background: #DBEAFE;
+  padding: 2px 8px; border-radius: 99px;
+}
+.alt-flight-id { font-size: var(--ts-sm); font-weight: 700; }
+.alt-flight-id.blue { color: #1D4ED8; }
+.alt-flight-id.gray { color: #374151; }
+.alt-flight-airline { font-size: var(--ts-xs); color: #9CA3AF; margin-top: 2px; }
+.alt-flight-times { display: flex; align-items: center; gap: 8px; font-size: var(--ts-sm); }
+.alt-flight-time { font-weight: 600; color: #1F2937; }
+.alt-flight-arrow { color: #D1D5DB; }
+.alt-flight-dest { font-size: var(--ts-xs); color: #9CA3AF; margin-left: 4px; }
+.alt-flight-date { font-size: var(--ts-xs); color: #9CA3AF; margin-top: 2px; }
+.alt-flight-gate { font-size: var(--ts-xs); color: #6B7280; margin-top: 4px; }
+.alt-flight-note { font-size: var(--ts-xs); color: #6B7280; line-height: 1.5; margin-top: 6px; }
+
+/* Offline */
+.offline-row {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  background: var(--bg); border: 1px solid var(--div-s); margin-bottom: 8px;
+}
+.offline-icon { font-size: 16px; flex-shrink: 0; width: 28px; text-align: center; }
+.offline-info { flex: 1; min-width: 0; }
+.offline-label { font-size: var(--ts-xs); color: var(--ink-4); font-weight: 500; }
+.offline-value { font-size: var(--ts-base); font-weight: 600; color: var(--ink); margin-top: 2px; }
+.offline-copy-btn {
+  flex-shrink: 0; padding: 8px 14px; min-height: 36px;
+  border: 1px solid var(--div); font-family: var(--fb); font-size: var(--ts-xs); font-weight: 600;
+  cursor: pointer; background: var(--bg-card); color: var(--ink-3);
+}
+.offline-copy-all {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; padding: 10px; margin-top: 12px; border: 1px solid var(--gold); border-radius: 2px;
+  background: var(--gold-dim); color: var(--gold); font-family: var(--fb); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.offline-footer { text-align: center; margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--div-s); font-size: 11px; color: var(--ink-4); }
+
+/* Share Button */
+.btn-outline {
+  display: inline-flex; align-items: center; gap: 5px; padding: 8px 16px; border-radius: 2px;
+  font-family: var(--fb); font-size: var(--ts-sm); font-weight: 600; letter-spacing: 0.03em; min-height: 36px;
+  cursor: pointer; border: 1px solid var(--div); background: var(--bg-card); color: var(--ink-3);
+}
+.btn-gold {
+  display: inline-flex; align-items: center; gap: 5px; padding: 8px 16px; border-radius: 2px;
+  font-family: var(--fb); font-size: var(--ts-sm); font-weight: 600; letter-spacing: 0.03em; min-height: 36px;
+  cursor: pointer; border: none; background: var(--gold); color: var(--bg-dark);
+  box-shadow: 0 4px 12px rgba(212,160,32,0.25);
+}
+
+/* Rebooking card (impossible) */
+.rebooking-card {
+  padding: 16px; border-radius: 12px; background: white; border: 1px solid #FECACA; text-align: center;
+}
+.rebooking-title { font-size: var(--ts-sm); font-weight: 600; color: #B91C1C; margin-bottom: 8px; }
+.rebooking-desc { font-size: var(--ts-xs); color: #6B7280; }
+
+/* Alternatives toggle */
+.alt-toggle-wrap {
+  background: var(--bg-card); padding: 20px; border: 1px solid var(--div-s); border-radius: 2px; margin-top: 16px;
+}
+.alt-toggle-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  background: none; border: none; cursor: pointer; padding: 0; font-family: var(--fb);
+}
+.alt-toggle-left { display: flex; align-items: center; gap: 8px; }
+.alt-toggle-count {
+  font-size: var(--ts-xs); font-weight: 500; color: #6B7280;
+  background: #F3F4F6; padding: 2px 8px; border-radius: 99px;
+}
+.alt-toggle-hint { margin-top: 8px; font-size: var(--ts-xs); color: #9CA3AF; }
+
+@media (max-width: 640px) {
+  .conclusion-grid { grid-template-columns: 1fr; }
+  .delay-stats { grid-template-columns: 1fr 1fr; }
+  .component-section { padding: 32px 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ PAGE HEADER ═══ -->
+<div class="page-header">
+  <h1>FLY<span>AI</span> TRANSIT — Component States</h1>
+  <p>Storybook-style visual reference · All components × All states</p>
+</div>
+
+<!-- ═══ TABLE OF CONTENTS ═══ -->
+<nav class="toc">
+  <a href="#source-badge">SourceBadge</a>
+  <a href="#conclusion">ConclusionCard</a>
+  <a href="#step-flow">StepFlowCard</a>
+  <a href="#airport-map">AirportMapCard</a>
+  <a href="#queue">QueueCard</a>
+  <a href="#time-budget">TimeBudgetCard</a>
+  <a href="#baggage">BaggageCard</a>
+  <a href="#delay-emergency">DelayEmergencyCard</a>
+  <a href="#alt-flights">AlternativeFlightList</a>
+  <a href="#offline-pack">OfflinePackCard</a>
+  <a href="#share-button">ShareButton</a>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     1. SOURCE BADGE
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="component-section" id="source-badge">
+  <h2 class="component-title">SourceBadge</h2>
+  <p class="component-desc">Components / SourceBadge.tsx · 3 source types</p>
+
+  <div style="display:flex;gap:12px;flex-wrap:wrap;">
+    <div class="state-group">
+      <div class="state-label">rule</div><br>
+      <span class="source-badge rule">规则</span>
+    </div>
+    <div class="state-group">
+      <div class="state-label">experience</div><br>
+      <span class="source-badge experience">经验</span>
+    </div>
+    <div class="state-group">
+      <div class="state-label">unknown</div><br>
+      <span class="source-badge unknown">未知</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     2. CONCLUSION CARD
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="component-section" id="conclusion">
+  <h2 class="component-title">ConclusionCard</h2>
+  <p class="component-desc">Cards / ConclusionCard.tsx · Immigration × Visa combinations</p>
+
+  <!-- State: immigration not required + visa twov_eligible + conditions -->
+  <div class="state-group">
+    <div class="state-label">immigration: not required · visa: twov_eligible · conditions: yes</div>
+    <div class="state-content">
+      <div class="conclusion-grid">
+        <div class="conclusion-card">
+          <h4>IMMIGRATION</h4>
+          <p>DOH 哈马德机场转机无需入境，设有 airside 转机通道</p>
+          <div style="margin-top:8px;"><span class="source-badge rule">规则</span></div>
+        </div>
+        <div class="conclusion-card">
+          <h4>VISA</h4>
+          <p>中国护照持有人可享 96 小时卡塔尔过境免签</p>
+          <ul>
+            <li>持有效护照</li><li>持已确认的续程机票</li><li>停留不超过 96 小时</li>
+          </ul>
+          <p class="disclaimer">请以航司柜台/机场官方/出入境管理部门为准</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- State: immigration required + visa required + no conditions -->
+  <div class="state-group">
+    <div class="state-label">immigration: required · visa: required · conditions: null</div>
+    <div class="state-content">
+      <div class="conclusion-grid">
+        <div class="conclusion-card">
+          <h4>IMMIGRATION</h4>
+          <p>本次转机需要入境，请提前准备好护照和签证材料</p>
+          <div style="margin-top:8px;"><span class="source-badge experience">经验</span></div>
+        </div>
+        <div class="conclusion-card">
+          <h4>VISA</h4>
+          <p>中国护照持有人需提前办理签证方可入境</p>
+          <p class="disclaimer">请以航司柜台/机场官方/出入境管理部门为准</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- State: immigration not required + visa not_required -->
+  <div class="state-group">
+    <div class="state-label">immigration: not required · visa: not_required</div>
+    <div class="state-content">
+      <div class="conclusion-grid">
+        <div class="conclusion-card">
+          <h4>IMMIGRATION</h4>
+          <p>转机无需入境，全程在禁区内完成</p>
+          <div style="margin-top:8px;"><span class="source-badge rule">规则</span></div>
+        </div>
+        <div class="conclusion-card">
+          <h4>VISA</h4>
+          <p>转机无需入境，无需签证</p>
+          <p class="disclaimer">请以航司柜台/机场官方/出入境管理部门为准</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- State: visa unknown -->
+  <div class="state-group">
+    <div class="state-label">immigration: required · visa: unknown</div>
+    <div class="state-content">
+      <div class="conclusion-grid">
+        <div class="conclusion-card">
+          <h4>IMMIGRATION</h4>
+          <p>需入境办理转机手续</p>
+          <div style="margin-top:8px;"><span class="source-badge unknown">未知</span></div>
+        </div>
+        <div class="conclusion-card">
+          <h4>VISA</h4>
+          <p>签证要求暂无法确认，请咨询航司或使领馆</p>
+          <p class="disclaimer">请以航司柜台/机场官方/出入境管理部门为准</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     3. STEP FLOW CARD
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="component-section" id="step-flow">
+  <h2 class="component-title">StepFlowCard</h2>
+  <p class="component-desc">Cards / StepFlowCard.tsx · 4-step complete flow</p>
+
+  <div class="state-group">
+    <div class="state-label">4 steps · full content</div>
+    <div class="state-content" style="padding:24px 16px;">
+      <div class="step-item">
+        <div class="step-num-col"><span class="step-num">01</span><div class="step-line"></div></div>
+        <div class="step-content">
+          <h3 class="step-title">下机后跟随 Transfer 指示牌</h3>
+          <p class="step-desc">从 C18 号门下机后，跟随头顶蓝色指示牌方向前行</p>
+          <span class="step-sign">Transfer / Connections</span>
+          <div class="step-mistake">⚠️ 不要误走 Arrivals / Immigration 方向</div>
+          <div class="step-needs"><span class="step-need">护照</span><span class="step-need">后段登机牌</span></div>
+          <p class="step-time">~ 5 MIN</p>
+          <span class="source-badge rule" style="margin-top:4px;">规则</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num-col"><span class="step-num">02</span><div class="step-line"></div></div>
+        <div class="step-content">
+          <h3 class="step-title">通过转机安检</h3>
+          <p class="step-desc">进入转机专用安检通道</p>
+          <span class="step-sign">Security / Transfer Security</span>
+          <div class="step-mistake">⚠️ 液体 100ml 以内装入透明袋</div>
+          <div class="step-needs"><span class="step-need">护照</span><span class="step-need">登机牌</span></div>
+          <p class="step-time">~ 15 MIN</p>
+          <span class="source-badge experience" style="margin-top:4px;">经验</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num-col"><span class="step-num">03</span><div class="step-line"></div></div>
+        <div class="step-content">
+          <h3 class="step-title">前往 B Concourse 候机楼</h3>
+          <p class="step-desc">从 C 区步行或乘坐内部接驳车前往 B 区</p>
+          <span class="step-sign">Concourse B / B Gates</span>
+          <div class="step-needs"><span class="step-need">登机牌</span></div>
+          <p class="step-time">~ 12 MIN</p>
+          <span class="source-badge rule" style="margin-top:4px;">规则</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num-col"><span class="step-num">04</span></div>
+        <div class="step-content">
+          <h3 class="step-title">抵达 B12 登机口候机</h3>
+          <p class="step-desc">到达 B12 登机口后可在座位区等候</p>
+          <span class="step-sign">Gate B12</span>
+          <div class="step-needs"><span class="step-need">登机牌</span></div>
+          <p class="step-time">~ 5 MIN</p>
+          <span class="source-badge rule" style="margin-top:4px;">规则</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     4. AIRPORT MAP CARD
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="component-section" id="airport-map">
+  <h2 class="component-title">AirportMapCard</h2>
+  <p class="component-desc">Cards / AirportMapCard.tsx · DOH SVG + Generic fallback</p>
+
+  <!-- DOH SVG -->
+  <div class="state-group">
+    <div class="state-label">DOH · SVG map with path</div>
+    <div class="state-content">
+      <div class="map-wrap">
+        <svg style="width:100%;max-width:380px;" viewBox="0 0 380 300">
+          <ellipse cx="175" cy="155" rx="145" ry="112" fill="var(--bg-warm)" stroke="var(--div)" stroke-width="1.5"/>
+          <line x1="175" y1="155" x2="90" y2="72" stroke="var(--div)" stroke-width="8" stroke-linecap="round"/>
+          <line x1="175" y1="155" x2="250" y2="72" stroke="var(--div)" stroke-width="8" stroke-linecap="round"/>
+          <line x1="175" y1="155" x2="315" y2="155" stroke="var(--div)" stroke-width="8" stroke-linecap="round"/>
+          <line x1="175" y1="155" x2="255" y2="232" stroke="var(--div)" stroke-width="8" stroke-linecap="round"/>
+          <line x1="175" y1="155" x2="85" y2="232" stroke="var(--div)" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="175" cy="155" r="16" fill="var(--gold-pale)" stroke="var(--gold)" stroke-width="1.5"/>
+          <text x="175" y="159" text-anchor="middle" fill="var(--gold)" font-size="8" font-weight="700" font-family="var(--fm)">SEC</text>
+          <path d="M 90 90 L 110 118 L 175 155 L 220 198 L 255 218" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="90" cy="72" r="16" fill="#E8F0FA" stroke="#3D6494" stroke-width="2"/>
+          <text x="90" y="76" text-anchor="middle" fill="#1D4ED8" font-size="12" font-weight="700">C</text>
+          <text x="90" y="55" text-anchor="middle" fill="#3D6494" font-size="9" font-weight="600">C18 到达</text>
+          <circle cx="250" cy="72" r="16" fill="var(--bg)" stroke="var(--div)" stroke-width="1.5"/>
+          <text x="250" y="76" text-anchor="middle" fill="var(--ink-3)" font-size="12" font-weight="700">D</text>
+          <circle cx="315" cy="155" r="16" fill="var(--bg)" stroke="var(--div)" stroke-width="1.5"/>
+          <text x="315" y="159" text-anchor="middle" fill="var(--ink-3)" font-size="12" font-weight="700">E</text>
+          <circle cx="255" cy="232" r="16" fill="var(--sage-bg)" stroke="var(--sage)" stroke-width="2"/>
+          <text x="255" y="236" text-anchor="middle" fill="var(--sage)" font-size="12" font-weight="700">B</text>
+          <text x="255" y="254" text-anchor="middle" fill="var(--sage)" font-size="9" font-weight="600">B12 出发</text>
+          <circle cx="85" cy="232" r="16" fill="var(--bg)" stroke="var(--div)" stroke-width="1.5"/>
+          <text x="85" y="236" text-anchor="middle" fill="var(--ink-3)" font-size="12" font-weight="700">A</text>
+          <text x="175" y="290" text-anchor="middle" fill="var(--ink-4)" font-size="10" font-weight="500">Hamad International Airport · DOH</text>
+        </svg>
+        <div class="map-legend">
+          <span><span class="map-legend-dot" style="background:#E8F0FA;border:2px solid var(--sky);"></span>到达</span>
+          <span><span class="map-legend-dot" style="background:var(--gold-pale);border:2px solid var(--gold);"></span>安检</span>
+          <span><span class="map-legend-dot" style="background:var(--sage-bg);border:2px solid var(--sage);"></span>出发</span>
+        </div>
+        <div class="map-concourse-info">单航站楼 · 无需切换 · 5 Concourse (A–E)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic fallback -->
+  <div class="state-group">
+    <div class="state-label">Non-DOH · Generic fallback</div>
+    <div class="state-content">
+      <div class="map-fallback">
+        <div class="map-fallback-emoji">🗺️</div>
+        <p style="font-size:var(--ts-base);color:var(--ink-2);margin-bottom:8px;">仁川国际机场 (ICN) 航站楼地图</p>
+        <p style="font-size:var(--ts-sm);color:var(--ink-4);">请查看机场官方网站获取详细航站楼地图</p>
+        <p style="font-size:var(--ts-base);color:var(--ink-2);margin-top:12px;">
+          到达 <span style="font-family:var(--fm);font-weight:700;">T1-A32</span>
+          →
+          出发 <span style="font-family:var(--fm);font-weight:700;">T2-B15</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     5. QUEUE CARD
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="component-section" id="queue">
+  <h2 class="component-title">QueueCard</h2>
+  <p class="component-desc">Cards / QueueCard.tsx · wait_minutes present / null / zero</p>
+
+  <!-- wait_minutes present -->
+  <div class="state-group">
+    <div class="state-label">wait_minutes: 15 · level: medium</div>
+    <div class="state-content" style="padding:0;">
+      <div class="queue-item">
+        <div class="queue-header">
+          <span class="queue-label">🔍 转机安检 Security</span>
+          <div><span class="queue-digits">15</span><span class="queue-unit">min</span></div>
+        </div>
+        <div class="queue-bar-wrap">
+          <div class="queue-bar-track"><div class="queue-bar-fill" style="width:50%;"></div></div>
+          <div class="queue-bar-labels"><span>畅通 5min</span><span>中等繁忙</span><span>拥挤 30min</span></div>
+        </div>
+        <div class="queue-source">
+          <span class="source-badge rule">规则</span>
+          <span class="queue-source-via">via flightqueue.com</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- wait_minutes null, level only -->
+  <div class="state-group">
+    <div class="state-label">wait_minutes: null · level: high (level-only)</div>
+    <div class="state-content" style="padding:0;">
+      <div class="queue-item">
+        <div class="queue-header">
+          <span class="queue-label">🛂 入境审查 Immigration</span>
+          <span style="font-size:var(--ts-base);color:var(--ink-4);">high</span>
+        </div>
+        <div class="queue-summary">入境审查预计排队较长，请预留充足时间</div>
+        <div class="queue-source"><span class="source-badge experience">经验</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- all null -->
+  <div class="state-group">
+    <div class="state-label">wait_minutes: null · level: null (全无)</div>
+    <div class="state-content" style="padding:0;">
+      <div class="queue-item">
+        <div class="queue-header">
+          <span class="queue-label">🧳 海关 Customs</span>
+          <span style="font-size:var(--ts-base);color:var(--ink-4);">未知</span>
+        </div>
+        <div class="queue-summary">暂无排队数据</div>
+        <div class="queue-source"><span class="source-badge unknown">未知</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- wait_minutes zero -->
+  <div class="state-group">
+    <div class="state-label">wait_minutes: 0 · level: low (zero value)</div>
+    <div class="state-content" style="padding:0;">
+      <div class="queue-item">
+        <div class="queue-header">
+          <span class="queue-label">🛂 入境审查 Immigration</span>
+          <div><span class="queue-digits">0</span><span class="queue-unit">min</span></div>
+        </div>
+        <div class="queue-summary">无需入境，转机通道无排队</div>
+        <div class="queue-source"><span class="source-badge rule">规则</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     6. TIME BUDGET CARD
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="component-section" id="time-budget">
+  <h2 class="component-title">TimeBudgetCard</h2>
+  <p class="component-desc">Cards / TimeBudgetCard.tsx · relaxed / normal / tight</p>
+
+  <!-- Relaxed -->
+  <div class="state-group">
+    <div class="state-label">time_pressure: relaxed · buffer: 125 min</div>
+    <div class="state-content" style="padding:0;">
+      <div class="budget-card">
+        <div class="budget-header">
+          <span class="budget-label">时间预算</span>
+          <span class="budget-label-sub">180 min 转机</span>
+        </div>
+        <div class="bar-row">
+          <div class="bar-row-header"><span class="bar-row-label">总转机时间</span><span class="bar-row-value">180 min</span></div>
+          <div class="bar-track"><div class="bar-fill ink" style="width:100%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-row-header"><span class="bar-row-label">MCT 最短中转 <span class="bar-ref-badge">REF</span></span><span class="bar-row-value">60 min</span></div>
+          <div class="bar-track"><div class="bar-fill sky" style="width:33%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-row-header"><span class="bar-row-label">实际所需时间</span><span class="bar-row-value">55 min</span></div>
+          <div class="bar-track"><div class="bar-fill gold-grad" style="width:30.5%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-row-header"><span class="bar-row-label">缓冲时间</span><span class="bar-row-value green">+125 min</span></div>
+          <div class="bar-track"><div class="bar-fill sage" style="width:69.4%;"></div></div>
+        </div>
+        <p class="budget-note">MCT 60 分钟 · 实际需 55 分钟 · 缓冲 125 分钟。充裕的转机时间。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Normal -->
+  <div class="state-group">
+    <div class="state-label">time_pressure: normal · buffer: 30 min</div>
+    <div class="state-content" style="padding:0;">
+      <div class="budget-card">
+        <div class="budget-header">
+          <span class="budget-label">时间预算</span>
+          <span class="budget-label-sub">120 min 转机</span>
+        </div>
+        <div class="bar-row">
+          <div class="bar-row-header"><span class="bar-row-label">总转机时间</span><span class="bar-row-value">120 min</span></div>
+          <div class="bar-track"><div class="bar-fill ink" style="width:100%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-row-header"><span class="bar-row-label">MCT 最短中转 <span class="bar-ref-badge">REF</span></span><span class="bar-row-value">60 min</span></div>
+          <div class="bar-track"><div class="bar-fill sky" style="width:50%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-row-header"><span class="bar-row-label">实际所需时间</span><span class="bar-row-value">90 min</span></div>
+          <div class="bar-track"><div class="bar-fill gold-grad" style="width:75%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-row-header"><span class="bar-row-label">缓冲时间</span><span class="bar-row-value green">+30 min</span></div>
+          <div class="bar-track"><div class="bar-fill sage" style="width:25%;"></div></div>
+        </div>
+        <p class="budget-note">MCT 60 分钟 · 实际需 90 分钟 · 缓冲 30 分钟。时间正常，按步骤执行即可。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tight -->
+  <div class="state-group">
+    <div class="state-label">time_pressure: tight · buffer: 5 min</div>
+    <div class="state-content" style="padding:0;">
+      <div class="budget-card" style="border-top-color:var(--delay-red);">
+        <div class="budget-header">
+          <span class="budget-label">时间预算</span>
+          <span style="font-family:var(--fm);font-size:var(--ts-xs);color:var(--delay-red);">75 min 转机（紧张）</span>
+        </div>
+        <div class="bar-row">
+          <div class="bar-row-header"><span class="bar-row-label">总转机时间</span><span class="bar-row-value">75 min</span></div>
+          <div class="bar-track"><div class="bar-fill ink" style="width:100%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-row-header"><span class="bar-row-label">MCT 最短中转 <span class="bar-ref-badge">REF</span></span><span class="bar-row-value">60 min</span></div>
+          <div class="bar-track"><div class="bar-fill sky" style="width:80%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-row-header"><span class="bar-row-label">实际所需时间</span><span class="bar-row-value">70 min</span></div>
+          <div class="bar-track"><div class="bar-fill gold-grad" style="width:93%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-row-header"><span class="bar-row-label">缓冲时间</span><span class="bar-row-value red">+5 min</span></div>
+          <div class="bar-track"><div class="bar-fill delay-red" style="width:6.7%;"></div></div>
+        </div>
+        <p class="budget-note" style="border-left-color:var(--delay-red);">MCT 60 分钟 · 实际需 70 分钟 · 缓冲仅 5 分钟。时间非常紧张，请加快步伐！</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     7. BAGGAGE CARD
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="component-section" id="baggage">
+  <h2 class="component-title">BaggageCard</h2>
+  <p class="component-desc">Cards / BaggageCard.tsx · 3 verdicts × 3 judgment levels</p>
+
+  <!-- likely_through · level 1 -->
+  <div class="state-group">
+    <div class="state-label">verdict: likely_through · judgment_level: 1</div>
+    <div class="state-content">
+      <div class="baggage-verdict through">
+        <div class="baggage-icon sage-bg">OK</div>
+        <div>
+          <div class="baggage-label sage-text">THROUGH CHECK</div>
+          <div class="baggage-reason">行李小票终点为 LHR，同航司 QR 联程票，行李将自动直挂</div>
+        </div>
+      </div>
+      <div class="baggage-level">
+        <div class="baggage-level-bar active"></div><div class="baggage-level-bar inactive"></div><div class="baggage-level-bar inactive"></div>
+        <span class="baggage-level-text">判断等级 1 · 规则确认（高可信度）</span>
+      </div>
+      <div class="baggage-tag">
+        <span class="baggage-tag-label">行李小票终点</span>
+        <span class="baggage-tag-code">LHR</span>
+        <span style="font-size:var(--ts-sm);color:var(--ink-4);">· 非联运</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- recheck_required · level 2 -->
+  <div class="state-group">
+    <div class="state-label">verdict: recheck_required · judgment_level: 2</div>
+    <div class="state-content">
+      <div class="baggage-verdict recheck">
+        <div class="baggage-icon amber-bg">!</div>
+        <div>
+          <div class="baggage-label amber-text">NEED RECHECK</div>
+          <div class="baggage-reason">行程涉及两个独立订单（PVG→ICN + ICN→NRT），行李需在转机处重新托运</div>
+        </div>
+      </div>
+      <div class="baggage-level">
+        <div class="baggage-level-bar active-amber"></div><div class="baggage-level-bar active-amber"></div><div class="baggage-level-bar inactive"></div>
+        <span class="baggage-level-text">判断等级 2 · 经验推断（中可信度）</span>
+      </div>
+      <div class="baggage-tag">
+        <span class="baggage-tag-label">行李小票终点</span>
+        <span class="baggage-tag-code">ICN</span>
+        <span style="font-size:var(--ts-sm);color:var(--ink-4);">· 联运</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- unknown · level 3 -->
+  <div class="state-group">
+    <div class="state-label">verdict: unknown · judgment_level: 3</div>
+    <div class="state-content">
+      <div class="baggage-verdict uncertain">
+        <div class="baggage-icon ink4-bg">?</div>
+        <div>
+          <div class="baggage-label ink4-text">UNCERTAIN</div>
+          <div class="baggage-reason">无法确认行李是否直挂，建议在值机柜台咨询地勤人员</div>
+        </div>
+      </div>
+      <div class="baggage-level">
+        <div class="baggage-level-bar active-ink4"></div><div class="baggage-level-bar active-ink4"></div><div class="baggage-level-bar active-ink4"></div>
+        <span class="baggage-level-text">判断等级 3 · 估算判断（请确认）</span>
+      </div>
+      <div class="baggage-tag">
+        <span class="baggage-tag-label">行李小票终点</span>
+        <span class="baggage-tag-code">???</span>
+        <span style="font-size:var(--ts-sm);color:var(--ink-4);">· 未知</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     8. DELAY EMERGENCY CARD
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="component-section" id="delay-emergency">
+  <h2 class="component-title">DelayEmergencyCard</h2>
+  <p class="component-desc">Cards / DelayEmergencyCard.tsx · can_make_it / unlikely / impossible</p>
+
+  <!-- can_make_it -->
+  <div class="state-group">
+    <div class="state-label">verdict: can_make_it · with rush_steps</div>
+    <div class="state-content">
+      <div class="delay-card can-make-it">
+        <div class="delay-header">
+          <div class="delay-title-group">
+            <span class="delay-icon">⚡</span>
+            <div>
+              <div class="delay-meta-label">延误应急</div>
+              <div class="delay-title amber-text">赶得上</div>
+            </div>
+          </div>
+          <span class="source-badge rule">规则</span>
+        </div>
+        <p class="delay-sub">保持冷静，快速通关</p>
+        <div class="delay-stats">
+          <div class="delay-stat"><div class="delay-stat-label">延误时间</div><div class="delay-stat-val red">30m</div></div>
+          <div class="delay-stat"><div class="delay-stat-label">剩余时间</div><div class="delay-stat-val amber">150m</div></div>
+          <div class="delay-stat"><div class="delay-stat-label">MCT 要求</div><div class="delay-stat-val gray">60m</div></div>
+          <div class="delay-stat"><div class="delay-stat-label">实际所需</div><div class="delay-stat-val gray">55m</div></div>
+        </div>
+        <div class="delay-countdown">
+          <div class="delay-countdown-label">剩余转机时间</div>
+          <div class="delay-countdown-val amber-text">
+            <span>02</span><span class="delay-countdown-unit">h</span>
+            <span>30</span><span class="delay-countdown-unit">m</span>
+            <span>00</span><span class="delay-countdown-unit">s</span>
+          </div>
+        </div>
+        <div style="font-size:var(--ts-sm);font-weight:600;color:#374151;margin-bottom:4px;">紧急操作步骤</div>
+        <div class="rush-step">
+          <div class="rush-step-num">1</div>
+          <div>
+            <div class="rush-step-title">落地前请求优先下机</div>
+            <div class="rush-step-desc">告知乘务员你有紧张的转机</div>
+            <div class="rush-step-time">⏱ 约 3 分钟 <span class="source-badge experience" style="margin-left:4px;">经验</span></div>
+          </div>
+        </div>
+        <div class="rush-step">
+          <div class="rush-step-num">2</div>
+          <div>
+            <div class="rush-step-title">快速通过转机安检</div>
+            <div class="rush-step-desc">走最短安检队伍</div>
+            <div class="rush-step-time">⏱ 约 10 分钟 <span class="source-badge experience" style="margin-left:4px;">经验</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- unlikely -->
+  <div class="state-group">
+    <div class="state-label">verdict: unlikely · with rush_steps + alternatives</div>
+    <div class="state-content">
+      <div class="delay-card unlikely">
+        <div class="delay-header">
+          <div class="delay-title-group">
+            <span class="delay-icon">🏃</span>
+            <div>
+              <div class="delay-meta-label">延误应急</div>
+              <div class="delay-title orange-text">非常紧张</div>
+            </div>
+          </div>
+          <span class="source-badge rule">规则</span>
+        </div>
+        <p class="delay-sub">必须加快，每分钟都重要</p>
+        <div class="delay-stats">
+          <div class="delay-stat"><div class="delay-stat-label">延误时间</div><div class="delay-stat-val red">75m</div></div>
+          <div class="delay-stat"><div class="delay-stat-label">剩余时间</div><div class="delay-stat-val orange">105m</div></div>
+          <div class="delay-stat"><div class="delay-stat-label">MCT 要求</div><div class="delay-stat-val gray">60m</div></div>
+          <div class="delay-stat"><div class="delay-stat-label">实际所需</div><div class="delay-stat-val gray">55m</div></div>
+        </div>
+        <div class="delay-countdown">
+          <div class="delay-countdown-label">剩余转机时间</div>
+          <div class="delay-countdown-val orange-text">
+            <span>01</span><span class="delay-countdown-unit">h</span>
+            <span>45</span><span class="delay-countdown-unit">m</span>
+            <span>00</span><span class="delay-countdown-unit">s</span>
+          </div>
+        </div>
+        <div style="font-size:var(--ts-sm);font-weight:600;color:#374151;margin-bottom:4px;">紧急操作步骤</div>
+        <div class="rush-step">
+          <div class="rush-step-num">1</div>
+          <div><div class="rush-step-title">落地前请求优先下机</div><div class="rush-step-desc">告知乘务员紧急转机</div><div class="rush-step-time">⏱ 约 3 分钟</div></div>
+        </div>
+        <div class="rush-step">
+          <div class="rush-step-num">2</div>
+          <div><div class="rush-step-title">快速通过转机安检</div><div class="rush-step-desc">走最短安检队伍</div><div class="rush-step-time">⏱ 约 10 分钟</div></div>
+        </div>
+        <div class="rush-step">
+          <div class="rush-step-num">3</div>
+          <div><div class="rush-step-title">快步或跑步前往 B 区</div><div class="rush-step-desc">跟随指示牌，乘坐摆渡车</div><div class="rush-step-time">⏱ 约 12 分钟</div></div>
+        </div>
+      </div>
+
+      <!-- Alternatives section -->
+      <div class="alt-toggle-wrap">
+        <div class="alt-toggle-btn">
+          <div class="alt-toggle-left">
+            <span>✈️</span>
+            <strong style="font-size:var(--ts-base);color:#111827;">备选航班</strong>
+            <span class="alt-toggle-count">3 个选项</span>
+          </div>
+          <span style="color:#9CA3AF;">▼</span>
+        </div>
+        <div style="margin-top:16px;">
+          <div class="alt-flight same-airline" style="position:relative;">
+            <span class="alt-flight-same-badge">同航司</span>
+            <div style="flex-shrink:0;width:64px;">
+              <div class="alt-flight-id blue">QR789</div>
+              <div class="alt-flight-airline">Qatar Airways</div>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div class="alt-flight-times">
+                <span class="alt-flight-time">17:30</span>
+                <span class="alt-flight-arrow">→</span>
+                <span class="alt-flight-time">22:15</span>
+                <span class="alt-flight-dest">→ LHR</span>
+              </div>
+              <div class="alt-flight-date">4/15</div>
+              <div class="alt-flight-gate">登机口 <strong>B7</strong></div>
+              <div class="alt-flight-note">联程票可免费改签</div>
+            </div>
+            <span class="source-badge rule" style="flex-shrink:0;align-self:flex-start;margin-top:2px;">规则</span>
+          </div>
+          <div class="alt-flight diff-airline" style="position:relative;">
+            <div style="flex-shrink:0;width:64px;">
+              <div class="alt-flight-id gray">BA107</div>
+              <div class="alt-flight-airline">British Airways</div>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div class="alt-flight-times">
+                <span class="alt-flight-time">19:45</span>
+                <span class="alt-flight-arrow">→</span>
+                <span class="alt-flight-time">01:00</span>
+                <span class="alt-flight-dest">→ LHR</span>
+              </div>
+              <div class="alt-flight-date">4/15</div>
+              <div class="alt-flight-note">异航司，需确认联程协议</div>
+            </div>
+            <span class="source-badge rule" style="flex-shrink:0;align-self:flex-start;margin-top:2px;">规则</span>
+          </div>
+          <div class="alt-flight same-airline" style="position:relative;">
+            <span class="alt-flight-same-badge">同航司</span>
+            <div style="flex-shrink:0;width:64px;">
+              <div class="alt-flight-id blue">QR801</div>
+              <div class="alt-flight-airline">Qatar Airways</div>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div class="alt-flight-times">
+                <span class="alt-flight-time">23:55</span>
+                <span class="alt-flight-arrow">→</span>
+                <span class="alt-flight-time">05:10</span>
+                <span class="alt-flight-dest">→ LHR</span>
+              </div>
+              <div class="alt-flight-date">4/15</div>
+              <div class="alt-flight-note">末班次 QR 直飞伦敦，可免费改签</div>
+            </div>
+            <span class="source-badge rule" style="flex-shrink:0;align-self:flex-start;margin-top:2px;">规则</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- impossible -->
+  <div class="state-group">
+    <div class="state-label">verdict: impossible · no rush_steps · rebooking card</div>
+    <div class="state-content">
+      <div class="delay-card impossible">
+        <div class="delay-header">
+          <div class="delay-title-group">
+            <span class="delay-icon">❌</span>
+            <div>
+              <div class="delay-meta-label">延误应急</div>
+              <div class="delay-title red-text">赶不上了</div>
+            </div>
+          </div>
+          <span class="source-badge rule">规则</span>
+        </div>
+        <p class="delay-sub">请立即联系航司办理改签</p>
+        <div class="delay-stats">
+          <div class="delay-stat"><div class="delay-stat-label">延误时间</div><div class="delay-stat-val red">150m</div></div>
+          <div class="delay-stat"><div class="delay-stat-label">剩余时间</div><div class="delay-stat-val red">30m</div></div>
+          <div class="delay-stat"><div class="delay-stat-label">MCT 要求</div><div class="delay-stat-val gray">60m</div></div>
+          <div class="delay-stat"><div class="delay-stat-label">实际所需</div><div class="delay-stat-val gray">55m</div></div>
+        </div>
+        <div class="delay-countdown">
+          <div class="delay-countdown-label">剩余转机时间</div>
+          <div class="delay-countdown-val" style="color:#B91C1C;">已超时</div>
+        </div>
+        <div class="rebooking-card">
+          <div class="rebooking-title">请前往航司柜台办理改签</div>
+          <div class="rebooking-desc">携带护照和登机牌，前往最近的 Qatar Airways 柜台寻求协助</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     9. ALTERNATIVE FLIGHT LIST
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="component-section" id="alt-flights">
+  <h2 class="component-title">AlternativeFlightList</h2>
+  <p class="component-desc">Components / AlternativeFlightList.tsx · same_airline highlight / no departure / no gate</p>
+
+  <!-- Full info, same airline -->
+  <div class="state-group">
+    <div class="state-label">scheduled_departure: present · same_airline: true · gate: B7</div>
+    <div class="state-content">
+      <div class="alt-flight same-airline" style="position:relative;">
+        <span class="alt-flight-same-badge">同航司</span>
+        <div style="flex-shrink:0;width:64px;">
+          <div class="alt-flight-id blue">QR789</div>
+          <div class="alt-flight-airline">Qatar Airways</div>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div class="alt-flight-times">
+            <span class="alt-flight-time">17:30</span>
+            <span class="alt-flight-arrow">→</span>
+            <span class="alt-flight-time">22:15</span>
+            <span class="alt-flight-dest">→ LHR</span>
+          </div>
+          <div class="alt-flight-date">4/15</div>
+          <div class="alt-flight-gate">登机口 <strong>B7</strong></div>
+          <div class="alt-flight-note">联程票可在卡塔尔航空服务柜台免费改签</div>
+        </div>
+        <span class="source-badge rule" style="flex-shrink:0;align-self:flex-start;">规则</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- No departure time -->
+  <div class="state-group">
+    <div class="state-label">scheduled_departure: null · same_airline: false</div>
+    <div class="state-content">
+      <div class="alt-flight diff-airline" style="position:relative;">
+        <div style="flex-shrink:0;width:64px;">
+          <div class="alt-flight-id gray">EK303</div>
+          <div class="alt-flight-airline">Emirates</div>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div class="alt-flight-times">
+            <span class="alt-flight-time">待确认</span>
+            <span class="alt-flight-arrow">→</span>
+            <span class="alt-flight-time">待确认</span>
+            <span class="alt-flight-dest">→ LHR</span>
+          </div>
+          <div class="alt-flight-note">异航司，需自行购买或确认协议</div>
+        </div>
+        <span class="source-badge experience" style="flex-shrink:0;align-self:flex-start;">经验</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Same airline, no gate -->
+  <div class="state-group">
+    <div class="state-label">same_airline: true · gate: null</div>
+    <div class="state-content">
+      <div class="alt-flight same-airline" style="position:relative;">
+        <span class="alt-flight-same-badge">同航司</span>
+        <div style="flex-shrink:0;width:64px;">
+          <div class="alt-flight-id blue">QR801</div>
+          <div class="alt-flight-airline">Qatar Airways</div>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div class="alt-flight-times">
+            <span class="alt-flight-time">23:55</span>
+            <span class="alt-flight-arrow">→</span>
+            <span class="alt-flight-time">05:10</span>
+            <span class="alt-flight-dest">→ LHR</span>
+          </div>
+          <div class="alt-flight-date">4/15</div>
+          <div class="alt-flight-note">末班次 QR 直飞伦敦，可免费改签</div>
+        </div>
+        <span class="source-badge rule" style="flex-shrink:0;align-self:flex-start;">规则</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     10. OFFLINE PACK CARD
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="component-section" id="offline-pack">
+  <h2 class="component-title">OfflinePackCard</h2>
+  <p class="component-desc">Cards / OfflinePackCard.tsx · Full info vs partial fallback</p>
+
+  <!-- Full info -->
+  <div class="state-group">
+    <div class="state-label">完整信息 · all fields present</div>
+    <div class="state-content">
+      <div class="offline-row">
+        <div class="offline-icon">📞</div>
+        <div class="offline-info"><div class="offline-label">Qatar Airways 客服热线</div><div class="offline-value">+974 4023 0000</div></div>
+        <button class="offline-copy-btn">复制</button>
+      </div>
+      <div class="offline-row">
+        <div class="offline-icon">🛎️</div>
+        <div class="offline-info"><div class="offline-label">机场问讯台</div><div class="offline-value">到达厅问讯台 / 转机安检旁服务台</div></div>
+        <button class="offline-copy-btn">复制</button>
+      </div>
+      <div class="offline-row">
+        <div class="offline-icon">📶</div>
+        <div class="offline-info"><div class="offline-label">免费 Wi-Fi</div><div class="offline-value">HIA Free WiFi（无需密码，全航站楼覆盖）</div></div>
+        <button class="offline-copy-btn">复制</button>
+      </div>
+      <button class="offline-copy-all">📋 一键复制全部离线信息</button>
+      <div class="offline-footer">☁️ 建议截图保存 · 离线可用</div>
+    </div>
+  </div>
+
+  <!-- Partial fallback -->
+  <div class="state-group">
+    <div class="state-label">部分信息缺失 · fallback text</div>
+    <div class="state-content">
+      <div class="offline-row">
+        <div class="offline-icon">📞</div>
+        <div class="offline-info"><div class="offline-label">航空公司 客服热线</div><div class="offline-value">请查询航司官网</div></div>
+        <button class="offline-copy-btn">复制</button>
+      </div>
+      <div class="offline-row">
+        <div class="offline-icon">🛎️</div>
+        <div class="offline-info"><div class="offline-label">机场问讯台</div><div class="offline-value">请至航站楼问讯台</div></div>
+        <button class="offline-copy-btn">复制</button>
+      </div>
+      <div class="offline-row">
+        <div class="offline-icon">📶</div>
+        <div class="offline-info"><div class="offline-label">免费 Wi-Fi</div><div class="offline-value">请查看机场 Wi-Fi 指示</div></div>
+        <button class="offline-copy-btn">复制</button>
+      </div>
+      <button class="offline-copy-all">📋 一键复制全部离线信息</button>
+      <div class="offline-footer">☁️ 建议截图保存 · 离线可用</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     11. SHARE BUTTON
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="component-section" id="share-button">
+  <h2 class="component-title">ShareButton</h2>
+  <p class="component-desc">Components / ShareButton.tsx · Default + Copied state</p>
+
+  <div style="display:flex;gap:24px;flex-wrap:wrap;">
+    <div class="state-group">
+      <div class="state-label">Default</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:12px;">
+        <button class="btn-outline">复制链接</button>
+        <button class="btn-gold">截图分享</button>
+      </div>
+    </div>
+    <div class="state-group">
+      <div class="state-label">Copied state</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:12px;">
+        <button class="btn-outline" style="border-color:var(--sage);color:var(--sage);background:var(--sage-bg);">已复制</button>
+        <button class="btn-gold">截图分享</button>
+      </div>
+    </div>
+    <div class="state-group">
+      <div class="state-label">Screenshotting state</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:12px;">
+        <button class="btn-outline">复制链接</button>
+        <button class="btn-gold" style="opacity:0.6;cursor:not-allowed;">截图中…</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ END ═══ -->
+<div style="text-align:center;padding:48px 24px;border-top:1px solid var(--div-s);">
+  <div style="font-family:var(--fd);font-size:var(--ts-xl);letter-spacing:0.12em;color:var(--gold);">FLYAI TRANSIT</div>
+  <div style="font-family:var(--fm);font-size:var(--ts-xs);color:var(--ink-4);letter-spacing:0.08em;margin-top:4px;">Component States Reference · 11 Components · All States</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlyAI Transit — 黑客松项目介绍</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+  :root {
+    --bg:#fafbfc; --surface:#fff; --text:#1a1a2e; --muted:#6b7280;
+    --accent:#6666FF; --accent-light:#efefff;
+    --gold:#e8a817; --green:#16a34a; --green-light:#f0fdf4;
+    --red:#ef4444; --red-light:#fef2f2; --amber:#d97706; --amber-light:#fffbeb;
+    --border:#e5e7eb; --code-bg:#0c0b15;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter','Noto Sans SC',-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;-webkit-font-smoothing:antialiased}
+
+  .page{max-width:880px;margin:0 auto;padding:48px 32px 80px}
+
+  /* Header */
+  .header{background:var(--code-bg);color:#fff;padding:56px 32px;margin:-48px -32px 48px;border-radius:0 0 24px 24px;position:relative;overflow:hidden}
+  .header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(102,102,255,.15) 0%,transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(232,168,23,.08) 0%,transparent 50%)}
+  .header-inner{position:relative;max-width:880px;margin:0 auto}
+  .header h1{font-size:36px;font-weight:900;letter-spacing:-.02em;margin-bottom:8px}
+  .header h1 span{color:var(--accent)}
+  .header .tagline{font-size:17px;color:rgba(255,255,255,.7);margin-bottom:28px;line-height:1.6}
+  .kpi-row{display:flex;gap:12px;flex-wrap:wrap}
+  .kpi{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:12px 18px}
+  .kpi-val{font-size:18px;font-weight:800;color:#fff}
+  .kpi-val.accent{color:var(--accent)} .kpi-val.green{color:#4ade80} .kpi-val.gold{color:var(--gold)}
+  .kpi-label{font-size:11px;color:rgba(255,255,255,.45);font-weight:500}
+
+  /* Section */
+  .section{margin-bottom:48px}
+  .sn{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+  .section h2{font-size:24px;font-weight:800;line-height:1.3;margin-bottom:16px;letter-spacing:-.01em}
+  .section h3{font-size:16px;font-weight:700;margin:24px 0 12px}
+  .section p{color:var(--muted);margin-bottom:12px} .section p strong{color:var(--text)}
+
+  /* Cards */
+  .cg{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+  .cg3{grid-template-columns:1fr 1fr 1fr}
+  .cd{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;transition:box-shadow .3s}
+  .cd:hover{box-shadow:0 4px 20px rgba(0,0,0,.06)}
+  .cd h4{font-size:14px;font-weight:700;margin-bottom:6px}
+  .cd p,.cd li{font-size:13.5px;color:var(--muted);line-height:1.7}
+  .cd ul{padding-left:16px}
+  .cd-a{border-top:3px solid var(--accent)} .cd-g{border-top:3px solid var(--green)}
+  .cd-r{border-top:3px solid var(--red)} .cd-o{border-top:3px solid var(--gold)}
+
+  /* Tables */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:16px 0}
+  thead tr{border-bottom:2px solid var(--border)}
+  th{padding:10px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  td{padding:10px 12px;border-bottom:1px solid #f3f4f6;vertical-align:top}
+  td strong{color:var(--text)} tbody tr:hover{background:#fafbfc}
+
+  /* Code */
+  .code{background:var(--code-bg);color:#d4dae3;border-radius:12px;padding:20px 24px;margin:16px 0;font-family:'SF Mono','Fira Code',monospace;font-size:13px;line-height:1.9;overflow-x:auto;white-space:pre}
+  .code .g{color:#4ade80} .code .y{color:#fbbf24} .code .r{color:#f87171} .code .b{color:#818cf8} .code .m{color:#94a3b8}
+
+  /* Badges */
+  .badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.03em}
+  .badge-g{background:var(--green-light);color:var(--green)} .badge-a{background:var(--amber-light);color:var(--amber)}
+  .badge-r{background:var(--red-light);color:var(--red)} .badge-b{background:var(--accent-light);color:var(--accent)}
+
+  /* Stats */
+  .sr{display:flex;gap:16px;margin:20px 0}
+  .st{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center}
+  .st-v{font-size:28px;font-weight:900;line-height:1;margin-bottom:4px}
+  .st-l{font-size:12px;color:var(--muted)}
+
+  /* Flow */
+  .flow{display:flex;align-items:center;gap:0;margin:20px 0;flex-wrap:wrap}
+  .flow-s{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 20px;text-align:center;flex:1;min-width:140px}
+  .flow-s h4{font-size:14px;font-weight:700;margin-bottom:2px}
+  .flow-s p{font-size:12px;color:var(--muted);margin:0}
+  .flow-a{font-size:20px;color:var(--muted);padding:0 6px;flex-shrink:0}
+
+  /* Callout */
+  .callout{border-radius:12px;padding:16px 20px;margin:16px 0;font-size:14px;line-height:1.7}
+  .callout-b{background:var(--accent-light);border-left:4px solid var(--accent);color:#3730A3}
+  .callout-g{background:var(--green-light);border-left:4px solid var(--green);color:#166534}
+
+  /* Pain */
+  .pain{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--border);font-size:14px}
+  .pain:last-child{border-bottom:none}
+  .pain-l{flex:1;color:var(--text);font-weight:500} .pain-r{flex:1;color:var(--red);font-weight:600}
+  .pain-a{color:var(--muted);font-size:18px;flex-shrink:0}
+
+  /* DAG */
+  .dag{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin:16px 0}
+  .dag-r{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13.5px}
+  .dag-b{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0}
+  .dag-opus{background:var(--accent)} .dag-sonnet{background:var(--green)} .dag-haiku{background:var(--muted)}
+  .dag-d{font-weight:600} .dag-l{color:var(--muted);font-size:12px}
+  .dag-indent{padding-left:16px;border-left:2px solid var(--border);margin-left:14px}
+
+  hr{border:none;height:1px;background:var(--border);margin:48px 0}
+
+  @media(max-width:640px){
+    .page{padding:24px 16px 60px} .header{padding:40px 16px;margin:-24px -16px 32px}
+    .header h1{font-size:28px} .cg,.cg3{grid-template-columns:1fr}
+    .sr{flex-direction:column} .flow{flex-direction:column}
+    .flow-a{transform:rotate(90deg)} .kpi-row{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <h1>FlyAI <span>Transit</span></h1>
+    <p class="tagline">给首次中转的中国旅客，一个诚实、可视、可分享的国际中转行动方案。<br>不是更聪明的 AI，而是更诚实的搜索引擎。</p>
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-val green">S3.2 已交付</div><div class="kpi-label">产品状态</div></div>
+      <div class="kpi"><div class="kpi-val accent">338 passed</div><div class="kpi-label">测试覆盖</div></div>
+      <div class="kpi"><div class="kpi-val gold">DOH 多哈</div><div class="kpi-label">Phase 1 机场</div></div>
+      <div class="kpi"><div class="kpi-val">3～7 天</div><div class="kpi-label">MVP 工期</div></div>
+      <div class="kpi"><div class="kpi-val">$2.60</div><div class="kpi-label">AI 开发成本</div></div>
+      <div class="kpi"><div class="kpi-val">非程序员</div><div class="kpi-label">+ Claude Code</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- 1. PROBLEM -->
+<div class="section">
+  <div class="sn">01 / Problem</div>
+  <h2>中转是出境旅行的信息黑洞</h2>
+  <div class="sr">
+    <div class="st"><div class="st-v" style="color:var(--gold)">1.8亿</div><div class="st-l">年出境人次</div></div>
+    <div class="st"><div class="st-v" style="color:var(--accent)">44%</div><div class="st-l">远程航班经由中转</div></div>
+    <div class="st"><div class="st-v" style="color:var(--red)">0</div><div class="st-l">中文可视化中转产品</div></div>
+  </div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin:16px 0">
+    <div class="pain"><div class="pain-l">签证/行李/排队信息散落在 5+ 来源</div><div class="pain-a">→</div><div class="pain-r">拼凑 40 分钟拼不出结论</div></div>
+    <div class="pain"><div class="pain-l">问 AI "要不要出入境"</div><div class="pain-a">→</div><div class="pain-r">得到自信的错误答案（AI 幻觉）</div></div>
+    <div class="pain"><div class="pain-l">小红书搜 "多哈转机" 500+ 帖子</div><div class="pain-a">→</div><div class="pain-r">越看越矛盾，出发前还是没底</div></div>
+  </div>
+  <div class="callout callout-b"><strong>核心矛盾</strong>：签证错误的后果是被遣返，不是看错天气。现有 AI 无法区分"规则"和"猜测"。</div>
+</div>
+<hr>
+
+<!-- 2. SOLUTION -->
+<div class="section">
+  <div class="sn">02 / Solution</div>
+  <h2>输入航班号 → 30秒生成可视化中转方案</h2>
+  <p>用户输入两个航班号 → 自动查询航班/签证/行李/排队数据 → 生成带可信标注的可视化行动方案 → 链接/截图分享。</p>
+
+  <div class="cg">
+    <div class="cd cd-g"><h4>Mode A · 常规 · 6 模块</h4><ul><li>转机步骤（常规/加急切换）</li><li>出入境判断（签证白名单）</li><li>行李决策（三层判断）</li><li>航站楼导航 · 话术 · 娱乐</li></ul></div>
+    <div class="cd cd-r"><h4>Mode B · 延误应急 · 4 模块</h4><ul><li>加急步骤 + 内嵌话术</li><li>延误裁决（三级判定）</li><li>改签航班推荐</li><li>紧急沟通短句</li></ul></div>
+  </div>
+
+  <h3>信任架构（核心差异化）</h3>
+  <table>
+    <thead><tr><th>优先级</th><th>数据源</th><th>标注</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>1（最高）</td><td><code>knowledge/</code> 人工审核硬规则</td><td><span class="badge badge-g">🟢 规则</span></td><td>MCT、签证白名单、官方设施</td></tr>
+      <tr><td>2</td><td>实时 API（Aviationstack、机场数据）</td><td><span class="badge badge-g">🟢 规则</span></td><td>航班状态、排队时间，附 fetched_at</td></tr>
+      <tr><td>3</td><td><code>experiences/</code> 经验语料</td><td><span class="badge badge-a">🟡 经验</span></td><td>小红书/旅客博客 curated，附原帖链接</td></tr>
+      <tr><td>4（兜底）</td><td>无数据</td><td style="color:var(--muted)">⚪ 未知</td><td>"请以航司柜台/机场官方为准"</td></tr>
+    </tbody>
+  </table>
+  <p><strong>签证特殊规则</strong>：签证信息只允许从第 1 级或第 4 级输出。白名单未命中 → 直接推"以官方为准"，禁止 LLM 发挥。所有业务模型继承 <code>SourcedModel</code>（source_type + source_url + fetched_at）。</p>
+</div>
+<hr>
+
+<!-- 3. ARCHITECTURE -->
+<div class="section">
+  <div class="sn">03 / Architecture</div>
+  <h2>技术架构</h2>
+  <div class="code"><span class="m">用户输入（航班号 + 可选参数）</span>
+      │
+      ▼
+┌─ <span class="b">Backend (Python 3.11 + FastAPI)</span> ───────────────┐
+│                                                  │
+│   <span class="m">compose.py 编排器</span>                               │
+│     ├── <span class="g">mct.py</span>      最短中转时间（DOH 5×5矩阵）   │
+│     ├── <span class="g">visa.py</span>     签证白名单（禁止 LLM 发挥）    │
+│     ├── <span class="g">baggage.py</span>  行李三层判断                   │
+│     └── <span class="g">delay.py</span>    延误裁决 + 改签推荐            │
+│                                                  │
+│   <span class="y">fetchers/</span>（实时数据获取）                        │
+│     ├── aviationstack  航班状态/延误/备选航班       │
+│     ├── airport_maps   航站楼地图 (ifly.com)      │
+│     ├── queues         排队时间 (flightqueue.com) │
+│     └── cache          diskcache + grace 降级     │
+│                                                  │
+│   <span class="r">knowledge/</span>（人工审核数据）                       │
+│     ├── airports/doh.md       555行深度知识        │
+│     ├── visa_whitelist.json   签证规则白名单       │
+│     └── experiences/          旅客经验语料         │
+└──────────────────────────────────────────────────┘
+      │ REST API (JSON)
+      ▼
+┌─ <span class="b">Frontend (Next.js 14 + TypeScript)</span> ────────────┐
+│  10 React 组件 · 双模式渲染 · Framer Motion 动效  │
+│  /plan/{id} 分享链接 · 24h 过期                   │
+└──────────────────────────────────────────────────┘</div>
+
+  <table>
+    <thead><tr><th>层</th><th>选型</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>后端</td><td><strong>Python 3.11 + FastAPI + Pydantic v2</strong></td><td>异步 HTTP，source 标注内置 schema</td></tr>
+      <tr><td>前端</td><td><strong>Next.js 14 + TypeScript + Framer Motion</strong></td><td>SSR，双模式切换，入场动效</td></tr>
+      <tr><td>CLI</td><td><strong>Click 8.1 + pipx</strong></td><td>全局安装，JSON stdout，agent 可调用</td></tr>
+      <tr><td>数据源</td><td><strong>Aviationstack · ifly.com · flightqueue.com</strong></td><td>航班 + 地图 + 排队</td></tr>
+      <tr><td>缓存</td><td><strong>diskcache</strong></td><td>TTL + grace 降级，跨进程持久</td></tr>
+      <tr><td>测试</td><td><strong>pytest 338 passed</strong></td><td>golden fixture，零 API 消耗</td></tr>
+    </tbody>
+  </table>
+</div>
+<hr>
+
+<!-- 4. API -->
+<div class="section">
+  <div class="sn">04 / API</div>
+  <h2>接口设计</h2>
+
+  <h3>POST /v1/plan — 生成中转方案（Mode A）</h3>
+  <table>
+    <thead><tr><th>Request 字段</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code>inbound_flight</code></td><td>string</td><td>是</td><td>到达航班 "QR123"</td></tr>
+      <tr><td><code>outbound_flight</code></td><td>string</td><td>是</td><td>出发航班 "QR570"</td></tr>
+      <tr><td><code>transit_airport</code></td><td>string</td><td>是</td><td>中转机场 "DOH"</td></tr>
+      <tr><td><code>flight_date</code></td><td>string</td><td>否</td><td>YYYY-MM-DD，默认今天</td></tr>
+      <tr><td><code>nationality</code></td><td>string</td><td>否</td><td>ISO 国籍代码，用于签证</td></tr>
+      <tr><td><code>baggage_tag_destination</code></td><td>string</td><td>否</td><td>行李条最终目的地</td></tr>
+      <tr><td><code>separate_ticket</code></td><td>bool</td><td>否</td><td>是否分开购票</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Response (TransitPlan)</strong> 包含：<code>plan_id</code> · <code>time_pressure</code> (relaxed/normal/tight) · <code>mct</code> (mct_minutes, actual_need_minutes, buffer_minutes) · <code>immigration</code> (required, reason) · <code>visa_check</code> (verdict, conditions[], confidence, disclaimer) · <code>baggage_decision</code> (verdict, judgment_level 1-3, how_to_confirm) · <code>steps[]</code> (step_number, title, estimated_minutes) · <code>queues[]</code> · <code>concourse_mapping</code> · <code>cards[]</code> · <code>share_url</code>。所有子对象均继承 source 标注。</p>
+
+  <h3>POST /v1/delay — 延误应急（Mode B）</h3>
+  <p>额外必填 <code>delay_minutes: int</code>。返回 <code>verdict</code> (can_make_it / unlikely / impossible) + <code>rush_steps[]</code> + <code>alternative_flights[]</code> (flight_iata, airline_name, scheduled_departure, same_airline, rebooking_note) + <code>live_position</code>（实时飞机位置，仅在飞行中返回）。</p>
+
+  <h3>POST /v1/baggage — 独立行李判断</h3>
+  <p>返回 <code>verdict</code> (likely_through / recheck_required) + <code>judgment_level</code> (1-3) + <code>how_to_confirm</code> + source 标注。</p>
+
+  <h3>GET /plan/{plan_id}</h3>
+  <p>查询缓存方案（24h TTL），404 = 过期或不存在。</p>
+</div>
+<hr>
+
+<!-- 5. ALGORITHMS -->
+<div class="section">
+  <div class="sn">05 / Core Algorithms</div>
+  <h2>核心算法</h2>
+
+  <div class="cg cg3">
+    <div class="cd cd-g">
+      <h4>MCT 时间压力</h4>
+      <div class="code" style="font-size:12px;padding:12px 16px;margin:8px 0"><span class="m">actual_need = walk + queue + 30min</span>
+<span class="g">relaxed</span>  &gt; MCT × 2.0
+<span class="y">normal</span>   × 1.0 ~ 2.0
+<span class="r">tight</span>    &lt; MCT × 1.0</div>
+      <p>DOH 专属：5×5 Concourse 步行矩阵，含 APM 自动人行系统。</p>
+    </div>
+    <div class="cd cd-r">
+      <h4>延误裁决</h4>
+      <div class="code" style="font-size:12px;padding:12px 16px;margin:8px 0"><span class="m">remaining = transit - delay</span>
+<span class="g">CAN_MAKE_IT</span>  &gt; need + 15min
+<span class="y">UNLIKELY</span>     need ~ need+15
+<span class="r">IMPOSSIBLE</span>   &lt; need → 改签</div>
+      <p>unlikely/impossible 必须返回 alternative_flights[]。</p>
+    </div>
+    <div class="cd cd-o">
+      <h4>行李三层判断</h4>
+      <p style="line-height:2">
+        <strong>Tier 1</strong> 柜台 + 行李条 → 最高<br>
+        <strong>Tier 2</strong> 联程票 + 协议 → 中等<br>
+        <strong>Tier 3</strong> 经验推测 → 最低<br>
+      </p>
+      <p>物理行李条 > 所有数字来源。每条必附"如何确认"。</p>
+    </div>
+  </div>
+
+  <h3>签证白名单</h3>
+  <p><code>visa_whitelist.json</code> 按 airport + nationality + hours 索引。每条含 conditions[]、verdict、confidence (high/medium/low)、source_urls[]。DOH 96h TWOV 需满足：有效护照 + 确认续程票 + ≤96h。禁止输出："Shore Pass"、无条件签证豁免、无白名单引用的结论。</p>
+</div>
+<hr>
+
+<!-- 6. DATA SOURCES -->
+<div class="section">
+  <div class="sn">06 / Data Sources</div>
+  <h2>数据源与缓存</h2>
+
+  <table>
+    <thead><tr><th>数据源</th><th>用途</th><th>配额</th><th>缓存</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Aviationstack API</strong></td><td>航班状态/延误/登机口/备选航班/实时位置</td><td>100次/月（限5次/天）</td><td>10min + 1h grace</td></tr>
+      <tr><td><strong>ifly.com</strong></td><td>航站楼地图（HTML 解析）</td><td>无限</td><td>24h</td></tr>
+      <tr><td><strong>flightqueue.com</strong></td><td>安检/入境排队时间（HTML 解析）</td><td>无限</td><td>5min</td></tr>
+      <tr><td><strong>knowledge/ 目录</strong></td><td>MCT/签证/设施/经验</td><td>人工维护</td><td>静态文件</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Aviationstack 三层配额保护</h3>
+  <div class="code" style="font-size:12.5px"><span class="g">Layer 1</span>: AVIATIONSTACK_USE_FIXTURE=1（默认）→ 读 golden fixture，零消耗
+<span class="y">Layer 2</span>: diskcache TTL=600s → 10min 内同查询只调一次 API
+<span class="r">Layer 3</span>: MAX_CALLS_PER_DAY=5 → 超额尝试 grace cache(1h) → QuotaExceededError</div>
+  <p>缓存基于 diskcache，跨进程持久化。降级链：Fixture → 磁盘(fresh) → API → 磁盘(grace) → Error。</p>
+</div>
+<hr>
+
+<!-- 7. DOH -->
+<div class="section">
+  <div class="sn">07 / Phase 1: DOH</div>
+  <h2>多哈哈马德国际机场深度覆盖</h2>
+  <div class="sr">
+    <div class="st"><div class="st-v" style="color:var(--gold)">5270万</div><div class="st-l">年旅客 (2024, +15%)</div></div>
+    <div class="st"><div class="st-v" style="color:var(--accent)">Skytrax #2</div><div class="st-l">全球排名 (2025)</div></div>
+    <div class="st"><div class="st-v" style="color:var(--green)">96h</div><div class="st-l">过境免签</div></div>
+    <div class="st"><div class="st-v" style="color:var(--red)">+87%</div><div class="st-l">中国航线增速</div></div>
+  </div>
+  <p><strong>555 行知识库</strong>覆盖：单航站楼 5 Concourse (A-E) 功能分区、Gate 前缀→Concourse 映射、步行时间矩阵（同侧 3-6min / 跨侧 10-14min 含 APM）、免税/休息/餐饮/酒店设施。Gate <code>"C18"</code> → Concourse C #18；范围 <code>"3-6"</code> → is_range=True，Concourse 未知。</p>
+  <p><strong>为什么选 DOH</strong>：单航站楼规则清晰 → 96h 免签有代表性 → 中国飞欧/非核心枢纽 → 卡航快速扩张。打穿一个机场验证信任架构，再复制到全球。</p>
+</div>
+<hr>
+
+<!-- 8. FRONTEND & CLI -->
+<div class="section">
+  <div class="sn">08 / Frontend & CLI</div>
+  <h2>前端与命令行</h2>
+  <div class="cg">
+    <div class="cd">
+      <h4>前端组件（Next.js 14）</h4>
+      <p>10 个 React 组件：Hero · Steps · Immigration · Baggage · Terminal · Communication · Entertainment · Rebooking · SourceBadge · StickyNav。双模式渲染，延误模式隐藏娱乐模块，显示改签表格。<code>/plan/{id}</code> 分享链接 24h 有效。</p>
+    </div>
+    <div class="cd">
+      <h4>CLI（Click + pipx）</h4>
+      <div class="code" style="font-size:12px;padding:12px 16px;margin:8px 0">flyai-transit plan --in QR870 --out QR007 --via DOH
+flyai-transit delay --in QR870 --out QR007 --via DOH --delay 45
+flyai-transit baggage --in QR870 --out QR007 --via DOH --tag-dest LHR</div>
+      <p>JSON stdout，可 pipe 到 jq 或被 AI agent 调用。</p>
+    </div>
+  </div>
+</div>
+<hr>
+
+<!-- 9. QUALITY -->
+<div class="section">
+  <div class="sn">09 / Quality</div>
+  <h2>测试与质量</h2>
+  <div class="cg">
+    <div class="cd"><h4>338 Tests Passed</h4><p>14 文件 · 301 函数 · 3618 行。全部基于 golden fixture，零 API 消耗。覆盖：API 合约、编排逻辑、延误判定、MCT、签证白名单、行李判断、Fetcher 解析。</p></div>
+    <div class="cd"><h4>4 Eval 场景</h4><p>常规中转 · 延误判定 · 联运行李 · 签证回归。支持 JSON 断言：exists, equals, contains, not_contains, non_empty_list, gt, lt_field。</p></div>
+  </div>
+  <p><strong>质量红线</strong>：输出禁止绝对化表述 · 签证未命中 → 推"以官方为准" · 每条信息携带 source_type + source_url + fetched_at。</p>
+</div>
+<hr>
+
+<!-- 10. VIBE ENGINEERING -->
+<div class="section">
+  <div class="sn">10 / Vibe Engineering</div>
+  <h2>开发方法</h2>
+  <p>非程序员 + Claude Code。多会话 DAG 编排，模型分层：Opus（架构）→ Sonnet（实现）→ Haiku（文档）。</p>
+  <div class="dag">
+    <div class="dag-r"><div class="dag-b dag-opus">S1</div><span class="dag-d">架构契约 + Schema</span> <span class="dag-l">Opus</span></div>
+    <div class="dag-indent">
+      <div class="dag-r"><div class="dag-b dag-sonnet">S2</div><span class="dag-d">Backend Core</span> <span class="dag-l">Sonnet · 5 模块</span></div>
+      <div class="dag-r"><div class="dag-b dag-sonnet">S3</div><span class="dag-d">Fetchers + Cache</span> <span class="dag-l">Sonnet · 4 数据源</span></div>
+      <div class="dag-r"><div class="dag-b dag-sonnet">S4</div><span class="dag-d">DOH 知识 curate</span> <span class="dag-l">Sonnet · 555 行</span></div>
+      <div class="dag-r"><div class="dag-b dag-sonnet">S5</div><span class="dag-d">Web 前端 + 动效</span> <span class="dag-l">Sonnet · 10 组件</span></div>
+    </div>
+    <div class="dag-r" style="margin-left:16px"><div class="dag-b dag-opus">S6</div><span class="dag-d">联调 + Eval</span></div>
+    <div class="dag-r" style="margin-left:32px"><div class="dag-b dag-haiku">S7</div><span class="dag-d">文档</span> <span class="dag-l">Haiku</span></div>
+  </div>
+  <div class="sr">
+    <div class="st"><div class="st-v" style="color:var(--accent)">-40%</div><div class="st-l">Token (450k→270k)</div></div>
+    <div class="st"><div class="st-v" style="color:var(--green)">$2.60</div><div class="st-l">总费用 (原 $6.75)</div></div>
+    <div class="st"><div class="st-v" style="color:var(--gold)">~5h</div><div class="st-l">墙钟 (原 ~12h)</div></div>
+  </div>
+</div>
+<hr>
+
+<!-- 11. BUSINESS -->
+<div class="section">
+  <div class="sn">11 / Business Path</div>
+  <h2>商业路径</h2>
+  <div class="flow">
+    <div class="flow-s" style="border-top:3px solid var(--accent)"><h4 style="color:var(--accent)">中转指引</h4><p>建立信任</p></div>
+    <div class="flow-a">→</div>
+    <div class="flow-s" style="border-top:3px solid var(--green)"><h4 style="color:var(--green)">导购推荐</h4><p>引导流量</p></div>
+    <div class="flow-a">→</div>
+    <div class="flow-s" style="border-top:3px solid var(--gold)"><h4 style="color:var(--gold)">交易闭环</h4><p>产生收入</p></div>
+  </div>
+  <table>
+    <thead><tr><th>阶段</th><th>内容</th><th>产出</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge-b">Phase 1</span></td><td>DOH 深度覆盖</td><td>MVP 全栈（CLI + Web + API）</td></tr>
+      <tr><td><span class="badge badge-g">Phase 2</span></td><td>Tier-1 5 机场拓展</td><td>真实用户验证</td></tr>
+      <tr><td><span class="badge badge-a">Phase 3</span></td><td>飞猪 API 对接</td><td>信息→导购（机票/酒店/保险）</td></tr>
+      <tr><td><span class="badge badge-r">Phase 4</span></td><td>从工具到平台</td><td>用户体系 · 推送 · 数据引擎</td></tr>
+    </tbody>
+  </table>
+  <div class="callout callout-g"><strong>传播飞轮</strong>：产品输出即社交内容 → 截图/链接→微信群/朋友圈/小红书 → 从小红书获取经验数据反哺知识库。</div>
+</div>
+<hr>
+
+<!-- 12. HOW TO RUN -->
+<div class="section">
+  <div class="sn">12 / How to Run</div>
+  <h2>运行方式</h2>
+  <div class="code"><span class="m"># 1. 安装</span>
+cd flyai-transit && python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+
+<span class="m"># 2. 启动 API</span>
+AVIATIONSTACK_USE_FIXTURE=1 uvicorn app.api:app --reload --port 8000
+<span class="m"># → http://localhost:8000/health → {"status":"ok"}</span>
+
+<span class="m"># 3. 调用</span>
+curl -s -X POST http://localhost:8000/v1/plan \
+  -H "Content-Type: application/json" \
+  -d '{"inbound_flight":"QR870","outbound_flight":"QR007","transit_airport":"DOH","nationality":"CN"}' \
+  | python3 -m json.tool
+
+<span class="m"># 4. 前端</span>
+cd web/share && pnpm install && pnpm dev
+<span class="m"># → http://localhost:3000/plan/doh-demo</span>
+
+<span class="m"># 5. 测试</span>
+AVIATIONSTACK_USE_FIXTURE=1 pytest tests/ -q  <span class="g"># → 338 passed</span></div>
+</div>
+
+</div>
+</body>
+</html>

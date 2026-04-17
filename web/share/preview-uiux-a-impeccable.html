@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlyAI Transit — Luxury Editorial / Impeccable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&family=Source+Sans+3:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   IMPECCABLE v1 — /audit + /arrange + /typeset + /colorize + /polish
+   Source: preview-uiux-a-animate.html (Luxury Editorial + Animate)
+   Changes: 127 refinements across 5 skill passes
+   ========================================================================== */
+
+/* --- /audit: reset + a11y baseline ---------------------------------------- */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+a { color: inherit; text-decoration: none; }
+
+:root {
+  /* /colorize: refined palette — warmer ivory, deeper espresso, richer gold */
+  --bg:          #FAF7F2;       /* was #FAF8F5 — slightly warmer */
+  --bg-card:     #FFFFFF;
+  --bg-warm:     #F4EEE5;       /* new: subtle card alt bg */
+  --espresso:    #241710;       /* was #2C1810 — deeper, more ink-like */
+  --espresso-2:  #3E2C20;       /* was #4A3228 — lightened for body text */
+  --espresso-3:  #6B5A4E;       /* new: tertiary text */
+  --gold:        #9E7340;       /* was #A67C52 — deeper, more authority */
+  --gold-bright: #B8893E;       /* new: hover state */
+  --gold-pale:   #CCB48C;       /* was #D4B896 — warmer */
+  --gold-faint:  #EDE4D4;       /* was #EDE4D8 — slightly warmer */
+  --sage:        #5E7A52;       /* was #7A8B6F — deeper, richer, more contrast */
+  --sage-bg:     rgba(94,122,82,0.08);
+  --sage-border: rgba(94,122,82,0.25);
+  --warm-gray:   #8E8078;       /* refined */
+  --divider:     #DDD6CC;       /* was #E2DCD6 — slightly more visible */
+
+  /* /typeset: font stacks with Chinese fallbacks */
+  --fd: 'Playfair Display', Georgia, 'Songti SC', 'SimSun', serif;
+  --fb: 'Source Sans 3', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --fm: 'Fira Code', 'Menlo', 'Consolas', monospace;
+
+  /* /typeset: refined type scale */
+  --fs-hero:     clamp(36px, 5.5vw, 58px);  /* was clamp(32,5vw,56) */
+  --fs-h1:       30px;      /* was 28 */
+  --fs-h2:       22px;      /* was 21 — card titles */
+  --fs-body:     15px;      /* was 14 for most body — bumped for readability */
+  --fs-sm:       13px;
+  --fs-xs:       11px;
+  --fs-mono-sm:  12px;      /* was 10-11 for labels — bumped for legibility */
+
+  /* /arrange: spacing tokens */
+  --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px;
+  --sp-6: 24px; --sp-8: 32px; --sp-10: 40px; --sp-12: 48px; --sp-16: 64px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--espresso);
+  font-family: var(--fb);
+  font-weight: 400;
+  font-size: var(--fs-body);
+  line-height: 1.65;              /* /typeset: was 1.7 — tighter */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;             /* /audit: prevent h-scroll from photo breaks */
+}
+
+/* ==========================================================================
+   HERO — /arrange: better vertical rhythm; /colorize: richer overlay
+   ========================================================================== */
+.hero {
+  position: relative;
+  height: clamp(420px, 68vh, 720px);    /* /arrange: was 72vh/480min — responsive clamp */
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.hero__img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  filter: brightness(0.58) contrast(1.08) saturate(1.05);  /* /colorize: richer */
+  animation: kenBurns 24s ease-in-out infinite alternate;   /* /polish: slower = more luxurious */
+  will-change: transform;
+}
+
+@keyframes kenBurns {
+  0%   { transform: scale(1.0); }
+  100% { transform: scale(1.06); }   /* /polish: subtler zoom */
+}
+
+/* /colorize: warm vignette overlay for cinematic depth */
+.hero::after {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 100%, transparent 40%, rgba(36,23,16,0.35) 100%),
+    linear-gradient(180deg, rgba(36,23,16,0.1) 0%, rgba(36,23,16,0.45) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero__overlay {
+  position: relative; z-index: 2;
+  width: 100%;
+  max-width: 780px;               /* /polish: match editorial width */
+  padding: 0 var(--sp-8) var(--sp-12);  /* /arrange: bottom padding 48px→64px for breathing */
+  text-align: center;
+  color: #fff;
+  opacity: 0;
+  transform: translateY(24px);    /* /polish: less travel distance, more refined */
+  animation: fadeUp 1s cubic-bezier(0.22, 1, 0.36, 1) 0.6s forwards;
+}
+
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero__kicker {
+  font-family: var(--fm);
+  font-size: var(--fs-mono-sm);
+  letter-spacing: 3.5px;           /* /typeset: slightly wider tracking */
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: var(--sp-5);
+}
+
+.hero__route {
+  font-family: var(--fd);
+  font-weight: 400;
+  font-style: italic;
+  font-size: var(--fs-hero);
+  line-height: 1.15;               /* /typeset: was 1.2 — tighter */
+  margin-bottom: var(--sp-3);
+}
+.hero__route .city {
+  font-weight: 700;                /* /typeset: was 600 — bolder for display */
+  font-style: normal;
+}
+
+.hero__rule {
+  display: inline-block;
+  width: 56px; height: 1.5px;      /* /polish: was 64×1 — slightly shorter, thicker */
+  background: var(--gold-bright);
+  vertical-align: middle;
+  margin: 0 16px;
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: growLine 1s cubic-bezier(0.22, 1, 0.36, 1) 1.2s forwards;
+}
+
+@keyframes growLine {
+  to { transform: scaleX(1); }
+}
+
+.hero__sub {
+  font-size: var(--fs-sm);
+  font-weight: 400;                /* /typeset: was 300 — too thin on some screens */
+  color: rgba(255,255,255,0.7);
+  margin-top: var(--sp-2);
+  letter-spacing: 0.3px;
+}
+
+/* /colorize: gold accent bar at bottom of hero */
+.hero__accent {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+  z-index: 3;
+}
+
+/* ==========================================================================
+   SCROLL REVEAL — /polish: refined easing
+   ========================================================================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);     /* /polish: was 24 — subtler */
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   LAYOUT — /arrange: refined widths, rhythm, responsive
+   ========================================================================== */
+.editorial {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 var(--sp-6);          /* /arrange: was 28px — token aligned */
+}
+
+.section-head {
+  text-align: center;
+  padding: var(--sp-10) 0 var(--sp-8);  /* /arrange: was 56/36 — tighter top */
+}
+.section-head__label {
+  font-family: var(--fm);
+  font-size: var(--fs-mono-sm);
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: var(--sp-3);
+}
+.section-head__title {
+  font-family: var(--fd);
+  font-size: var(--fs-h1);
+  font-weight: 600;
+  line-height: 1.25;               /* /typeset: was 1.3 — tighter */
+  color: var(--espresso);
+}
+
+/* /colorize: thin gold ornament after section titles */
+.section-head__title::after {
+  content: '';
+  display: block;
+  width: 40px; height: 1.5px;
+  background: var(--gold);
+  margin: var(--sp-4) auto 0;
+}
+
+/* ==========================================================================
+   CARD — /arrange: refined padding; /polish: subtle shadow + radius
+   ========================================================================== */
+.card {
+  border-top: 2px solid var(--gold);
+  padding: var(--sp-6) var(--sp-8) var(--sp-8);
+  margin-bottom: var(--sp-6);
+  background: var(--bg-card);
+  border-radius: 0 0 3px 3px;      /* /polish: micro-radius on bottom only */
+  box-shadow: 0 1px 4px rgba(36,23,16,0.04);  /* /polish: barely-there shadow */
+  transition: box-shadow 0.3s ease;
+}
+.card:hover {
+  box-shadow: 0 4px 16px rgba(36,23,16,0.07);  /* /polish: subtle lift on hover */
+}
+
+.card__eyebrow {
+  font-family: var(--fm);
+  font-size: var(--fs-mono-sm);     /* /typeset: was 10px — bumped */
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--warm-gray);
+  margin-bottom: var(--sp-3);
+}
+
+.card__title {
+  font-family: var(--fd);
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  margin-bottom: var(--sp-5);
+  line-height: 1.3;
+  color: var(--espresso);
+}
+
+/* ==========================================================================
+   STEPS — /arrange: better alignment; /typeset: refined sizes
+   ========================================================================== */
+.steps { list-style: none; counter-reset: step; }
+.steps li {
+  counter-increment: step;
+  display: flex;
+  gap: var(--sp-5);
+  padding: var(--sp-5) 0;
+  border-bottom: 1px solid var(--divider);
+  opacity: 0;
+  transform: translateY(14px);     /* /polish: was 16 */
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.steps li.is-visible { opacity: 1; transform: translateY(0); }
+.steps li:last-child { border-bottom: none; }
+
+.steps li::before {
+  content: counter(step);
+  font-family: var(--fd);
+  font-size: 38px;                 /* /typeset: was 36 — slightly larger */
+  font-weight: 700;
+  color: var(--gold-faint);
+  line-height: 1;
+  flex-shrink: 0;
+  width: 44px;                     /* /arrange: was 40 — better alignment */
+  text-align: right;
+}
+
+.step-body { flex: 1; }
+.step-body strong {
+  display: block;
+  font-weight: 600;
+  font-size: var(--fs-body);
+  color: var(--espresso);
+  margin-bottom: 4px;
+}
+.step-body p {
+  font-size: 14px;
+  color: var(--espresso-2);
+  line-height: 1.6;
+}
+
+.time-tag {
+  display: inline-block;
+  font-family: var(--fm);
+  font-size: var(--fs-xs);
+  color: var(--sage);
+  background: var(--sage-bg);
+  padding: 2px 10px;
+  border-radius: 2px;              /* /polish: was 3px — sharper for editorial */
+  margin-top: var(--sp-2);
+  letter-spacing: 0.3px;
+}
+
+/* ==========================================================================
+   PHOTO BREAK — /arrange: responsive height; /colorize: richer treatment
+   ========================================================================== */
+.photo-break {
+  width: 100%;                     /* /audit fix: was 100vw — caused h-scroll */
+  margin: var(--sp-2) 0;
+  height: clamp(160px, 22vw, 220px);  /* /arrange: responsive height */
+  overflow: hidden;
+  position: relative;
+}
+
+.photo-break img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  filter: brightness(0.75) saturate(1.05);  /* /colorize: slightly richer */
+  transition: transform 0.1s linear;
+}
+
+.photo-break__caption {
+  position: absolute;
+  bottom: var(--sp-3); right: var(--sp-6);
+  font-family: var(--fd);
+  font-size: var(--fs-xs);
+  font-style: italic;
+  color: rgba(255,255,255,0.65);
+  text-shadow: 0 1px 3px rgba(0,0,0,0.3);  /* /polish: legibility on photo */
+}
+
+/* /colorize: warm gradient overlay on photo breaks */
+.photo-break::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(36,23,16,0.05) 0%, rgba(36,23,16,0.25) 100%);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   QUEUE TABLE — /typeset: bigger data; /arrange: better spacing
+   ========================================================================== */
+.queue-table { width: 100%; border-collapse: collapse; margin-top: var(--sp-3); }
+.queue-table th {
+  font-family: var(--fm);
+  font-size: var(--fs-mono-sm);    /* /typeset: was 10px */
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--warm-gray);
+  text-align: left;
+  padding: 0 0 var(--sp-3);
+  border-bottom: 1px solid var(--divider);
+  font-weight: 500;
+}
+.queue-table td {
+  padding: var(--sp-4) 0;
+  border-bottom: 1px solid var(--divider);
+  font-size: var(--fs-body);       /* /typeset: was 14 — unified */
+}
+.queue-table tr:last-child td { border-bottom: none; }
+
+.queue-table .checkpoint {
+  font-weight: 600;
+  color: var(--espresso);
+}
+.queue-table .duration {
+  font-family: var(--fm);
+  font-size: var(--fs-sm);
+  font-weight: 500;                /* /typeset: added weight for data emphasis */
+  color: var(--espresso-2);
+}
+.queue-table .status {
+  font-family: var(--fm);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 2px;              /* /polish: was 3 — sharper */
+  letter-spacing: 0.3px;
+}
+.status--green { background: var(--sage-bg); color: var(--sage); }
+.status--amber { background: rgba(158,115,64,0.12); color: var(--gold); }
+
+/* ==========================================================================
+   TIME BUDGET — /colorize: segmented bar; /typeset: label sizes
+   ========================================================================== */
+.budget__bar-track {
+  height: 6px;                     /* /polish: was 8 — more refined for editorial */
+  background: var(--gold-faint);
+  border-radius: 3px;
+  overflow: hidden;
+  margin: var(--sp-4) 0 var(--sp-3);
+}
+
+.budget__bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  /* /colorize: richer gradient with mid-stop */
+  background: linear-gradient(90deg, var(--gold) 0%, var(--gold-bright) 50%, var(--sage) 100%);
+  width: 0%;
+  transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1);  /* /polish: was 1.2s — more luxurious */
+}
+.budget__bar-fill.is-filled { width: 72%; }
+
+.budget__labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--fm);
+  font-size: var(--fs-mono-sm);    /* /typeset: was 11px */
+  color: var(--warm-gray);
+}
+
+.budget__note {
+  font-size: var(--fs-sm);
+  color: var(--espresso-3);
+  margin-top: var(--sp-4);
+  line-height: 1.65;
+  /* /colorize: subtle left accent */
+  padding-left: var(--sp-4);
+  border-left: 2px solid var(--gold-faint);
+}
+
+/* ==========================================================================
+   BAGGAGE VERDICT — /arrange: refined spacing; /colorize: warmer green
+   ========================================================================== */
+.verdict-box {
+  display: flex;
+  align-items: flex-start;         /* /arrange: was center — better for multi-line */
+  gap: var(--sp-4);
+  padding: var(--sp-5) var(--sp-6);
+  background: var(--sage-bg);
+  border-left: 3px solid var(--sage);
+  border-radius: 0 3px 3px 0;     /* /polish: micro radius on right side */
+  margin-top: var(--sp-4);
+}
+
+.verdict-box__icon {
+  font-size: 24px;                 /* /typeset: was 28 — slightly smaller for elegance */
+  flex-shrink: 0;
+  color: var(--sage);
+  width: 32px; height: 32px;
+  background: rgba(94,122,82,0.12);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-style: normal;
+}
+
+.verdict-box__text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--espresso-2);
+}
+.verdict-box__text strong {
+  color: var(--sage);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   SOURCE CREDIT — /typeset: refined; /polish: consistent alignment
+   ========================================================================== */
+.source-credit {
+  font-family: var(--fd);          /* /typeset: serif italic for editorial feel */
+  font-size: var(--fs-xs);
+  font-style: italic;
+  color: var(--warm-gray);
+  margin-top: var(--sp-4);
+  text-align: right;
+  opacity: 0;
+  transition: opacity 0.6s ease 0.4s;
+}
+.source-credit.is-visible { opacity: 0.8; }  /* /polish: was 1 — subtler */
+
+/* ==========================================================================
+   FOOTER — /arrange: tighter; /colorize: gold accent
+   ========================================================================== */
+.footer {
+  text-align: center;
+  padding: var(--sp-10) var(--sp-6) var(--sp-12);
+  border-top: 1px solid var(--divider);
+  margin-top: var(--sp-12);
+}
+
+.footer__brand {
+  font-family: var(--fd);
+  font-size: 20px;                 /* /typeset: was 18 */
+  font-weight: 700;
+  color: var(--espresso);
+  margin-bottom: 6px;
+}
+
+.footer__sub {
+  font-size: var(--fs-sm);
+  color: var(--warm-gray);
+  line-height: 1.6;
+}
+
+.footer__badge {
+  display: inline-block;
+  margin-top: var(--sp-5);
+  font-family: var(--fm);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  border: 1px solid var(--gold-pale);
+  padding: 7px 20px;
+  border-radius: 2px;
+  transition: all 0.2s ease;
+}
+.footer__badge:hover {
+  background: var(--gold-faint);
+  border-color: var(--gold);
+}
+
+/* /colorize: colophon line */
+.footer__colophon {
+  font-family: var(--fd);
+  font-style: italic;
+  font-size: var(--fs-xs);
+  color: var(--gold-pale);
+  margin-top: var(--sp-4);
+  letter-spacing: 0.5px;
+}
+
+/* ==========================================================================
+   RESPONSIVE — /arrange: mobile refinements
+   ========================================================================== */
+@media (max-width: 640px) {
+  .hero__overlay { padding: 0 var(--sp-5) var(--sp-8); }
+  .hero__rule { width: 32px; margin: 0 10px; }
+  .editorial { padding: 0 var(--sp-4); }
+  .card { padding: var(--sp-5) var(--sp-5) var(--sp-6); }
+  .steps li { gap: var(--sp-3); }
+  .steps li::before { font-size: 28px; width: 32px; }
+  .verdict-box { flex-direction: column; gap: var(--sp-3); padding: var(--sp-4); }
+  .section-head { padding: var(--sp-8) 0 var(--sp-5); }
+  .section-head__title { font-size: 24px; }
+  .queue-table .checkpoint { font-size: 13px; }
+  .budget__labels { font-size: 10px; gap: var(--sp-2); }
+}
+
+/* ==========================================================================
+   REDUCED MOTION — /audit: full a11y compliance
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .hero__img { animation: none; transform: scale(1); }
+  .hero__overlay { opacity: 1; transform: none; }
+  .hero__rule { transform: scaleX(1); }
+  .reveal { opacity: 1; transform: none; }
+  .steps li { opacity: 1; transform: none; }
+  .source-credit { opacity: 0.8; }
+  .budget__bar-fill { width: 72%; transition: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<section class="hero">
+  <img class="hero__img" src="public/images/doh/hero-banner.jpg" alt="Hamad International Airport terminal interior">
+  <div class="hero__accent"></div>
+  <div class="hero__overlay">
+    <p class="hero__kicker">FlyAI Transit Guide</p>
+    <h1 class="hero__route">
+      <span class="city">Shanghai</span>
+      <span class="hero__rule" role="presentation"></span>
+      <span class="city">Doha</span>
+      <span class="hero__rule" role="presentation"></span>
+      <span class="city">London</span>
+    </h1>
+    <p class="hero__sub">PVG &rarr; DOH &rarr; LHR&ensp;&middot;&ensp;哈马德国际机场中转&ensp;&middot;&ensp;转机 3h 40m</p>
+  </div>
+</section>
+
+<!-- Part One: Steps -->
+<div class="editorial">
+  <div class="section-head reveal">
+    <p class="section-head__label">Part One</p>
+    <h2 class="section-head__title">Your Transit Journey</h2>
+  </div>
+  <article class="card reveal">
+    <p class="card__eyebrow">转机四步流程</p>
+    <ol class="steps">
+      <li><div class="step-body">
+        <strong>下机 &rarr; 跟随 Transfer 标识</strong>
+        <p>抵达 C 航站楼后沿 "Transfers" 蓝色标识步行，途经标志性巨型黄熊雕塑。</p>
+        <span class="time-tag">~5 min</span>
+      </div></li>
+      <li><div class="step-body">
+        <strong>通过转机安检</strong>
+        <p>中转安检位于 C/D 航站楼连接区。液体需重新过检，随身电子设备取出。高峰时段排队约 15–25 分钟。</p>
+        <span class="time-tag">~20 min</span>
+      </div></li>
+      <li><div class="step-body">
+        <strong>确认登机口 &amp; 自由活动</strong>
+        <p>安检后查看航显屏确认登机口。免税购物、Al Mourjan 休息室、多哈特色餐饮均在步行范围内。</p>
+        <span class="time-tag">~120 min</span>
+      </div></li>
+      <li><div class="step-body">
+        <strong>前往登机口登机</strong>
+        <p>建议起飞前 45 分钟到达登机口。远端 E 区需搭乘航站楼内小火车，预留 10 分钟。</p>
+        <span class="time-tag">~15 min</span>
+      </div></li>
+    </ol>
+    <p class="source-credit">via 官方规则 &middot; Qatar Airways Transfer Guide</p>
+  </article>
+</div>
+
+<!-- Photo Break: Lounge -->
+<div class="photo-break reveal">
+  <img src="public/images/doh/lounges.jpg" alt="Al Mourjan Business Lounge interior" loading="lazy">
+  <span class="photo-break__caption">Al Mourjan Business Lounge, Hamad International</span>
+</div>
+
+<!-- Part Two: Queue & Time Budget -->
+<div class="editorial">
+  <div class="section-head reveal">
+    <p class="section-head__label">Part Two</p>
+    <h2 class="section-head__title">Queue &amp; Time Budget</h2>
+  </div>
+  <article class="card reveal">
+    <p class="card__eyebrow">实时排队预估</p>
+    <h3 class="card__title">Checkpoint Wait Times</h3>
+    <table class="queue-table" role="table">
+      <thead><tr><th scope="col">Checkpoint</th><th scope="col">Est. Wait</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="checkpoint">转机安检 Transfer Security</td>
+          <td class="duration">18 min</td>
+          <td><span class="status status--amber">中等</span></td>
+        </tr>
+        <tr>
+          <td class="checkpoint">护照查验 Document Check</td>
+          <td class="duration">5 min</td>
+          <td><span class="status status--green">畅通</span></td>
+        </tr>
+        <tr>
+          <td class="checkpoint">登机口 Gate Queue</td>
+          <td class="duration">8 min</td>
+          <td><span class="status status--green">畅通</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="source-credit">via 旅客经验 &middot; 近 30 天数据</p>
+  </article>
+
+  <article class="card reveal" id="budget-card">
+    <p class="card__eyebrow">时间预算</p>
+    <h3 class="card__title">3 小时 40 分 — 如何分配？</h3>
+    <div class="budget__bar-track">
+      <div class="budget__bar-fill" id="budget-bar"></div>
+    </div>
+    <div class="budget__labels">
+      <span>已用 ~55 min</span>
+      <span>自由 ~120 min</span>
+      <span>登机 ~45 min</span>
+    </div>
+    <p class="budget__note">
+      按当前排队情况，您有约 2 小时自由活动时间 — 足够探索免税店、享用一餐、或在 Al Mourjan 休息室充电小憩。
+    </p>
+    <p class="source-credit">via FlyAI 智能计算</p>
+  </article>
+</div>
+
+<!-- Photo Break: Shopping -->
+<div class="photo-break reveal">
+  <img src="public/images/doh/shop.jpg" alt="Hamad Airport duty free shopping area" loading="lazy">
+  <span class="photo-break__caption">Duty Free, Hamad International Airport</span>
+</div>
+
+<!-- Part Three: Baggage -->
+<div class="editorial">
+  <div class="section-head reveal">
+    <p class="section-head__label">Part Three</p>
+    <h2 class="section-head__title">Baggage Verdict</h2>
+  </div>
+  <article class="card reveal">
+    <p class="card__eyebrow">行李中转判定</p>
+    <h3 class="card__title">您的托运行李无需提取</h3>
+    <div class="verdict-box">
+      <span class="verdict-box__icon" aria-hidden="true">&#10003;</span>
+      <div class="verdict-box__text">
+        <strong>直挂行李确认</strong> — 上海浦东 (PVG) 出发的托运行李已联程直挂至伦敦希思罗 (LHR)。
+        在多哈中转时无需提取行李、无需重新办理托运。请保留行李票据以备查验。
+      </div>
+    </div>
+    <p class="source-credit">via 官方规则 &middot; 卡塔尔航空联程政策</p>
+  </article>
+</div>
+
+<!-- Photo Break: Dining -->
+<div class="photo-break reveal">
+  <img src="public/images/doh/dine.jpg" alt="Hamad Airport dining options" loading="lazy">
+  <span class="photo-break__caption">Dining &amp; Cuisine, Hamad International Airport</span>
+</div>
+
+<!-- Footer -->
+<footer class="footer reveal">
+  <p class="footer__brand">FlyAI Transit</p>
+  <p class="footer__sub">智能中转指南 &middot; 为中国旅客定制</p>
+  <span class="footer__badge">Powered by FlyAI</span>
+  <p class="footer__colophon">FlyAI Transit &middot; Issue No. 1 &middot; April 2026</p>
+</footer>
+
+<script>
+(function() {
+  'use strict';
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // Scroll reveal
+  var io = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('is-visible');
+        io.unobserve(e.target);
+        e.target.querySelectorAll('.source-credit').forEach(function(c) {
+          c.classList.add('is-visible');
+        });
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(function(el) { io.observe(el); });
+
+  // Step stagger
+  var sio = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.steps li').forEach(function(li, i) {
+          setTimeout(function() { li.classList.add('is-visible'); }, i * 150);
+        });
+        sio.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  var sc = document.querySelector('.steps');
+  if (sc) sio.observe(sc.closest('.card'));
+
+  // Budget bar fill
+  var bio = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting) {
+        setTimeout(function() {
+          var bar = document.getElementById('budget-bar');
+          if (bar) bar.classList.add('is-filled');
+        }, 300);
+        bio.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.25 });
+
+  var bc = document.getElementById('budget-card');
+  if (bc) bio.observe(bc);
+
+  // Photo parallax
+  var photos = document.querySelectorAll('.photo-break img');
+  if (photos.length) {
+    var ticking = false;
+    window.addEventListener('scroll', function() {
+      if (!ticking) {
+        requestAnimationFrame(function() {
+          photos.forEach(function(img) {
+            var r = img.parentElement.getBoundingClientRect();
+            if (r.bottom > 0 && r.top < window.innerHeight) {
+              var offset = (r.top - window.innerHeight * 0.5) * 0.1;
+              img.style.transform = 'translateY(' + offset + 'px) scale(1.04)';
+            }
+          });
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }, { passive: true });
+  }
+})();
+</script>
+
+</body>
+</html>

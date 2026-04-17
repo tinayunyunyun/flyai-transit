@@ -1,0 +1,53 @@
+/* flyai-transit Design Tokens — V4 CINEMATIC
+   Core V4 tokens live in globals.css :root { }. This file keeps semantic
+   aliases that non-V4 modules (e.g. SourceBadge, legacy cards) may still reference. */
+
+:root {
+  /* Legacy aliases — point at V4 vars defined in globals.css */
+  --primary: var(--accent);
+  --primary-bright: #7a7aff;
+  --primary-deep: #4d4dcc;
+  --primary-5:  rgba(102,102,255,.05);
+  --primary-10: rgba(102,102,255,.10);
+  --primary-15: rgba(102,102,255,.15);
+  --primary-20: rgba(102,102,255,.20);
+  --primary-30: rgba(102,102,255,.30);
+
+  --accent-warm: var(--warm);
+  --accent-light: #f5dea0;
+
+  --hero-dark-1: #06050b;
+  --hero-dark-2: #0c0b15;
+  --hero-dark-3: #12101d;
+
+  --surface-base: var(--bg);
+  --surface-elevated: #14122a;
+  --surface-subtle: var(--surface);
+  --surface-muted: rgba(140,130,255,0.03);
+
+  --text-primary: var(--text-bright);
+  --text-secondary: var(--text);
+  --text-faint: rgba(212,218,227,0.2);
+
+  --success-bg: var(--success-dim);
+  --success-light: rgba(32,124,101,0.20);
+  --danger-bg: var(--danger-dim);
+
+  --warning: var(--danger);
+  --warning-bg: var(--danger-dim);
+
+  --white: #ffffff;
+  --container-max: 1000px;
+  --section-gap: 72px;
+  --card-pad: 24px;
+  --radius-sm: 6px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 9999px;
+
+  --shadow-sm: 0 2px 8px rgba(0,0,0,.2);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.25);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,.3);
+
+  --font-heading: var(--font-body);
+}

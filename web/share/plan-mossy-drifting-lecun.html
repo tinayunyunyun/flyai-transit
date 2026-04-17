@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlyAI Transit Plan Viewer · mossy-drifting-lecun</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: rgba(255,255,255,0.82);
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --line: #dbe3ef;
+      --line-strong: #c8d4e3;
+      --text: #142033;
+      --text-soft: #516176;
+      --text-faint: #73859a;
+      --accent: #2563eb;
+      --accent-soft: #e8f0ff;
+      --good: #0f9f6e;
+      --good-bg: #e8fbf3;
+      --warn: #c7831f;
+      --warn-bg: #fff6df;
+      --muted: #6b7280;
+      --shadow: 0 12px 34px rgba(20, 32, 51, 0.08);
+      --radius: 8px;
+      --radius-lg: 14px;
+      --content: 920px;
+      --nav: 280px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(37,99,235,0.08), transparent 24%),
+        linear-gradient(180deg, #f8fbff 0%, var(--bg) 100%);
+      line-height: 1.65;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: "SFMono-Regular", SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; }
+    img { max-width: 100%; }
+
+    .shell { max-width: 1380px; margin: 0 auto; padding: 24px 20px 48px; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding: 14px 18px;
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.6);
+      backdrop-filter: blur(16px);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+    }
+    .brand { display: flex; flex-direction: column; gap: 4px; }
+    .brand .eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); font-weight: 700; }
+    .brand h1 { margin: 0; font-size: 20px; line-height: 1.25; }
+    .meta { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--text-soft);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.9fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .hero-card, .summary-card, .nav-card, .article-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+    .hero-card { padding: 24px; }
+    .hero-card h2 { margin: 0 0 12px; font-size: 28px; line-height: 1.2; }
+    .hero-card p { margin: 0 0 16px; color: var(--text-soft); font-size: 15px; }
+    .hero-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .stat { padding: 14px; background: var(--surface-soft); border: 1px solid var(--line); border-radius: var(--radius); }
+    .stat-label { display: block; margin-bottom: 6px; font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+    .stat-value { font-size: 18px; font-weight: 700; line-height: 1.25; }
+    .summary-card { padding: 20px; }
+    .summary-card h3 { margin: 0 0 14px; font-size: 16px; }
+    .summary-list { margin: 0; padding-left: 18px; color: var(--text-soft); }
+    .summary-list li + li { margin-top: 10px; }
+    .summary-list strong { color: var(--text); }
+
+    .layout { display: grid; grid-template-columns: var(--nav) minmax(0, 1fr); gap: 20px; align-items: start; }
+    .sidebar { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 16px; }
+    .nav-card { padding: 18px 16px; }
+    .nav-card h3 { margin: 0 0 12px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-link {
+      display: block;
+      padding: 8px 10px;
+      border-radius: 6px;
+      color: var(--text-soft);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .nav-link:hover { background: var(--accent-soft); color: var(--accent); text-decoration: none; }
+    .nav-link.level-3 { padding-left: 24px; font-size: 13px; }
+    .mini-note { color: var(--text-faint); font-size: 12px; line-height: 1.6; }
+
+    .article-card { padding: 28px 32px; overflow: hidden; }
+    article { max-width: var(--content); }
+    article h1, article h2, article h3, article h4 { scroll-margin-top: 100px; }
+    article h1 { margin: 0 0 18px; font-size: 34px; line-height: 1.16; letter-spacing: -0.02em; }
+    article h2 {
+      margin: 36px 0 16px;
+      padding-top: 6px;
+      border-top: 1px solid var(--line);
+      font-size: 24px;
+      line-height: 1.28;
+    }
+    article h3 { margin: 26px 0 12px; font-size: 18px; line-height: 1.35; color: #1f3351; }
+    article h4 { margin: 18px 0 10px; font-size: 16px; }
+    article p { margin: 10px 0 14px; color: var(--text-soft); }
+    article strong { color: var(--text); }
+    article hr { border: 0; height: 1px; background: var(--line); margin: 24px 0; }
+    article blockquote {
+      margin: 16px 0;
+      padding: 14px 16px;
+      background: linear-gradient(180deg, #f8fbff, #f2f7ff);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      color: #33507e;
+    }
+    article ul, article ol { margin: 10px 0 16px 22px; color: var(--text-soft); }
+    article li + li { margin-top: 6px; }
+    article table { width: 100%; border-collapse: collapse; margin: 16px 0 22px; font-size: 14px; }
+    article th, article td { padding: 10px 12px; border: 1px solid var(--line); vertical-align: top; }
+    article th { background: #f3f7fc; color: #274066; text-align: left; font-weight: 700; }
+    article tr:nth-child(even) td { background: #fbfdff; }
+    article pre {
+      margin: 16px 0 22px;
+      padding: 16px 18px;
+      border: 1px solid #1f3351;
+      border-radius: 8px;
+      background: #112033;
+      color: #edf4ff;
+      overflow: auto;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    article :not(pre) > code {
+      padding: 0.16em 0.42em;
+      border-radius: 6px;
+      background: #edf3fb;
+      border: 1px solid #d8e3f1;
+      color: #16345d;
+      font-size: 0.92em;
+    }
+    article details {
+      margin: 16px 0 22px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-soft);
+      overflow: hidden;
+    }
+    article summary {
+      cursor: pointer;
+      padding: 12px 14px;
+      font-weight: 700;
+      color: var(--text);
+      background: #f0f5fb;
+      list-style: none;
+    }
+    article details > *:not(summary) { margin-left: 0; margin-right: 0; padding-left: 14px; padding-right: 14px; }
+    article details > pre,
+    article details > table,
+    article details > ul,
+    article details > ol,
+    article details > p,
+    article details > blockquote,
+    article details > h2,
+    article details > h3,
+    article details > h4 { margin-top: 14px; margin-bottom: 14px; }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .legend .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge.rule { background: var(--good-bg); color: var(--good); }
+    .badge.exp { background: var(--warn-bg); color: var(--warn); }
+    .badge.unknown { background: #eef2f7; color: var(--muted); }
+
+    .footer-note { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--text-faint); font-size: 13px; }
+
+    @media (max-width: 1120px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; order: 2; }
+      .article-card { order: 1; }
+    }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .shell { padding: 16px 12px 32px; }
+      .topbar { top: 8px; padding: 12px 14px; }
+      .brand h1 { font-size: 18px; }
+      .hero-card, .summary-card, .article-card { padding: 18px; }
+      .article-card { padding: 20px 18px; }
+      .hero-grid { grid-template-columns: 1fr; }
+      article h1 { font-size: 28px; }
+      article h2 { font-size: 21px; }
+      article table { display: block; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="eyebrow">Plan Viewer</span>
+        <h1>mossy-drifting-lecun</h1>
+      </div>
+      <div class="meta">
+        <span class="pill">源文件: ~/.claude/plans/mossy-drifting-lecun.md</span>
+        <span class="pill">输出: 单文件 HTML</span>
+        <span class="pill">适合直接双击预览</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-card">
+        <div class="section-tag">FlyAI Transit</div>
+        <h2>国际中转智能产品方案的可视化阅读版</h2>
+        <p>把原始 markdown plan 变成更易扫读的页面：左侧目录、右侧正文、表格/代码块/折叠 prompt 保留，适合快速 review 主方案、执行拆分和多会话落地细节。</p>
+        <div class="hero-grid">
+          <div class="stat">
+            <span class="stat-label">极致机场</span>
+            <div class="stat-value">DOH 多哈哈马德国际机场</div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Phase 1 周期</span>
+            <div class="stat-value">10-14 天</div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">信息分层</span>
+            <div class="stat-value">规则 / 经验 / 未知</div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">分享页结构</span>
+            <div class="stat-value">7+1 张卡片 + 响应式 + 动效</div>
+          </div>
+        </div>
+        <div class="legend">
+          <span class="badge rule">🟢 规则</span>
+          <span class="badge exp">🟡 经验</span>
+          <span class="badge unknown">⚪ 未知</span>
+        </div>
+      </div>
+
+      <aside class="summary-card">
+        <h3>阅读建议</h3>
+        <ul class="summary-list">
+          <li><strong>先看 1-12 节</strong>，这是产品方案本体。</li>
+          <li><strong>GSTACK REVIEW REPORT</strong> 是方案回顾和状态判断。</li>
+          <li><strong>Multi-Session Execution Plan</strong> 是真正可执行的并行拆分。</li>
+          <li>折叠块里的 prompt 都保留了，展开即可复制使用。</li>
+        </ul>
+      </aside>
+    </section>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <nav class="nav-card">
+          <h3>目录</h3>
+          <div class="nav-list" id="toc"></div>
+        </nav>
+        <div class="nav-card">
+          <h3>备注</h3>
+          <div class="mini-note">
+            目录默认只收录正文里不在折叠块内的标题，避免执行 prompt 里的重复标题把导航刷满。<br><br>
+            想看细节时，直接展开页面中的 <code>details</code> 折叠块即可。
+          </div>
+        </div>
+      </aside>
+
+      <main class="article-card">
+        <article id="content">
+          <h1 id="flyai-transit-v3">FlyAI Transit — 国际中转智能产品方案 v3（精简版）</h1>
+<blockquote>
+<p>写给代码小白友好：技术名词会在文末"术语速查"里解释。</p>
+<p><strong>v3 更新</strong>：大幅简化架构；深度机场改 <strong>DOH 多哈</strong>；视觉改浅色 + 酷炫动效 + 响应式网页；数据源加入<strong>预先 curated 的小红书经验语料</strong>；区分<strong>硬规则</strong> vs <strong>经验兜底</strong>。</p>
+</blockquote>
+<hr>
+<h2 id="1-context">1. Context（为什么要做）</h2>
+<p>你有两个国际中转指引的原型：
+- <strong>flight-helper MCP</strong>（3 个机场静态知识）
+- <strong>flyai bb transit-navigator v1.3</strong>（6 模块业务规则沉淀最完整，但有 Shore Pass 事实错误、输出纯 Markdown 无可视化）</p>
+<p>既有产品都没做到的事：
+1. 真实的航班/机场数据（不止是静态知识）
+2. 可视化 + 可分享的网页呈现
+3. 跨工具通用（所有主流编码 agent，不限 Claude）
+4. 融合用户真实经验（小红书第三方视角）</p>
+<p><strong>新项目要一次性解决这些</strong>。</p>
+<hr>
+<h2 id="2">2. 产品姿态（一句话）</h2>
+<blockquote>
+<p>"给首次出境、即将转机的中国旅客，一个<strong>诚实 + 可视 + 可分享</strong>的中转行动方案。"</p>
+</blockquote>
+<p><strong>诚实</strong> = 规则类信息走白名单，经验类信息走 curated 语料，不知道就明说"请问柜台"<br>
+<strong>可视</strong> = 响应式网页，7 张卡片 + 动效，可生成分享链接和截图<br>
+<strong>可分享</strong> = <code>/plan/{id}</code> 独立链接，24 小时过期</p>
+<hr>
+<h2 id="3-v2-4">3. 🎯 简化后的架构（从 v2 的 4 顶层砍到最少）</h2>
+<pre><code>flyai-transit/
+│
+├── app/                          ← 一个 Python 应用,FastAPI + 业务逻辑全在这
+│   ├── main.py                   ← FastAPI 入口
+│   ├── api.py                    ← HTTP endpoints (plan/delay/share)
+│   ├── core/                     ← 业务规则(唯一真相源)
+│   │   ├── mct.py                ← MCT 时间量化
+│   │   ├── baggage.py            ← 行李判断(规则+经验分层)
+│   │   ├── visa.py               ← 签证规则(白名单+经验兜底)
+│   │   ├── delay.py              ← Mode B 延误应急
+│   │   └── compose.py            ← 组装卡片数据
+│   ├── fetchers/                 ← 数据源(都带 cache)
+│   │   ├── aviationstack.py      ← 实时航班状态(首选)
+│   │   ├── airport_maps.py       ← ifly.com 航站楼图
+│   │   ├── queues.py             ← flightqueue.com 排队
+│   │   └── cache.py
+│   ├── knowledge/                ← curated 知识(手动写入,不自动抓)
+│   │   ├── airports/doh.md       ← DOH 深度版(唯一极致机场)
+│   │   ├── airports/nrt.md       ← 基础版
+│   │   ├── airports/icn.md       ← 基础版
+│   │   ├── airports/hkg.md       ← 基础版
+│   │   ├── airports/sin.md       ← 基础版
+│   │   ├── visa_whitelist.json   ← 规则类签证信息(官方出处)
+│   │   └── experiences/          ← 经验类语料(小红书/博客 curated)
+│   │       ├── doh_baggage.md    ← DOH 行李重托运的真实旅客经验
+│   │       ├── doh_visa.md       ← DOH 过境真实经验
+│   │       └── ...
+│   ├── render.py                 ← Jinja2 + 飞猪 token 生成卡片 HTML
+│   └── templates/                ← Jinja2 模板
+│
+├── cli/                          ← Python CLI,pipx 安装
+│   └── flyai_transit/
+│       ├── __main__.py
+│       └── commands.py           ← flyai-transit plan/delay/baggage
+│
+├── web/                          ← C 端响应式网页(桌面+移动自适应,浅色+动效)
+│   └── share/                    ← Next.js 独立分享页
+│       ├── pages/plan/[id].tsx
+│       └── components/           ← TransitCard + Framer Motion 动效
+│
+├── skills/transit-navigator/     ← 极薄 skill,只讲怎么调 CLI
+│   ├── SKILL.md
+│   └── references/
+│
+├── evals/scenarios/              ← 从 v1.3 迁 + DOH 新增 + 签证回归
+├── docs/
+│   ├── README.md
+│   ├── INSTALL.md
+│   ├── DATA_SOURCES.md
+│   ├── CONTENT_PIPELINE.md       ← 如何 curated 知识和经验语料
+│   └── GLOSSARY.md               ← 术语速查
+└── pyproject.toml                ← 一个 Python 包搞定 backend + CLI
+</code></pre>
+<p><strong>简化的核心</strong>：
+- 砍掉 Node 包装（从 v2 的"两个都做"降级为"Python 独大，之后需要再补 Node"）
+- 砍掉 <code>cli/python/</code> 和 <code>backend/app/</code> 的两层嵌套，合并成顶层 <code>app/</code> + <code>cli/</code>
+- 砍掉独立的 <code>core/</code> 目录作为顶层 —— 现在是 <code>app/core/</code>
+- <strong>一个 Python 包同时提供 API 服务和 CLI</strong>，维护面最小</p>
+<hr>
+<h2 id="4">4. 🔑 数据源策略（硬规则优先 → 硬规则缺失再经验兜底）</h2>
+<p><strong>核心原则</strong>：<strong>硬规则永远优先</strong>。硬规则 = 官方或第三方 API 能直接查到的事实；经验 = 真实旅客反馈。<strong>仅当硬规则缺失或超额时才降级到经验</strong>。用户看得到这条信息来自哪一层。</p>
+<h3 id="41">4.1 统一决策流（每条信息都走这个流程）</h3>
+<pre><code>  ┌───────────────────────────────────────────────────────┐
+  │ Step 1: 查 knowledge/ 里人工 curated 的硬规则条目      │
+  │         (如 MCT、签证白名单、官方 lounge 信息)         │
+  │         ├─ 命中 → 用,标记 source=official,🟢 规则     │
+  │         └─ 未命中 → Step 2                             │
+  ├───────────────────────────────────────────────────────┤
+  │ Step 2: 调实时 fetcher(Aviationstack/机场 API 等)      │
+  │         ├─ 成功 → 用,带 fetched_at,🟢 规则            │
+  │         └─ 失败/超额 → Step 3                         │
+  ├───────────────────────────────────────────────────────┤
+  │ Step 3: 查 knowledge/experiences/ 经验语料            │
+  │         (小红书 curated、旅客博客)                     │
+  │         ├─ 命中 → 用,标记 🟡 经验 + 原帖链接          │
+  │         └─ 未命中 → Step 4                             │
+  ├───────────────────────────────────────────────────────┤
+  │ Step 4: 兜底文案 ⚪ 未知                               │
+  │         &quot;请以航司柜台/机场官方为准&quot;                    │
+  └───────────────────────────────────────────────────────┘
+</code></pre>
+<h3 id="42-v31">4.2 每类信息的硬规则数据源清单（v3.1 实测精化）</h3>
+<blockquote>
+<p><strong>v3.1 更新</strong>：基于 2026-04-10 对 Aviationstack 免费版的真实实测（查询 QR 航班 DOH→MXP）得出的实际覆盖情况。下面的 ✅/⚠️/❌ 都是<strong>实测结果</strong>而非文档声明。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>信息类型</th>
+<th>🟢 硬规则首选源（Phase 1）</th>
+<th>硬规则超额/失效</th>
+<th>🟡 经验兜底</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>实时航班状态</strong>（flight_status/delay/gate/aircraft/live 位置）</td>
+<td><strong>Aviationstack 免费版</strong>（100 次/月）<br>✅ 实测 QR123 active 状态返回完整：<code>gate="C18"</code>、<code>delay=20分钟</code>、<code>aircraft.registration="A7-BHF"</code>、<code>live.lat/lon/altitude/speed</code> 全部有值<br>⚠️ <code>departure.terminal=null</code>（见下方 DOH 专属说明）<br>⚠️ <code>arrival.baggage=null</code>（行李传送带覆盖率低）</td>
+<td>cache → fixture → "请查航司 app" 兜底</td>
+<td>小红书"QR123 经常延误吗"</td>
+</tr>
+<tr>
+<td><strong>最短中转时间 MCT</strong></td>
+<td><strong>机场官网 curated</strong>（手写进 <code>airport_registry.json</code> + <code>knowledge/airports/{code}.md</code>）</td>
+<td>IATA SSIM 查询（付费延后）</td>
+<td>小红书"DOH 转机 1 小时够吗"</td>
+</tr>
+<tr>
+<td><strong>实时行李轨迹</strong>（新增）</td>
+<td><strong>航司 BagTracking API</strong>：部分航司开放，如 Lufthansa / Delta / KLM / AF；卡塔尔航空 QR 部分航线支持</td>
+<td>教用户看行李小票（v1.3 已有的四级判断逻辑）</td>
+<td>小红书"QR 多哈行李直挂经验"</td>
+</tr>
+<tr>
+<td><strong>安检实时排队时间</strong>（新增）</td>
+<td><strong>机场官方页面</strong>：DXB / SIN Changi / LHR / DOH 都有官方 wait times 页面；ICN 有官方等待时间</td>
+<td><strong>flightqueue.com</strong>（v1.3 已集成，8000+ 机场聚合）</td>
+<td>小红书"DOH 安检要排多久"</td>
+</tr>
+<tr>
+<td><strong>客流排队估值</strong>（新增）</td>
+<td><strong>机场官方 real-time API</strong>（只有部分机场有）</td>
+<td><strong>flightqueue.com</strong> + 航班密度代理（v1.3 已有）</td>
+<td>小红书"DOH 哪个时段人最少"</td>
+</tr>
+<tr>
+<td><strong>航站楼地图</strong></td>
+<td><strong>机场官网 PDF/图片 + ifly.com</strong>（v1.3 已集成）</td>
+<td>航司 terminal guide</td>
+<td>小红书"DOH 实拍转机"</td>
+</tr>
+<tr>
+<td><strong>签证/入境规则</strong></td>
+<td><strong><code>visa_whitelist.json</code> 人工 curated</strong>（来源：外交部、使领馆、IATA Timatic 公开规则，<strong>严禁 LLM 自由发挥</strong>）</td>
+<td>白名单未命中 → 直接进兜底，<strong>不走经验</strong>（签证错误代价太大）</td>
+<td>⚠️ <strong>不允许</strong>经验覆盖签证结论，只允许在"最后一次执行时我遇到了..."辅助陈述下出现</td>
+</tr>
+<tr>
+<td><strong>行李直挂规则</strong></td>
+<td><strong>航司官方规则 + IATA Interline Agreement</strong>（curated）</td>
+<td>—</td>
+<td>小红书"LH/QR 直挂 XX 经验"</td>
+</tr>
+<tr>
+<td><strong>MCT 真实执行情况</strong></td>
+<td>— （没有硬规则）</td>
+<td>—</td>
+<td>直接走经验："真实旅客在 DOH 花了 XX 分钟"</td>
+</tr>
+<tr>
+<td><strong>lounge / WiFi / 淋浴间</strong></td>
+<td><strong>机场官网 + 航司官网</strong>（curated）</td>
+<td>—</td>
+<td>小红书真实体验 + 照片</td>
+</tr>
+<tr>
+<td><strong>柜台/值机区实际位置</strong></td>
+<td><strong>机场官网动线图</strong>（curated）</td>
+<td>ifly.com</td>
+<td>小红书"转机柜台在 concourse X"</td>
+</tr>
+</tbody>
+</table>
+<h3 id="421-doh">4.2.1 DOH 专属说明（实测发现的重要细节）</h3>
+<p><strong>Hamad International Airport (DOH) 是单航站楼 + 5 concourse（A/B/C/D/E）结构</strong>，因此：
+- <code>departure.terminal = null</code> <strong>不是 bug</strong>，是因为单航站楼机场根本没有"航站楼号"这个概念
+- <strong>真正重要的是 concourse（登机口字母前缀）</strong>：
+  - <code>gate: "C18"</code> → Concourse C 的 18 号门
+  - <code>gate: "B9"</code> → Concourse B 的 9 号门
+  - <code>gate: "3-6"</code> → 范围值，gate 尚未精确分配（通常 T-2h 才定）
+- <strong><code>knowledge/airports/doh.md</code> 必须人工 curated 的内容</strong>：
+  - HIA 单航站楼 + 5 个 concourse 布局图
+  - Concourse A/B/C/D/E 的步行时间矩阵
+  - Gate 字母前缀 → concourse 映射表
+  - Concourse 之间的转运方式（Passenger Mover / 步行）
+- <strong>代码逻辑</strong>：<code>app/core/compose.py</code> 需要一个 <code>parse_gate_prefix(gate: str) -&gt; Concourse</code> 函数，把 Aviationstack 返回的 gate 映射到人工 curated 的 concourse 知识</p>
+<h3 id="422">4.2.2 🎁 意外发现：免费版包含实时航机位置追踪</h3>
+<p>Aviationstack 免费版<strong>实际包含</strong>完整的 <code>live</code> 对象（文档里没明说，但实测返回）：</p>
+<pre><code class="language-json">&quot;live&quot;: {
+  &quot;updated&quot;: &quot;2026-04-10T02:04:38+00:00&quot;,
+  &quot;latitude&quot;: 31.1145, &quot;longitude&quot;: 30.1739,
+  &quot;altitude&quot;: 12192,          // 米
+  &quot;direction&quot;: 303,           // 方位角(度)
+  &quot;speed_horizontal&quot;: 788.952, // km/h
+  &quot;is_ground&quot;: false
+}
+</code></pre>
+<p><strong>可开发的 Phase 1 酷炫特性</strong>（可选加分项）：
+- <strong>延误应急卡（Mode B）小地图</strong>：用 Mapbox GL JS 或 Leaflet + 免费 tile 显示前序航班的实时位置
+- 用户直观看到"我的飞机还在埃及上空、以 789 km/h 飞向米兰"→ 对"能不能赶上下一班"的判断有强烈直觉冲击力
+- <strong>技术栈</strong>：Leaflet（免费、无 token）+ OpenStreetMap tile；不用 Mapbox 避免 token 管理
+- <strong>降级</strong>：<code>flight_status != "active"</code> 或 <code>live = null</code> 时隐藏地图，显示"航班尚未起飞/已降落"</p>
+<blockquote>
+<p>Phase 1 标记为 <strong>可选特性</strong>，不影响 DoD。先把 6 张基础卡跑通，时间允许再加小地图。</p>
+</blockquote>
+<h3 id="423-phase-1-aviationstack">4.2.3 🚨 Phase 1 Aviationstack 配额管理（硬约束）</h3>
+<p><strong>实际配额：100 次/月，截至 2026-04-10 已用 4 次（调研阶段），剩 96 次。</strong></p>
+<p>Phase 1 全程（预计 14 天开发 + 若干 demo 天）的严格预算：</p>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>次数预算</th>
+<th>策略</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🧪 开发调试期（14 天）</td>
+<td><strong>最多 30 次</strong></td>
+<td>全程用 <code>tests/fixtures/</code> 里的 mock JSON（调研阶段拿到的两条 QR123 返回已作为 golden fixture）</td>
+</tr>
+<tr>
+<td>📺 Demo 演示</td>
+<td><strong>最多 20 次</strong></td>
+<td>真实调用必须走 <strong>10 分钟 cache</strong></td>
+</tr>
+<tr>
+<td>🔬 Eval 回归测试</td>
+<td><strong>0 次</strong></td>
+<td>100% 走 fixture 不消耗配额</td>
+</tr>
+<tr>
+<td>🚨 应急 buffer</td>
+<td><strong>~46 次</strong></td>
+<td>留给意外情况</td>
+</tr>
+</tbody>
+</table>
+<p><strong>三层防护（必须写进 <code>fetchers/aviationstack.py</code>）</strong>：</p>
+<ol>
+<li><strong>环境变量总开关</strong>：<code>AVIATIONSTACK_USE_FIXTURE=1</code>（默认开）→ 所有调用直接返回 <code>tests/fixtures/</code> 里的 golden JSON，零 API 消耗</li>
+<li><strong>磁盘 cache 强制启用</strong>：<code>@cached(ttl=600)</code> 10 分钟 TTL，同一 <code>flight_iata + date</code> 只调一次</li>
+<li><strong>每日硬上限</strong>：<code>MAX_CALLS_PER_DAY=5</code> 写进代码，超过直接抛 <code>QuotaExceededError</code> 并降级读 cache（防止脚本 bug 烧光配额）</li>
+<li><strong><code>.env</code> 分离</strong>：<code>AVIATIONSTACK_API_KEY</code> 在 <code>.env</code>（gitignore），tests 里用 fake key</li>
+</ol>
+<p><strong>商业化升级触发条件</strong>（任一满足即升级到 Basic $49.99/月 / 10,000 次）：
+- 接入 open.fly.ai 真实用户流量
+- 日活 &gt; 3 个真实用户
+- 商业用途（免费版只允许 personal use）
+- 每天真实调用超过 20 次</p>
+<h3 id="424-golden-fixture">4.2.4 Golden Fixture（调研阶段已产出）</h3>
+<p>S1 会话初始化仓库时,必须把 2026-04-10 调研阶段拿到的真实 Aviationstack 返回 commit 成以下三个 fixture 文件：</p>
+<ul>
+<li><code>flyai-transit/tests/fixtures/aviationstack/qr570_scheduled.json</code> — DOH→DEL，scheduled 状态，gate 是范围值 <code>"3-6"</code>，多字段 null</li>
+<li><code>flyai-transit/tests/fixtures/aviationstack/qr123_active.json</code> — DOH→MXP，<strong>active 状态</strong>，gate=<code>"C18"</code>，delay=20，aircraft=B789（A7-BHF），<strong>live 位置完整</strong></li>
+<li><code>flyai-transit/tests/fixtures/aviationstack/qr123_landed.json</code> — DOH→MXP，<strong>landed 状态</strong>，arrival.delay=19，完整 actual 时间</li>
+</ul>
+<p>这三条 fixture 覆盖了 <code>scheduled</code> / <code>active</code> / <code>landed</code> 三种状态 + 字段完整度光谱，S2/S3/S4/S5/S6 全程可以 0 消耗 API 跑通单元测试和集成测试。</p>
+<h3 id="43-phase-1">4.3 Phase 1 各个硬规则源的投入估计</h3>
+<table>
+<thead>
+<tr>
+<th>源</th>
+<th>接入难度</th>
+<th>Phase 1 是否做</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aviationstack（航班状态）</td>
+<td>⭐ 简单（REST + key）</td>
+<td>✅ 必做</td>
+<td>免费 100/月够用</td>
+</tr>
+<tr>
+<td>机场官网 MCT/lounge curated</td>
+<td>⭐ 只需写进 markdown</td>
+<td>✅ 必做</td>
+<td>DOH 深度 + 3-5 机场基础</td>
+</tr>
+<tr>
+<td><code>visa_whitelist.json</code></td>
+<td>⭐⭐ 需要交叉验证</td>
+<td>✅ 必做</td>
+<td>DOH 96 小时过境免签先做</td>
+</tr>
+<tr>
+<td>ifly.com / flightqueue.com</td>
+<td>⭐⭐ v1.3 已有代码可迁</td>
+<td>✅ 必做</td>
+<td>函数级迁移 + 加 cache</td>
+</tr>
+<tr>
+<td>机场官方 wait times 页面抓取</td>
+<td>⭐⭐⭐ 每个机场解析方式不同</td>
+<td>🟡 DOH 单机场做</td>
+<td>Phase 1 只做 DOH；其他机场 Phase 2</td>
+</tr>
+<tr>
+<td>航司 BagTracking API</td>
+<td>⭐⭐⭐⭐ 每家航司流程不同 + 部分需商务接入</td>
+<td>❌ Phase 1 不做</td>
+<td><strong>现实评估</strong>：航司 BagTracking API 接入门槛高、部分需要商务合同；Phase 1 只<strong>展示接入位点</strong>（UI 上显示"行李实时轨迹暂未接入，点击查看直挂判断"），Phase 2-3 再实际接入</td>
+</tr>
+<tr>
+<td>Fliggy 内部 API</td>
+<td>—</td>
+<td>❌ 你现在没权</td>
+<td>"项目做好以后"再接</td>
+</tr>
+</tbody>
+</table>
+<h3 id="44-phase-1-curated">4.4 经验语料数据源（Phase 1：人工 curated，不运行时抓）</h3>
+<p><strong>为什么人工 curated 而不是运行时爬</strong>：
+- 小红书/RedNote 没有官方 API
+- 第三方 Apify/RapidAPI 的 xhs scraper 是灰色地带，有法律和反爬风险
+- 运行时爬取难以保证质量和稳定性
+- <strong>人工 curated 的质量和可控性是 MVP 阶段必须的</strong></p>
+<p><strong>做法</strong>：
+- 通过 WebFetch/WebSearch 搜"DOH 转机 行李"、"多哈 过境 96 小时"、"卡塔尔航空 联程" 等关键词
+- 人工筛选 30-50 条真实帖子（筛选标准：近 2 年、有图、描述具体、没有明显营销痕迹）
+- 提取核心经验 → 写进 <code>knowledge/experiences/doh_{topic}.md</code>
+- 每条语料必须带：<code>原帖链接</code> + <code>抓取时间</code> + <code>提取的核心经验要点</code> + <code>适用航司/条件限制</code></p>
+<p><strong>未来 Phase 3+</strong>：建半自动 pipeline，用 Apify 或内部爬取工具做定期更新，但必须保留人工审校环节。</p>
+<h3 id="45">4.5 两类信息的用户视觉区分</h3>
+<p>卡片上必须<strong>明确标注 badge</strong>：
+- 🟢 <strong>规则</strong>（带官方出处链接 + <code>fetched_at</code>）
+- 🟡 <strong>经验</strong>（带"来自真实旅客"标识 + 原帖链接 + 抓取日期）
+- ⚪ <strong>未知</strong>（统一文案"请以柜台/官方为准"）</p>
+<p>让用户一眼知道这句话是"官方规定"还是"别人的真实经历"还是"我们也不知道"。</p>
+<hr>
+<h2 id="5-doh">5. 🛡️ 准确性护城河（DOH 版）</h2>
+<blockquote>
+<p>v2 版本聚焦 NRT 的 Shore Pass 修复，v3 换成 DOH 后，Shore Pass 这个具体 case 不相关了，但"签证事实准确性"的原则仍然是产品最大防线。</p>
+</blockquote>
+<h3 id="phase-1-doh">Phase 1 DOH 必须做的</h3>
+<ol>
+<li><strong>DOH 过境免签白名单</strong>：卡塔尔对中国护照有<strong>96 小时过境免签</strong>（Transit Without Visa），但要求出示后续机票 + 停留时间 ≤ 96 小时等条件。必须：
+   - <code>visa_whitelist.json</code> 里写清楚触发条件、来源 URL（卡塔尔移民局 / 中国驻多哈使馆）、fetched_at、confidence
+   - 任何条件不完全满足 → 降级为 <code>unknown</code> + 固定文案 <code>"过境免签涉及多项条件,请以卡塔尔航空值机柜台和机场边检为准"</code></li>
+<li><strong>经验兜底</strong>：卡塔尔航空的行李直挂政策、DOH 转机的实际排队、绿色通道等 —— 用小红书 curated 语料补充。</li>
+<li><strong>回归 eval</strong>：
+   - <code>doh-visa-regression.json</code>：输出不得包含"肯定可以过境免签"这类绝对化表述，必须带条件陈述
+   - <code>doh-baggage-regression.json</code>：输出必须区分"航司直挂规则"和"真实旅客经验"</li>
+<li><strong>季度人工审校</strong>：你或代写知识的朋友每季度过一次 DOH 知识，更新 fetched_at。</li>
+</ol>
+<hr>
+<h2 id="6-c-v3">6. 🎨 C 端视觉方向（v3 浅色 + 响应式 + 酷炫动效）</h2>
+<h3 id="_1">基调修正</h3>
+<ul>
+<li><strong>不是深色</strong>：浅色主题为主（白/奶白背景 + 彩色点缀）</li>
+<li><strong>响应式网页</strong>（desktop + mobile 自适应），不是移动 only</li>
+<li><strong>酷炫动效</strong>（网页端重点体验）</li>
+<li><strong>1.png 只做结构简化参考</strong>，不照抄拼贴内容</li>
+</ul>
+<h3 id="_2">技术栈</h3>
+<ul>
+<li><strong>Next.js 14 + TypeScript + Tailwind</strong></li>
+<li><strong>Framer Motion</strong>（动效）</li>
+<li><strong>飞猪 Design Token</strong> 对齐（通过 <code>fliggy-design-skill</code> 校验）</li>
+</ul>
+<h3 id="71">卡片结构（7+1 张，简化结构）</h3>
+<table>
+<thead>
+<tr>
+<th>卡片</th>
+<th>内容</th>
+<th>关键动效</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>📋 <strong>结论卡</strong>（最顶）</td>
+<td>一句话结论 + 时间压力标签</td>
+<td><strong>stagger fade-up 入场</strong>；时间压力标签用呼吸脉冲</td>
+</tr>
+<tr>
+<td>🚶 <strong>分步动线卡</strong></td>
+<td>每步一张小子卡横向滚动</td>
+<td><strong>路径虚线绘制动画</strong>（从步骤 1 描画到 N）</td>
+</tr>
+<tr>
+<td>🗺️ <strong>航站楼地图卡</strong></td>
+<td>ifly 地图 + 从到达到出发的路径</td>
+<td><strong>SVG 路径 draw 动画</strong> + 地图 parallax</td>
+</tr>
+<tr>
+<td>👥 <strong>排队情况卡</strong></td>
+<td>数字卡 + 来源 badge</td>
+<td><strong>数字跳动动画</strong>（count-up）</td>
+</tr>
+<tr>
+<td>⏱️ <strong>时间预算卡</strong></td>
+<td>MCT vs 实际需求 vs 剩余缓冲</td>
+<td><strong>水平进度条填充动画</strong>（像加载条）</td>
+</tr>
+<tr>
+<td>🧳 <strong>行李重托运卡</strong></td>
+<td>规则结论 + 经验兜底 + 看小票教程</td>
+<td><strong>卡片翻转</strong>展开"如何看小票"折叠区</td>
+</tr>
+<tr>
+<td>📞 <strong>离线信息卡</strong></td>
+<td>客服电话 + 问讯处 + WiFi</td>
+<td><strong>悬停微抬</strong> + 点击一键复制</td>
+</tr>
+<tr>
+<td>🚨 <strong>延误应急卡</strong>（Mode B 专属）</td>
+<td>赶得上/赶不上 + 倒计时</td>
+<td><strong>红色脉冲</strong> + <strong>真实倒计时 tick</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="_3">动效原则</h3>
+<ul>
+<li><strong>克制</strong>：每张卡最多 1-2 个主动效，不做"所有元素都动"</li>
+<li><strong>有意义</strong>：每个动效对应一个信息点（进度条=时间紧张感，draw=路径方向感）</li>
+<li><strong>可关闭</strong>：respect <code>prefers-reduced-motion</code></li>
+<li><strong>性能</strong>：60fps，移动端退化为简单 transition</li>
+</ul>
+<h3 id="_4">响应式断点</h3>
+<ul>
+<li>Mobile (&lt;640px)：单列卡片垂直流</li>
+<li>Tablet (640-1024px)：双列</li>
+<li>Desktop (&gt;1024px)：三列网格 + 固定导航</li>
+</ul>
+<h3 id="_5">分享功能</h3>
+<ul>
+<li>右上角 <strong>"截图分享"</strong> 按钮 → 调用 <code>html2canvas</code> 截图当前视口 → 生成 PNG 下载</li>
+<li><strong>"复制链接"</strong> → 复制 <code>transit.fly.ai/plan/{id}</code>（24h 过期）</li>
+<li>每张卡单独有<strong>微型分享按钮</strong>可截单卡</li>
+</ul>
+<hr>
+<h2 id="7-doh">7. 🚌 极致机场：<strong>DOH 多哈哈马德国际机场</strong></h2>
+<h3 id="_6">为什么换</h3>
+<ul>
+<li>原方案是 NRT 成田，核心价值是修复 Shore Pass bug</li>
+<li>DOH 是卡塔尔航空的枢纽，<strong>中国旅客飞欧洲/非洲的主要中转点</strong></li>
+<li>v1.3 的 <code>airport_registry.json</code> 里 DOH 是 Tier 1，但知识不完整 → <strong>从零建 DOH 深度版反而更干净，没历史包袱</strong></li>
+<li>卡塔尔过境免签规则适合演示"规则 vs 经验"的分层策略</li>
+</ul>
+<h3 id="doh-curated-phase-1">DOH 需要 curated 的内容（Phase 1 任务）</h3>
+<ul>
+<li>[ ] DOH 航站楼结构（单航站楼多 concourse），从到达到各 concourse 的路径</li>
+<li>[ ] 卡塔尔航空与联盟航司行李直挂规则</li>
+<li>[ ] <strong>96 小时过境免签白名单条件</strong>（需多次交叉验证）</li>
+<li>[ ] 经验语料：小红书 "多哈中转" 搜索结果 curated 30+ 条</li>
+<li>[ ] 免费设施：Oryx Lounge / 花园 / 淋浴间 / 转机酒店</li>
+<li>[ ] 常见走错点（Duty Free 迷路、转机安检位置）</li>
+</ul>
+<hr>
+<h2 id="8-v2">8. 🛠️ 跨工具分发（保留 v2 方案）</h2>
+<h3 id="phase-1-1">Phase 1 只做 1 种装法</h3>
+<pre><code class="language-bash">pipx install flyai-transit
+</code></pre>
+<p>这一条命令装好 CLI（Python），CLI 输出 JSON 到 stdout，任何编码 agent 都能 shell 调用。</p>
+<h3 id="phase-2-node-clawhub">Phase 2 再补 Node 包装 + ClawHub</h3>
+<ul>
+<li><code>@flyai/transit-cli</code> npm 包（薄壳，call python）</li>
+<li>ClawHub marketplace 上架</li>
+<li>Claude Code plugin</li>
+</ul>
+<p><strong>简化理由</strong>：Phase 1 先证明 CLI 模式跑通，Node 包装和 marketplace 是分发拓展动作，不是核心验证。<strong>先做能跑的最小版本，再做分发优化</strong>。</p>
+<hr>
+<h2 id="9">9. 🪜 阶段 + ⏱️ 实际工时估算</h2>
+<blockquote>
+<p><strong>你的担忧</strong>：时间需要多久、效果是否好。</p>
+<p><strong>现实基线</strong>：你是代码小白，但用 Claude Code / 同级 AI 辅助能把人力工时压缩 10-30 倍。下列估算已包含 AI 辅助，假设你每天投入 2-4 小时（做决策 + 知识 curate + review 代码），代码生成交给 AI。</p>
+</blockquote>
+<h3 id="phase-0-2-3">Phase 0 — 调研 &amp; 环境（<strong>2-3 天</strong>）</h3>
+<ul>
+<li>[ ] 注册 Aviationstack 免费版，实测 NH203 / QR号航班 的 JSON 字段有没有 gate/delay</li>
+<li>[ ] 初始化新仓 <code>flyai-transit</code>，Python 单包（pyproject.toml + uv）</li>
+<li>[ ] 跑一轮 <code>/plan-design-review</code>（深度设计评审，可选）</li>
+<li>[ ] 建一个空的 <code>knowledge/airports/doh.md</code> 和 <code>knowledge/experiences/doh_*.md</code></li>
+</ul>
+<h3 id="phase-1-mvp10-14">Phase 1 — MVP（<strong>10-14 天</strong>）</h3>
+<ul>
+<li><strong>Day 1-3</strong>：backend/core（MCT、行李、签证、延误、compose 五个模块），有 pytest 覆盖</li>
+<li><strong>Day 3-5</strong>：backend/fetchers（aviationstack + ifly + queue，带 cache），fixture mock 测试</li>
+<li><strong>Day 5-7</strong>：<strong>DOH 知识 curate</strong>（<strong>最耗时</strong>，要人工筛选小红书 + 整理官方规则 + 写白名单）</li>
+<li><strong>Day 7-9</strong>：web/share 前端（Next.js + Framer Motion 动效），7 张卡片 + 响应式</li>
+<li><strong>Day 9-10</strong>：CLI + skill + 端到端联调</li>
+<li><strong>Day 10-12</strong>：evals 4 个场景（DOH 基础 / DOH 过境免签回归 / 延误应急 / 行李经验）</li>
+<li><strong>Day 12-14</strong>：buffer + polish + 3-5 个基础机场（NRT/ICN/HKG/SIN 简化数据）</li>
+</ul>
+<h3 id="phase-1-dod">Phase 1 DoD（验收标准）</h3>
+<ol>
+<li><code>flyai-transit plan --in QR123 --out QR456 --via DOH</code> 终端输出 JSON + share_url</li>
+<li>打开 share_url 看到 7 张卡片 + 动效 + 浅色主题 + 响应式正常（手机 / 平板 / 桌面都美观）</li>
+<li>模拟场景稳定：每个 eval 场景跑 10 次，关键字段 100% 一致</li>
+<li>签证准确性回归锁死：DOH 过境免签输出必须带条件 + 出处</li>
+<li>经验标注可视：卡片上 🟢 规则 / 🟡 经验 / ⚪ 未知 三种 badge 清晰</li>
+<li>Aviationstack 实际可用 + 超额降级 / 缓存正常</li>
+<li><code>pipx install</code> 干净装，Claude Code / Cursor 都能 shell 调用 CLI</li>
+</ol>
+<h3 id="phase-2-2-3">Phase 2 — 扩展（<strong>2-3 周</strong>）</h3>
+<ul>
+<li>扩到 Tier 1 全部 10 个机场</li>
+<li>Node 包装 + ClawHub 上架</li>
+<li>真实用户反馈（按你意愿延后到此阶段）</li>
+<li>若能拿到 Fliggy API 接入作为主源</li>
+</ul>
+<h3 id="phase-3">Phase 3 — 高阶（<strong>未排期</strong>）</h3>
+<ul>
+<li>用户账号 + itinerary 存储 + 推送 + Apple Wallet（Dream State）</li>
+<li>经验语料半自动 pipeline（Apify 或其他）</li>
+</ul>
+<hr>
+<h2 id="10">10. 📦 复用现有资产</h2>
+<table>
+<thead>
+<tr>
+<th>资产</th>
+<th>去向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>flight-helper/knowledge/airports/</code></td>
+<td>→ <code>app/knowledge/airports/</code>（ICN/HKG 作为基础版）</td>
+</tr>
+<tr>
+<td><code>transit-navigator v1.3 SKILL.md</code></td>
+<td>→ <code>docs/SPEC.md</code>（需求规范）</td>
+</tr>
+<tr>
+<td><code>fetch_transit_context.py</code></td>
+<td>→ 函数级拆分进 <code>app/fetchers/</code>，加 cache</td>
+</tr>
+<tr>
+<td><code>airport_registry.json</code></td>
+<td>→ <code>app/knowledge/airport_registry.json</code></td>
+</tr>
+<tr>
+<td>v1.3 Mode A/B 业务规则</td>
+<td>→ <code>app/core/*.py</code></td>
+</tr>
+<tr>
+<td>flyai bb <code>evals.json</code></td>
+<td>→ <code>evals/scenarios/</code>，扩充 DOH 回归</td>
+</tr>
+<tr>
+<td><code>flight-helper/1.png</code></td>
+<td>→ <code>docs/design/</code> 仅作结构参考</td>
+</tr>
+<tr>
+<td><code>~/.claude/skills/flyai/</code></td>
+<td>分发模式参考（但 Phase 1 只做 pipx）</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="11">11. 📖 术语速查</h2>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>通俗解释</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CLI</strong></td>
+<td>命令行工具，在终端打字就能运行的东西，如 <code>git</code></td>
+</tr>
+<tr>
+<td><strong>FastAPI</strong></td>
+<td>Python 写后端 API 的框架</td>
+</tr>
+<tr>
+<td><strong>pipx</strong></td>
+<td>Python 版的"npm i -g"，全局装 CLI 工具</td>
+</tr>
+<tr>
+<td><strong>Aviationstack</strong></td>
+<td>第三方航班数据服务，免费版 100 次/月，有延误/登机口</td>
+</tr>
+<tr>
+<td><strong>MCT</strong></td>
+<td>最短中转时间，机场官方建议的"至少要留多少时间"</td>
+</tr>
+<tr>
+<td><strong>Framer Motion</strong></td>
+<td>React 动效库，做卡片入场、路径绘制之类的动画</td>
+</tr>
+<tr>
+<td><strong>Jinja2</strong></td>
+<td>Python 模板引擎，生成 HTML</td>
+</tr>
+<tr>
+<td><strong>white list（白名单）</strong></td>
+<td>一份"允许的事实"清单，不在清单里的事情一律不回答</td>
+</tr>
+<tr>
+<td><strong>Shore Pass</strong></td>
+<td>日本给邮轮船客的岸上许可证，<strong>飞机转机不能用</strong>（v1.3 的 bug，v3 换 DOH 后此 bug 不再相关）</td>
+</tr>
+<tr>
+<td><strong>TWOV / 过境免签</strong></td>
+<td>Transit Without Visa，某些国家对中转旅客的短时免签政策，条件复杂</td>
+</tr>
+<tr>
+<td><strong>硬规则 vs 经验</strong></td>
+<td>硬规则 = 官方规定、可查到出处；经验 = 真实旅客的实际遭遇，因人因时而异</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="12-v3-v2">12. 总结：v3 相比 v2 的主要变化</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>v2</th>
+<th>v3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>顶层目录</td>
+<td>cli/ + backend/ + skills/ + web/（4 个）</td>
+<td>app/（含 core + fetchers）+ cli/ + skills/ + web/（3 个实质）</td>
+</tr>
+<tr>
+<td>CLI 技术栈</td>
+<td>Python 主 + Node 薄包装</td>
+<td>只 Python（Node 延后）</td>
+</tr>
+<tr>
+<td>分发路径</td>
+<td>pipx + npm + ClawHub + plugin（4 种）</td>
+<td>pipx（Phase 1 只做 1 种）</td>
+</tr>
+<tr>
+<td>深度机场</td>
+<td>NRT（修 Shore Pass bug）</td>
+<td><strong>DOH</strong> 多哈（没历史包袱）</td>
+</tr>
+<tr>
+<td>视觉主题</td>
+<td>（我错判为）深色</td>
+<td><strong>浅色</strong> 响应式 + Framer Motion 动效</td>
+</tr>
+<tr>
+<td>数据源策略</td>
+<td>静态 + 实时 API</td>
+<td><strong>硬规则（API + 白名单） + 经验兜底（小红书 curated）</strong>，视觉明确分层</td>
+</tr>
+<tr>
+<td>行李/签证处理</td>
+<td>当规则处理</td>
+<td><strong>分层</strong>：规则走白名单、经验走 curated 语料</td>
+</tr>
+<tr>
+<td>工时估算</td>
+<td>未给</td>
+<td>Phase 0: 2-3 天 / Phase 1: 10-14 天</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="gstack-review-report">GSTACK REVIEW REPORT</h2>
+<table>
+<thead>
+<tr>
+<th>Review</th>
+<th>Trigger</th>
+<th>Runs</th>
+<th>Status</th>
+<th>Findings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CEO Review</td>
+<td><code>/plan-ceo-review</code></td>
+<td>1</td>
+<td>FOLDED_IN</td>
+<td>10 条已合入 v2，v3 基于用户反馈进一步精简</td>
+</tr>
+<tr>
+<td>Design Review</td>
+<td>集成版</td>
+<td>1</td>
+<td>FOLDED_IN</td>
+<td>v3 浅色 + 响应式 + Framer Motion 动效</td>
+</tr>
+<tr>
+<td>Eng Review</td>
+<td><code>/plan-eng-review</code></td>
+<td>0</td>
+<td>—</td>
+<td>建议 Phase 0 补跑</td>
+</tr>
+<tr>
+<td>Outside Voice</td>
+<td>codex/claude</td>
+<td>0</td>
+<td>—</td>
+<td>建议 Phase 0 补跑</td>
+</tr>
+</tbody>
+</table>
+<p><strong>VERDICT</strong>：v3 已根据你的 7 个修正点（复杂度担忧、SerpAPI vs Aviationstack 比对、签证需动态读取、小红书经验数据、行李/签证分层、浅色响应式+动效、DOH 替换 NRT）全面重写，进入最小可执行状态。建议 Phase 0 第一步：实测 Aviationstack 免费版字段覆盖 DOH 航线。</p>
+<hr>
+<h2 id="multi-session-execution-plan">Multi-Session Execution Plan</h2>
+<blockquote>
+<p>由 <code>agent-session-planner</code> 拆分。策略：<strong>按层切</strong>，一次性架构决策 → 多个实现会话并行 → 集成收尾。</p>
+</blockquote>
+<h3 id="4_1">复杂度嗅探结果（命中 4 项）</h3>
+<ul>
+<li>✅ plan 文件 374 行 &gt; 300 行</li>
+<li>✅ 前端 + 后端同改</li>
+<li>✅ 跨 ≥ 3 个独立模块（backend core / fetchers / web / cli / skills / knowledge）</li>
+<li>✅ 出现关键词 "新建项目 / 跨工具 / rewrite"</li>
+</ul>
+<p>→ <strong>重档</strong>，推荐 6 个会话（5 执行 + 1 可选 polish）</p>
+<h3 id="token-budget-estimate">Token Budget Estimate</h3>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>估算 input token</th>
+<th>估算费用</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单会话一把梭</td>
+<td>~93.5k × 8 步 × 0.6 累积 ≈ <strong>450k token</strong>（全程 Opus 4.6）</td>
+<td>~$6.75</td>
+<td>上下文越滚越臃肿</td>
+</tr>
+<tr>
+<td>多会话拆分（本方案）</td>
+<td>S1: 30k Opus + S2-S5: 4×50k Sonnet + S6: 40k Sonnet ≈ <strong>270k token</strong></td>
+<td>~$2.60</td>
+<td>省约 <strong>40%</strong>(token) / <strong>62%</strong>(费用)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="dag">DAG</h3>
+<p><strong>文本</strong>：<code>S1 → (S2 ∥ S3 ∥ S4 ∥ S5) → S6 → S7[?]</code></p>
+<p><strong>mermaid</strong>：</p>
+<pre><code class="language-mermaid">graph LR
+    S1[S1: 架构契约 + Schema&lt;br/&gt;Tier-1 / Opus 4.6] --&gt; S2[S2: Backend Core&lt;br/&gt;Tier-2 / Sonnet 4.6]
+    S1 --&gt; S3[S3: Fetchers + Cache&lt;br/&gt;Tier-2 / Sonnet 4.6]
+    S1 --&gt; S4[S4: DOH 知识 curate&lt;br/&gt;Tier-2 / Sonnet 4.6]
+    S1 --&gt; S5[S5: Web 前端 + 动效&lt;br/&gt;Tier-2 / Sonnet 4.6]
+    S2 --&gt; S6[S6: CLI + Skill + Eval + 联调&lt;br/&gt;Tier-2 / Sonnet 4.6]
+    S3 --&gt; S6
+    S4 --&gt; S6
+    S5 --&gt; S6
+    S6 -.optional.-&gt; S7[S7: 文档 + README polish&lt;br/&gt;Tier-3 / Haiku 4.5]
+</code></pre>
+<h3 id="_7">会话明细</h3>
+<h4 id="s1-schema-api-contract">S1 — 架构契约 + 数据 Schema + API Contract</h4>
+<p><strong>模型</strong>：<code>[Tier-1 / Opus 4.6]</code>
+<strong>理由</strong>：一次性决策，定下 Pydantic schema + OpenAPI + CLI 命令签名，后续 4 个并行会话都依赖它，错了要全部重做</p>
+<details>
+<summary>📋 复制即用 prompt</summary>
+
+
+<pre><code class="language-markdown">## 1. 项目背景
+你在启动一个新项目 `flyai-transit`（国际中转智能产品）。完整方案见 `/Users/yunzhi/.claude/plans/mossy-drifting-lecun.md`,必须先完整 Read 一遍理解背景。
+- 技术栈：Python 3.11 + FastAPI + Pydantic v2 + Jinja2（后端）/ Next.js 14 + TypeScript + Tailwind + Framer Motion（前端）
+- 仓库根目录：`/Users/yunzhi/Workspace/03_Sandbox/flyai-transit/`（新建）
+- 关键目录：`app/core/` 业务规则, `app/fetchers/` 数据源, `app/knowledge/` 知识库, `web/share/` 前端分享页, `cli/` Python CLI
+- 相关 spec/plan：`/Users/yunzhi/.claude/plans/mossy-drifting-lecun.md`（权威方案）、`/Users/yunzhi/Workspace/03_Sandbox/flyai bb/flyai-skills-workspace/versions/v1.3/transit-navigator/SKILL.md`（业务规则来源）
+
+## 2. 你的任务
+初始化项目骨架 + 写出 `app/models.py`（所有 Pydantic schema）+ `docs/API.md`（OpenAPI 风格 API 契约）+ `docs/CLI.md`（CLI 命令签名）+ `docs/SPEC.md`（业务规则抽象）。这 4 个文件是后续 S2/S3/S4/S5 会话的唯一依赖源。
+
+## 3. 不要做（anti-goals）
+- 不要实现任何业务逻辑（core/*.py 留空 stub）
+- 不要实现任何 fetcher（fetchers/*.py 留空 stub）
+- 不要写前端代码（web/ 留空目录 + 占位 README）
+- 不要 curate 机场知识（knowledge/ 留模板 + TODO）
+- 不要碰 git commit（只产出文件,不提交）
+
+## 4. 输入 / 输出契约
+**输入文件**：
+- `/Users/yunzhi/.claude/plans/mossy-drifting-lecun.md` — 方案权威来源
+- `/Users/yunzhi/Workspace/03_Sandbox/flyai bb/flyai-skills-workspace/versions/v1.3/transit-navigator/SKILL.md` — 业务规则细节
+- `/Users/yunzhi/Workspace/03_Sandbox/flyai bb/flyai-skills-workspace/versions/v1.3/transit-navigator/references/transit_context_guide.md` — 旧 JSON schema 参考
+- `/Users/yunzhi/Workspace/03_Sandbox/flyai bb/flyai-skills-workspace/versions/v1.3/transit-navigator/references/airport_registry.json` — Tier 1 机场注册表
+- **`/Users/yunzhi/.claude/plans/fixtures/aviationstack/*.json`** — **Phase 0 实测的 3 个 golden fixture**，必须原样 copy 到 `flyai-transit/tests/fixtures/aviationstack/`
+- **`/Users/yunzhi/.claude/plans/fixtures/aviationstack/README.md`** — fixture 使用说明，同样 copy 过去
+
+**输出文件**：
+- `flyai-transit/pyproject.toml` — Python 包配置,声明 fastapi/pydantic/jinja2/uvicorn/click/httpx/pytest/diskcache 等依赖
+- `flyai-transit/app/models.py` — 全部 Pydantic schema（TransitPlan / DelayPlan / Airport / Flight / BaggageDecision / VisaCheck / CardSpec / FlightStatus / LivePosition 等）,每个事实性字段带 `source_type: Literal[&quot;rule&quot;,&quot;experience&quot;,&quot;unknown&quot;]` + `source_url` + `fetched_at`；`FlightStatus` 必须能反序列化 golden fixture
+- `flyai-transit/app/core/__init__.py` + 五个 stub：`mct.py`/`baggage.py`/`visa.py`/`delay.py`/`compose.py`（只有函数签名 + docstring + `raise NotImplementedError`）
+- `flyai-transit/app/fetchers/__init__.py` + stub：`aviationstack.py`/`airport_maps.py`/`queues.py`/`cache.py`（同上）
+- `flyai-transit/app/api.py` — FastAPI 路由骨架,endpoint 签名完整但 body 返 stub
+- `flyai-transit/docs/API.md` — 每个 endpoint 的 request/response schema + 示例
+- `flyai-transit/docs/CLI.md` — `flyai-transit plan/delay/baggage` 三个命令的完整参数 + 输出 JSON 示例
+- `flyai-transit/docs/SPEC.md` — 从 v1.3 SKILL.md 抽象出的业务规则清单（MCT 量化算法 / 行李四级判断 / 签证白名单机制 / Mode B 延误逻辑 / DOH gate prefix → concourse 映射逻辑）
+- `flyai-transit/README.md` — 项目概述 + 架构图 + 安装运行
+- `flyai-transit/.gitignore` — Python 标准 + `.env`
+- `flyai-transit/.env.example` — `AVIATIONSTACK_API_KEY=your_key_here` / `AVIATIONSTACK_USE_FIXTURE=1` / `MAX_CALLS_PER_DAY=5` 示例
+- **`flyai-transit/tests/fixtures/aviationstack/qr570_scheduled.json`** — **从 `/Users/yunzhi/.claude/plans/fixtures/aviationstack/qr570_scheduled.json` 原样复制过来**,scheduled 状态
+- **`flyai-transit/tests/fixtures/aviationstack/qr123_active.json`** — 同上,active 状态含 live 位置
+- **`flyai-transit/tests/fixtures/aviationstack/qr123_landed.json`** — 同上,landed 状态
+- **`flyai-transit/tests/fixtures/aviationstack/README.md`** — 同上,说明 fixture 来源和字段光谱
+- `flyai-transit/tests/test_models.py` — 验证 `models.py` 的 `FlightStatus` 能反序列化三个 fixture 且字段完整（scheduled/active/landed 三种状态都能解析；`live` 对象可为 None；`gate` 能容忍范围值如 `&quot;3-6&quot;`）
+
+## 5. 验收标准
+- [ ] `cd flyai-transit &amp;&amp; python -c &quot;from app.models import *&quot;` 零退出码（schema 可导入）
+- [ ] `cd flyai-transit &amp;&amp; python -c &quot;from app.api import app&quot;` 零退出码（FastAPI app 可加载）
+- [ ] `docs/API.md` 包含 `POST /v1/plan`、`POST /v1/delay`、`GET /plan/{id}` 三个 endpoint 的完整示例
+- [ ] `docs/CLI.md` 包含三个命令 + 输出 JSON 模板
+- [ ] `docs/SPEC.md` 包含所有业务规则的&quot;输入 → 判断逻辑 → 输出 → 来源层级&quot;四列表
+- [ ] 所有 Pydantic model 都有 `source_type` 字段用于区分硬规则 / 经验 / 未知
+- [ ] 没有任何实际业务逻辑代码（core/fetchers 必须是 NotImplementedError）
+</code></pre>
+
+</details>
+
+<hr>
+<h4 id="s2-backend-core">S2 — Backend Core 五个业务模块</h4>
+<p><strong>模型</strong>：<code>[Tier-2 / Sonnet 4.6]</code>
+<strong>理由</strong>：spec 已在 S1 固定，纯实现 + 测试，Sonnet 足矣
+<strong>依赖</strong>：S1 产出的 <code>models.py</code> + <code>docs/SPEC.md</code>
+<strong>可与 S3/S4/S5 并行</strong></p>
+<details>
+<summary>📋 复制即用 prompt</summary>
+
+
+<pre><code class="language-markdown">## 1. 项目背景
+`flyai-transit` 国际中转产品的后端业务逻辑模块。S1 会话已完成架构契约和 Pydantic schema,现在进入实现阶段。
+- 技术栈：Python 3.11 + Pydantic v2 + pytest
+- 仓库根目录：`/Users/yunzhi/Workspace/03_Sandbox/flyai-transit/`
+- 关键目录：`app/core/` 是你的唯一工作目录
+- 相关 spec/plan：必须先读 `flyai-transit/docs/SPEC.md`（S1 产出的业务规则规范）和 `flyai-transit/app/models.py`（所有 schema）
+
+## 2. 你的任务
+实现 `app/core/` 下五个模块：`mct.py`（MCT 量化）、`baggage.py`（行李四级判断 + 规则/经验分层）、`visa.py`（白名单机制 + 兜底）、`delay.py`（Mode B 延误应急）、`compose.py`（组装 TransitPlan）。每个模块配 pytest 覆盖所有边界 case,包括 Shore Pass / DOH 过境免签等签证回归。
+
+## 3. 不要做（anti-goals）
+- 不要修改 `app/models.py` 或 `docs/SPEC.md`（它们是契约,需要改就先停下问用户）
+- 不要实现 `app/fetchers/`（那是 S3 的工作）
+- 不要 curate 机场知识（那是 S4 的工作）
+- 不要写前端代码
+- 不要跑真实的 HTTP 调用（测试全用 mock）
+
+## 4. 输入 / 输出契约
+**输入文件**：
+- `flyai-transit/docs/SPEC.md` — 业务规则规范(必读)
+- `flyai-transit/app/models.py` — 所有 schema
+- `/Users/yunzhi/Workspace/03_Sandbox/flyai bb/flyai-skills-workspace/versions/v1.3/transit-navigator/SKILL.md` — v1.3 业务规则原文(参考细节)
+
+**输出文件**：
+- `flyai-transit/app/core/mct.py` — MCT 量化完整实现
+- `flyai-transit/app/core/baggage.py` — 四级判断 + 规则/经验分层
+- `flyai-transit/app/core/visa.py` — 白名单 + 兜底（严禁 LLM 自由发挥）
+- `flyai-transit/app/core/delay.py` — Mode B 延误应急
+- `flyai-transit/app/core/compose.py` — 组装 TransitPlan 六模块
+- `flyai-transit/tests/test_mct.py`
+- `flyai-transit/tests/test_baggage.py`
+- `flyai-transit/tests/test_visa.py` —— **必须包含 Shore Pass 回归 + DOH TWOV 条件回归**
+- `flyai-transit/tests/test_delay.py`
+- `flyai-transit/tests/test_compose.py`
+
+## 5. 验收标准
+- [ ] `cd flyai-transit &amp;&amp; pytest app/core/ -q` 零退出码
+- [ ] `visa.py` 的任何输出都不允许包含 &quot;Shore Pass&quot; / &quot;岸上许可&quot; / &quot;肯定可以过境免签&quot; 等绝对化表述,test_visa.py 有对应回归断言
+- [ ] `delay.py` 的输出必须包含 `{mct, remaining_time, actual_need, verdict}` 四个量化字段
+- [ ] `baggage.py` 的输出必须区分 `source_type: rule` vs `source_type: experience`
+- [ ] 每个模块测试覆盖率 ≥ 80%（pytest --cov）
+- [ ] 没有碰 `app/fetchers/` 或 `app/knowledge/` 目录
+</code></pre>
+
+</details>
+
+<hr>
+<h4 id="s3-fetchers-cache-v13">S3 — Fetchers + Cache + v1.3 脚本迁移</h4>
+<p><strong>模型</strong>：<code>[Tier-2 / Sonnet 4.6]</code>
+<strong>理由</strong>：外部 HTTP 集成 + cache + 从旧脚本迁函数,模式化工作
+<strong>依赖</strong>：S1 的 <code>models.py</code>
+<strong>可与 S2/S4/S5 并行</strong></p>
+<details>
+<summary>📋 复制即用 prompt</summary>
+
+
+<pre><code class="language-markdown">## 1. 项目背景
+`flyai-transit` 的数据源层。需要接入 Aviationstack 实时航班状态,迁移 v1.3 的抓取脚本到独立函数,加 cache 层。
+- 技术栈：Python 3.11 + httpx + 磁盘 cache（diskcache 或简单 json 文件）
+- 仓库根目录：`/Users/yunzhi/Workspace/03_Sandbox/flyai-transit/`
+- 关键目录：`app/fetchers/` 是你的唯一工作目录
+- 相关 spec/plan：`flyai-transit/app/models.py`（输出 schema）、`flyai-transit/docs/API.md`（数据契约）
+
+## 2. 你的任务
+实现 `app/fetchers/` 下四个模块：`aviationstack.py`（实时航班状态）、`airport_maps.py`（ifly.com 航站楼图）、`queues.py`（flightqueue.com 排队）、`cache.py`（TTL 磁盘 cache + 降级链）。每个 fetcher 必须带单测（用 httpx MockTransport）。
+
+## 3. 不要做（anti-goals）
+- 不要修改 `app/models.py` 或 `docs/API.md`
+- 不要实现 `app/core/`（那是 S2 的工作）
+- 不要真的消耗 Aviationstack 的免费额度做测试（全用 mock）
+- 不要 curate 机场知识
+- 不要写前端代码
+
+## 4. 输入 / 输出契约
+**输入文件**：
+- `flyai-transit/app/models.py` — 输出 schema
+- `flyai-transit/docs/API.md` — 数据结构要求
+- `/Users/yunzhi/Workspace/03_Sandbox/flyai bb/flyai-skills-workspace/versions/v1.3/transit-navigator/scripts/fetch_transit_context.py` — **旧抓取脚本**,函数级迁移（但丢掉 CDP 截图降级,那个 Phase 1 不做）
+- `/Users/yunzhi/Workspace/03_Sandbox/flyai bb/flyai-skills-workspace/versions/v1.3/transit-navigator/references/airport_registry.json` — 机场注册表
+
+**输出文件**：
+- `flyai-transit/app/fetchers/aviationstack.py` — 含 `fetch_flight_status(flight_number, date)` → `FlightStatus` Pydantic model,环境变量 `AVIATIONSTACK_API_KEY`
+- `flyai-transit/app/fetchers/airport_maps.py` — 从 v1.3 迁移 ifly.com 抓取函数
+- `flyai-transit/app/fetchers/queues.py` — 从 v1.3 迁移 flightqueue.com 抓取函数 + 航班密度代理
+- `flyai-transit/app/fetchers/cache.py` — TTL 磁盘 cache(key → (value, expires_at)),装饰器 `@cached(ttl=600)`
+- `flyai-transit/app/knowledge/airport_registry.json` — 从 v1.3 直接迁移
+- `flyai-transit/tests/test_aviationstack.py` — 用 httpx MockTransport mock 所有响应
+- `flyai-transit/tests/test_airport_maps.py`
+- `flyai-transit/tests/test_queues.py`
+- `flyai-transit/tests/test_cache.py`
+- `flyai-transit/docs/DATA_SOURCES.md` — 每个源的频率、降级链、成本
+
+## 5. 验收标准
+- [ ] `cd flyai-transit &amp;&amp; pytest app/fetchers/ tests/test_*fetchers* -q` 零退出码
+- [ ] 测试全程不发出真实 HTTP 请求（用 `pytest -p no:cacheprovider --no-network` 或 MockTransport 验证）
+- [ ] `aviationstack.py` 超额返回 429 时自动降级读 cache,cache miss 后返回 `FlightStatus(source=&quot;unavailable&quot;, ...)`
+- [ ] `airport_maps.py` 支持至少 DOH / NRT / HKG 三个机场的 URL 构造
+- [ ] `docs/DATA_SOURCES.md` 包含每个源的 rate limit / cache TTL / 降级链
+- [ ] 没有碰 `app/core/` 或 `app/knowledge/airports/`
+</code></pre>
+
+</details>
+
+<hr>
+<h4 id="s4-doh-curate">S4 — DOH 知识 curate（硬规则 + 经验语料）</h4>
+<p><strong>模型</strong>：<code>[Tier-2 / Sonnet 4.6]</code> + 需要用户审校
+<strong>理由</strong>：调研 + 结构化写入,Sonnet 做信息整理 + 格式化够用;<strong>但最终事实必须由用户审校</strong>(尤其签证)
+<strong>依赖</strong>：S1 的 <code>docs/SPEC.md</code>
+<strong>可与 S2/S3/S5 并行</strong></p>
+<details>
+<summary>📋 复制即用 prompt</summary>
+
+
+<pre><code class="language-markdown">## 1. 项目背景
+`flyai-transit` 的知识库 curate 工作。DOH 多哈哈马德国际机场是 Phase 1 的&quot;极致机场&quot;,需要深度知识（硬规则 + 经验语料）。其他 4 个机场（NRT/ICN/HKG/SIN）只需基础版。
+- 技术栈：Markdown + JSON,不写代码
+- 仓库根目录：`/Users/yunzhi/Workspace/03_Sandbox/flyai-transit/`
+- 关键目录：`app/knowledge/airports/` 和 `app/knowledge/experiences/`
+- 相关 spec/plan：`flyai-transit/docs/SPEC.md` + plan 文件的 §4 数据源分层 + §7 极致机场 DOH
+
+## 2. 你的任务
+1. 写 `app/knowledge/airports/doh.md`（DOH 深度版：结构/concourse/MCT/设施/常见走错点/卡塔尔航空规则）
+2. 写 `app/knowledge/airports/{nrt,icn,hkg,sin}.md`（其他四机场基础版）
+3. 写 `app/knowledge/visa_whitelist.json`（DOH 96 小时过境免签 + 其他四机场基础规则,每条带 source_url + fetched_at + confidence_level + conditions 数组）
+4. 写 `app/knowledge/experiences/doh_baggage.md`、`doh_visa.md`、`doh_transfer_flow.md`（从小红书/博客 WebFetch + 人工筛选 curated 各 5-10 条真实经验,每条带原帖 URL + 抓取时间 + 核心经验要点）
+
+## 3. 不要做（anti-goals）
+- 不要在签证白名单里写任何没有官方 URL 支持的条款（宁可留空）
+- 不要从小红书复制长段落(版权风险)，只提取&quot;要点总结 + 原帖链接&quot;
+- 不要写 Python 代码
+- 不要改 `app/models.py` 或其他 core 模块
+- 不要 curate 除这 5 个机场外的其他机场
+
+## 4. 输入 / 输出契约
+**输入**：
+- `flyai-transit/docs/SPEC.md`（规则规范）
+- `flyai-transit/app/models.py`（数据结构 —— curated 数据要能反序列化成 models）
+- `/Users/yunzhi/Workspace/03_Sandbox/flight-helper/knowledge/airports/*.md`（ICN/HKG 已有内容,可作为基础版模板）
+- 用 WebFetch 抓取：卡塔尔移民局官网、卡塔尔航空官网 transit 页、ifly.com/airport/DOH、小红书&quot;多哈 中转&quot;相关公开页
+
+**输出文件**：
+- `flyai-transit/app/knowledge/airports/doh.md` — 深度,至少 300 行
+- `flyai-transit/app/knowledge/airports/nrt.md` — 基础,100-150 行
+- `flyai-transit/app/knowledge/airports/icn.md` — 同上,可从 flight-helper 迁移
+- `flyai-transit/app/knowledge/airports/hkg.md` — 同上
+- `flyai-transit/app/knowledge/airports/sin.md` — 同上
+- `flyai-transit/app/knowledge/visa_whitelist.json` — DOH 详细 + 其他 4 机场简版
+- `flyai-transit/app/knowledge/experiences/doh_baggage.md`
+- `flyai-transit/app/knowledge/experiences/doh_visa.md`
+- `flyai-transit/app/knowledge/experiences/doh_transfer_flow.md`
+- `flyai-transit/docs/CONTENT_PIPELINE.md` — curated 流程和审校 routine（每季度）
+
+## 5. 验收标准
+- [ ] `visa_whitelist.json` 通过 `python -c &quot;import json; json.load(open('app/knowledge/visa_whitelist.json'))&quot;` 零退出码
+- [ ] DOH 的白名单条目必须包含至少两个独立官方来源 URL
+- [ ] 所有 experiences/*.md 的每条经验都有原帖 URL + 抓取时间
+- [ ] `doh.md` 至少覆盖 concourse 结构、MCT、过境免签、卡塔尔航空联程行李、常见走错点、免费设施六个小节
+- [ ] 没有写代码,没有改 `app/core/` 或 `app/fetchers/`
+- [ ] ⚠️ **交付后请用户人工 review visa_whitelist.json 再签收**
+</code></pre>
+
+</details>
+
+<hr>
+<h4 id="s5-web-framer-motion">S5 — Web 前端分享页 + Framer Motion 动效</h4>
+<p><strong>模型</strong>：<code>[Tier-2 / Sonnet 4.6]</code>
+<strong>理由</strong>：Next.js 实现 + 动效,模式化前端工作
+<strong>依赖</strong>：S1 的 <code>docs/API.md</code>（拿 JSON schema 即可,不依赖 backend 真实跑起来）
+<strong>可与 S2/S3/S4 并行</strong></p>
+<details>
+<summary>📋 复制即用 prompt</summary>
+
+
+<pre><code class="language-markdown">## 1. 项目背景
+`flyai-transit` 的 C 端分享页。用户点开 `/plan/{id}` 看到 7 张卡片（结论/分步动线/航站楼地图/排队/时间预算/行李/离线信息）+ 可选延误卡,浅色响应式,Framer Motion 酷炫动效。
+- 技术栈：Next.js 14 + TypeScript + Tailwind CSS + Framer Motion + html2canvas（截图）
+- 仓库根目录：`/Users/yunzhi/Workspace/03_Sandbox/flyai-transit/`
+- 关键目录：`web/share/` 是你的唯一工作目录
+- 相关 spec/plan：`flyai-transit/docs/API.md`（JSON schema）+ plan 文件的 §6 视觉方向
+
+## 2. 你的任务
+实现 `web/share/` 下完整的 Next.js 应用：`/plan/{id}` 页面 + 7+1 个卡片组件 + Framer Motion 动效 + 截图分享功能 + 响应式断点。开发期用 mock JSON 数据(从 `docs/API.md` 的示例),不真的调 backend。
+
+## 3. 不要做（anti-goals）
+- 不要实现 backend endpoint（S2/S3/S6 的事）
+- 不要深色主题（用户已明确要浅色）
+- 不要做营销页/落地页（只做 `/plan/{id}` 分享页）
+- 不要过度动效（每张卡最多 1-2 个主动效,尊重 prefers-reduced-motion）
+- 不要跑真实 HTTP 请求（全用 mock JSON fixture）
+
+## 4. 输入 / 输出契约
+**输入**：
+- `flyai-transit/docs/API.md` — JSON schema
+- `/Users/yunzhi/Workspace/03_Sandbox/flight-helper/1.png` — 视觉结构参考（只作结构参考,不照抄内容）
+- 飞猪设计规范：调用 `fliggy-design-skill` 获取 design tokens
+
+**输出文件**：
+- `flyai-transit/web/share/package.json` + `pnpm-lock.yaml`
+- `flyai-transit/web/share/next.config.js`
+- `flyai-transit/web/share/tailwind.config.ts` — 用飞猪 tokens
+- `flyai-transit/web/share/app/plan/[id]/page.tsx` — 主页面
+- `flyai-transit/web/share/components/cards/`:
+  - `ConclusionCard.tsx`(结论卡,stagger 入场)
+  - `StepFlowCard.tsx`(分步动线,路径 draw 动画)
+  - `AirportMapCard.tsx`(地图 + SVG 路径)
+  - `QueueCard.tsx`(数字 count-up 动画)
+  - `TimeBudgetCard.tsx`(进度条填充)
+  - `BaggageCard.tsx`(卡片翻转展开)
+  - `OfflinePackCard.tsx`(点击复制)
+  - `DelayEmergencyCard.tsx`(红色脉冲 + 倒计时,仅 Mode B 显示)
+- `flyai-transit/web/share/components/SourceBadge.tsx`（🟢 规则 / 🟡 经验 / ⚪ 未知 三态徽章）
+- `flyai-transit/web/share/components/ShareButton.tsx`（html2canvas 截图分享）
+- `flyai-transit/web/share/mocks/plan_doh.json`（用 API.md 示例 + 填充 DOH 数据）
+- `flyai-transit/web/share/mocks/plan_doh_delay.json`（Mode B 示例）
+- `flyai-transit/web/share/README.md`（如何本地跑）
+
+## 5. 验收标准
+- [ ] `cd web/share &amp;&amp; pnpm install &amp;&amp; pnpm build` 零退出码
+- [ ] `pnpm dev` 跑起后访问 `http://localhost:3000/plan/doh-demo` 展示 mock 数据,七张卡片齐全,动效流畅
+- [ ] Chrome DevTools responsive 模式下 375px/768px/1280px 三个断点都美观
+- [ ] 所有卡片都带 SourceBadge 三态标注
+- [ ] 截图分享按钮能导出 PNG
+- [ ] 尊重 `prefers-reduced-motion: reduce`（动效退化为 fade）
+- [ ] 没有碰 `app/` 或 `cli/` 目录
+</code></pre>
+
+</details>
+
+<hr>
+<h4 id="s6-cli-skill-eval">S6 — CLI + Skill + Eval + 端到端联调</h4>
+<p><strong>模型</strong>：<code>[Tier-2 / Sonnet 4.6]</code>
+<strong>理由</strong>：集成收尾工作,依赖前 5 个会话全部产出
+<strong>依赖</strong>：<strong>S2 + S3 + S4 + S5 全部完成</strong></p>
+<details>
+<summary>📋 复制即用 prompt</summary>
+
+
+<pre><code class="language-markdown">## 1. 项目背景
+`flyai-transit` 的集成收尾会话。前 5 个会话已完成：S1 契约、S2 backend core、S3 fetchers、S4 DOH 知识、S5 前端。现在需要：串起 API、做 Python CLI、写极薄 skill、跑 eval 场景、验收 Phase 1 DoD。
+- 技术栈：Python + Click (CLI)、Claude Skill Markdown、pytest（eval）
+- 仓库根目录：`/Users/yunzhi/Workspace/03_Sandbox/flyai-transit/`
+- 相关 spec/plan：完整 plan 文件 `/Users/yunzhi/.claude/plans/mossy-drifting-lecun.md` 的 §9 Phase 1 DoD
+
+## 2. 你的任务
+1. 串起 `app/api.py` 的三个 endpoint,把 stub 替换成真实调用 `app/core/` + `app/fetchers/`
+2. 实现 `cli/flyai_transit/` 下的 CLI,用 Click,调 backend API 输出 JSON + share_url
+3. 写 `skills/transit-navigator/SKILL.md`（极薄：说明 agent 应该怎么调 CLI）
+4. 写 4 个 eval 场景 + 运行器,全部绿灯
+5. 端到端手动验证 Phase 1 DoD 的 7 条
+
+## 3. 不要做（anti-goals）
+- 不要改 `app/core/` 或 `app/fetchers/` 的业务逻辑（它们是 S2/S3 的契约）
+- 不要改 `web/share/` 的组件内部（是 S5 的契约,只能调用）
+- 不要改 `app/models.py`（是 S1 的契约）
+- 不要重新 curate 知识
+- 不要做 Node 包装（Phase 2 的事）
+
+## 4. 输入 / 输出契约
+**输入**：
+- S1-S5 所有产出
+- `/Users/yunzhi/.claude/plans/mossy-drifting-lecun.md` §9 Phase 1 DoD
+
+**输出文件**：
+- `flyai-transit/app/api.py`（stub 替换为真实 call）
+- `flyai-transit/cli/flyai_transit/__main__.py`
+- `flyai-transit/cli/flyai_transit/commands.py`（`plan`/`delay`/`baggage` 三个命令）
+- `flyai-transit/cli/pyproject.toml`（or 合并进根 pyproject）
+- `flyai-transit/skills/transit-navigator/SKILL.md`（极薄 Markdown,frontmatter + 调 CLI 示例）
+- `flyai-transit/skills/transit-navigator/references/airport_registry.json`（软链 or 复制）
+- `flyai-transit/evals/scenarios/doh_basic.json`
+- `flyai-transit/evals/scenarios/doh_visa_regression.json`（Shore Pass / 绝对化语言断言）
+- `flyai-transit/evals/scenarios/doh_delay_emergency.json`
+- `flyai-transit/evals/scenarios/doh_baggage_experience.json`
+- `flyai-transit/evals/run.py`
+- `flyai-transit/docs/INSTALL.md`（pipx install + skill 手动拷贝两种装法）
+
+## 5. 验收标准
+- [ ] `pytest` 全仓零退出码
+- [ ] `python evals/run.py` 全部场景绿灯,签证回归 case 断言生效
+- [ ] `pipx install ./` 干净装上,`flyai-transit --help` 显示三个命令
+- [ ] 手工跑 `flyai-transit plan --in QR123 --out QR456 --via DOH` 返回完整 JSON + share_url
+- [ ] 打开 share_url 看到 S5 实现的前端页面
+- [ ] `uvicorn app.main:app --reload` 启 backend,`curl http://localhost:8000/v1/plan -X POST -d '...'` 返回完整 JSON
+- [ ] 复刻到 `~/.claude/skills/transit-navigator/` 后 Claude Code 能识别并触发
+- [ ] Phase 1 DoD 的 7 条全部手工验证通过
+</code></pre>
+
+</details>
+
+<hr>
+<h4 id="s7-polish-readme-changelog">S7[?] — 文档 polish + README + CHANGELOG（可选）</h4>
+<p><strong>模型</strong>：<code>[Tier-3 / Haiku 4.5]</code>
+<strong>理由</strong>：纯文本润色,Haiku 最省钱
+<strong>依赖</strong>：S6 完成</p>
+<details>
+<summary>📋 复制即用 prompt</summary>
+
+
+<pre><code class="language-markdown">## 1. 项目背景
+`flyai-transit` Phase 1 已完成实现,现在做发布前的文档润色。
+- 仓库根目录：`/Users/yunzhi/Workspace/03_Sandbox/flyai-transit/`
+- 相关 spec/plan：所有 `docs/*.md` 和 `README.md`
+
+## 2. 你的任务
+润色所有项目文档：README.md（加架构图 + 快速开始 + 截图）、INSTALL.md（两种装法详细步骤）、CHANGELOG.md（Phase 1 变更）、CONTRIBUTING.md（贡献指南 + 知识 curate 流程）。
+
+## 3. 不要做
+- 不要改任何代码
+- 不要改 API schema / CLI 命令
+- 不要改业务规则文档（SPEC.md）
+
+## 4. 输入 / 输出契约
+**输入**：`flyai-transit/` 下所有已有文档 + `README.md`
+**输出**：润色后的 README/INSTALL/CHANGELOG/CONTRIBUTING,语言流畅、格式统一、带 emoji 和代码块
+
+## 5. 验收标准
+- [ ] README 包含「是什么 / 装什么 / 跑什么 / 贡献什么」四段
+- [ ] 每个 .md 文件通过 markdownlint
+- [ ] CHANGELOG 按 Keep a Changelog 格式
+- [ ] 没有改任何 .py / .ts / .tsx / .json 文件
+</code></pre>
+
+</details>
+
+<hr>
+<h3 id="_8">执行建议</h3>
+<ol>
+<li><strong>开 S1 会话（Opus 4.6）</strong>，产出契约后<strong>停下</strong>，人工 review <code>app/models.py</code> 和 <code>docs/SPEC.md</code> 是否符合你的期望</li>
+<li><strong>同时开 4 个 Sonnet 会话（S2 / S3 / S4 / S5）并行跑</strong>
+   - S4 运行中你需要审校 <code>visa_whitelist.json</code> 的签证条款
+   - 其他三个会话完全自动</li>
+<li><strong>等 4 个都绿灯后再开 S6</strong>（集成收尾，Sonnet）</li>
+<li><strong>可选</strong>：开 S7 做文档 polish（Haiku 便宜）</li>
+</ol>
+<h3 id="_9">预估节省</h3>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>单会话一把梭</th>
+<th>多会话拆分</th>
+<th>节省</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Token 消耗</td>
+<td>~450k</td>
+<td>~270k</td>
+<td><strong>~40%</strong></td>
+</tr>
+<tr>
+<td>费用</td>
+<td>~$6.75</td>
+<td>~$2.60</td>
+<td><strong>~62%</strong></td>
+</tr>
+<tr>
+<td>墙钟时间（按 4 并行）</td>
+<td>连续 ~12 小时</td>
+<td>S1（30 min）+ 并行 ~3 小时 + S6（1 小时）≈ <strong>5 小时</strong></td>
+<td><strong>~58%</strong></td>
+</tr>
+<tr>
+<td>人工审校点</td>
+<td>很难插入</td>
+<td>S1 产出后 + S4 签证审校 + S6 前 DoD 审校，共 3 个清晰断点</td>
+<td>✅ 可控性大幅提升</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">跨工具复用</h3>
+<p>以上 prompt 对 Cursor / Cline / Codex CLI / Windsurf 都适用 —— 只要把 <code>[Tier-1 / Opus 4.6]</code> 换成各家对应档位型号即可：</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Anthropic</th>
+<th>OpenAI</th>
+<th>Google</th>
+<th>开源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tier-1 推理</td>
+<td>Opus 4.6</td>
+<td>GPT-5.4</td>
+<td>Gemini 3.1 Pro</td>
+<td>DeepSeek V3.2</td>
+</tr>
+<tr>
+<td>Tier-2 平衡</td>
+<td><strong>Sonnet 4.6</strong></td>
+<td>GPT-5.4 mini</td>
+<td>Gemini 3.1 Flash</td>
+<td>Qwen3-Coder-Next</td>
+</tr>
+<tr>
+<td>Tier-3 快速</td>
+<td>Haiku 4.5</td>
+<td>GPT-5.4 nano</td>
+<td>Gemini 3.1 Flash-Lite</td>
+<td>Qwen-Coder 本地</td>
+</tr>
+</tbody>
+</table>
+        </article>
+        <div class="footer-note">
+          生成时间：2026-04-11 · 输出位置：<code>/Users/yunzhi/Workspace/03_Sandbox/flyai bb/flyai-transit/web/share/plan-mossy-drifting-lecun.html</code>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slugCounts = new Map();
+      const slugify = (text) => {
+        const base = text
+          .toLowerCase()
+          .replace(/<[^>]+>/g, '')
+          .replace(/[^\p{L}\p{N}]+/gu, '-')
+          .replace(/^-+|-+$/g, '') || 'section';
+        const seen = slugCounts.get(base) || 0;
+        slugCounts.set(base, seen + 1);
+        return seen ? `${base}-${seen + 1}` : base;
+      };
+
+      const toc = document.getElementById('toc');
+      const headings = Array.from(document.querySelectorAll('#content h2, #content h3'))
+        .filter((el) => !el.closest('details'));
+
+      headings.forEach((heading) => {
+        if (!heading.id) heading.id = slugify(heading.textContent.trim());
+        const link = document.createElement('a');
+        link.href = `#${heading.id}`;
+        link.className = `nav-link level-${heading.tagName === 'H2' ? '2' : '3'}`;
+        link.textContent = heading.textContent.trim();
+        toc.appendChild(link);
+      });
+    })();
+  </script>
+</body>
+</html>

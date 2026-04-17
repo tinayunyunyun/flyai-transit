@@ -1,0 +1,76 @@
+{
+  "pagination": {
+    "limit": 100,
+    "offset": 0,
+    "count": 1,
+    "total": 2
+  },
+  "data": [
+    {
+      "flight_date": "2026-04-10",
+      "flight_status": "active",
+      "departure": {
+        "airport": "Doha International",
+        "timezone": "Asia/Qatar",
+        "iata": "DOH",
+        "icao": "OTHH",
+        "terminal": null,
+        "gate": "C18",
+        "delay": 20,
+        "scheduled": "2026-04-10T01:50:00+00:00",
+        "estimated": "2026-04-10T01:50:00+00:00",
+        "actual": "2026-04-10T01:38:00+00:00",
+        "estimated_runway": "2026-04-10T01:38:00+00:00",
+        "actual_runway": "2026-04-10T01:38:00+00:00"
+      },
+      "arrival": {
+        "airport": "Milano Malpensa",
+        "timezone": "Europe/Rome",
+        "iata": "MXP",
+        "icao": "LIMC",
+        "terminal": "1",
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-04-10T07:10:00+00:00",
+        "delay": null,
+        "estimated": "2026-04-10T07:30:00+00:00",
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "airline": {
+        "name": "Qatar Airways",
+        "iata": "QR",
+        "icao": "QTR"
+      },
+      "flight": {
+        "number": "123",
+        "iata": "QR123",
+        "icao": "QTR123",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "A7-BHF",
+        "iata": "B789",
+        "icao": "B789",
+        "icao24": "06A2E9"
+      },
+      "live": {
+        "updated": "2026-04-10T02:04:38+00:00",
+        "latitude": 31.1145,
+        "longitude": 30.1739,
+        "altitude": 12192,
+        "direction": 303,
+        "speed_horizontal": 788.952,
+        "speed_vertical": 0,
+        "is_ground": false
+      }
+    }
+  ],
+  "_meta": {
+    "captured_at": "2026-04-10",
+    "purpose": "golden fixture - active status with complete live tracking, gate C18, delay 20min",
+    "source": "Aviationstack free tier real response during flyai-transit Phase 0 research",
+    "notable": "proves free tier includes full live object (lat/lon/altitude/speed) despite docs saying otherwise"
+  }
+}

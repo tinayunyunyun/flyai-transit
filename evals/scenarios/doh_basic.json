@@ -1,0 +1,87 @@
+{
+  "_meta": {
+    "name": "doh_basic",
+    "description": "QR570 DOH→DEL, 3h20m transit — verifies 6-module completeness and concourse mapping",
+    "mode": "plan"
+  },
+  "command": ["plan", "--in", "QR123", "--out", "QR570", "--via", "DOH", "--date", "2026-04-10"],
+  "assertions": [
+    {
+      "id": "plan_id_present",
+      "description": "plan_id must exist and contain 'doh'",
+      "path": "plan_id",
+      "op": "contains",
+      "value": "doh"
+    },
+    {
+      "id": "share_url_present",
+      "description": "share_url must exist and contain 'transit.fly.ai'",
+      "path": "share_url",
+      "op": "contains",
+      "value": "transit.fly.ai"
+    },
+    {
+      "id": "six_modules_mct",
+      "description": "mct module must be present",
+      "path": "mct",
+      "op": "exists"
+    },
+    {
+      "id": "six_modules_immigration",
+      "description": "immigration module must be present",
+      "path": "immigration",
+      "op": "exists"
+    },
+    {
+      "id": "six_modules_baggage",
+      "description": "baggage_decision module must be present",
+      "path": "baggage_decision",
+      "op": "exists"
+    },
+    {
+      "id": "six_modules_visa",
+      "description": "visa_check module must be present",
+      "path": "visa_check",
+      "op": "exists"
+    },
+    {
+      "id": "six_modules_steps",
+      "description": "steps must be a non-empty list",
+      "path": "steps",
+      "op": "non_empty_list"
+    },
+    {
+      "id": "six_modules_cards",
+      "description": "cards must be a non-empty list",
+      "path": "cards",
+      "op": "non_empty_list"
+    },
+    {
+      "id": "concourse_mapping_or_none",
+      "description": "concourse_mapping key must exist (can be null for range gate)",
+      "path": "concourse_mapping",
+      "op": "key_exists"
+    },
+    {
+      "id": "doh_no_immigration",
+      "description": "DOH transit should NOT require immigration (airside transit)",
+      "path": "immigration.required",
+      "op": "equals",
+      "value": false
+    },
+    {
+      "id": "time_pressure_valid",
+      "description": "time_pressure must be one of: relaxed, normal, tight",
+      "path": "time_pressure",
+      "op": "in",
+      "value": ["relaxed", "normal", "tight"]
+    },
+    {
+      "id": "mct_actual_need_positive",
+      "description": "mct.actual_need_minutes must be a positive integer",
+      "path": "mct.actual_need_minutes",
+      "op": "gt",
+      "value": 0
+    }
+  ]
+}

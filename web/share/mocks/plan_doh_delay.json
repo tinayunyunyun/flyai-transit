@@ -1,0 +1,142 @@
+{
+  "plan_id": "doh-delay-demo",
+  "created_at": "2026-04-15T10:00:00Z",
+  "expires_at": "2026-04-16T10:00:00Z",
+  "source_type": "rule",
+  "source_url": null,
+  "fetched_at": "2026-04-15T10:00:00Z",
+  "transit_airport": {
+    "iata": "DOH",
+    "name": "哈马德国际机场",
+    "source_type": "rule",
+    "source_url": "https://dohahamadairport.com/",
+    "fetched_at": "2026-04-10T00:00:00Z"
+  },
+  "inbound_flight": {
+    "flight_iata": "QR123",
+    "airline_iata": "QR",
+    "airline_name": "Qatar Airways",
+    "departure_iata": "PVG",
+    "arrival_iata": "DOH",
+    "departure_gate": null,
+    "arrival_gate": "C18",
+    "delay_minutes": 75,
+    "status": "active",
+    "source_type": "rule",
+    "source_url": "https://aviationstack.com",
+    "fetched_at": "2026-04-15T10:00:00Z"
+  },
+  "outbound_flight": {
+    "flight_iata": "QR456",
+    "airline_iata": "QR",
+    "airline_name": "Qatar Airways",
+    "departure_iata": "DOH",
+    "arrival_iata": "LHR",
+    "departure_gate": "B12",
+    "status": "scheduled",
+    "source_type": "rule",
+    "source_url": "https://aviationstack.com",
+    "fetched_at": "2026-04-15T10:00:00Z"
+  },
+  "delay_minutes": 75,
+  "original_transit_minutes": 180,
+  "remaining_transit_minutes": 105,
+  "verdict": "unlikely",
+  "mct_minutes": 60,
+  "actual_need_minutes": 55,
+  "rush_steps": [
+    {
+      "step_number": 1,
+      "title": "落地前请求优先下机",
+      "description": "落地前 20 分钟告知乘务员你有紧张的转机，请求靠前座位旅客先行离机。多数乘务员会广播协助",
+      "estimated_minutes": 3,
+      "image_key": "arrivals",
+      "source_type": "experience",
+      "source_url": null,
+      "fetched_at": null
+    },
+    {
+      "step_number": 2,
+      "title": "快速通过转机安检",
+      "description": "走最短安检队伍，提前将电脑和液体取出。若有优先通道（卡塔尔航空商务/白金）优先使用",
+      "estimated_minutes": 10,
+      "image_key": "security",
+      "source_type": "experience",
+      "source_url": null,
+      "fetched_at": null
+    },
+    {
+      "step_number": 3,
+      "title": "快步或跑步前往 B 区",
+      "description": "DOH C 区到 B 区步行约 10 分钟。跟随指示牌，途中如有内部摆渡车请优先乘坐",
+      "estimated_minutes": 12,
+      "image_key": "departures",
+      "source_type": "rule",
+      "source_url": null,
+      "fetched_at": null
+    },
+    {
+      "step_number": 4,
+      "title": "到达 B12 时出示登机牌",
+      "description": "若已过 T-20 分钟但登机口未关闭，出示登机牌并告知工作人员紧急转机情况",
+      "estimated_minutes": 5,
+      "image_key": "gate",
+      "source_type": "experience",
+      "source_url": null,
+      "fetched_at": null
+    }
+  ],
+  "alternative_flights": [
+    {
+      "flight_iata": "QR789",
+      "airline_name": "Qatar Airways",
+      "scheduled_departure": "2026-04-15T17:30:00Z",
+      "scheduled_arrival": "2026-04-15T22:15:00Z",
+      "arrival_iata": "LHR",
+      "gate": "B7",
+      "same_airline": true,
+      "rebooking_note": "联程票可在卡塔尔航空服务柜台（DOH 到达厅 T 区）免费改签，无需支付手续费",
+      "source_type": "rule",
+      "source_url": "https://aviationstack.com",
+      "fetched_at": "2026-04-15T10:00:00Z"
+    },
+    {
+      "flight_iata": "BA107",
+      "airline_name": "British Airways",
+      "scheduled_departure": "2026-04-15T19:45:00Z",
+      "scheduled_arrival": "2026-04-16T01:00:00Z",
+      "arrival_iata": "LHR",
+      "gate": null,
+      "same_airline": false,
+      "rebooking_note": "异航司，需在 QR 服务台确认是否有联程协议，或自行购买",
+      "source_type": "rule",
+      "source_url": "https://aviationstack.com",
+      "fetched_at": "2026-04-15T10:00:00Z"
+    },
+    {
+      "flight_iata": "QR801",
+      "airline_name": "Qatar Airways",
+      "scheduled_departure": "2026-04-15T23:55:00Z",
+      "scheduled_arrival": "2026-04-16T05:10:00Z",
+      "arrival_iata": "LHR",
+      "gate": null,
+      "same_airline": true,
+      "rebooking_note": "末班次 QR 直飞伦敦，确保能在合理时间抵达。可免费改签",
+      "source_type": "rule",
+      "source_url": "https://aviationstack.com",
+      "fetched_at": "2026-04-15T10:00:00Z"
+    }
+  ],
+  "live_position": {
+    "latitude": 31.1145,
+    "longitude": 30.1739,
+    "altitude": 12192,
+    "speed_horizontal": 788.952,
+    "is_ground": false
+  },
+  "cards": [
+    {"card_type": "delay_emergency", "title": "延误应急", "visible": true, "data": {}},
+    {"card_type": "time_budget", "title": "时间预算", "visible": true, "data": {}}
+  ],
+  "share_url": "https://transit.fly.ai/plan/doh-delay-demo"
+}

@@ -1,0 +1,211 @@
+{
+  "_comment": "签证白名单 — 只允许使用此文件中的条目得出签证结论。未匹配一律返回 unknown。来源：SPEC.md §3",
+  "_verification_methodology": "三层验证流程：L1 机场官网 → L2 当地政府官网 → L3 中国领事馆官网，三源一致后设置 confidence=high",
+  "_schema": {
+    "entries": "{ airport_iata → VisaRule[] }",
+    "VisaRule": {
+      "nationality": "ISO 3166-1 alpha-2 国家代码（CN=中国大陆）",
+      "max_hours": "最长停留小时数（null 表示无限制或仅 airside）",
+      "conditions": "适用条件列表（必须满足全部条件才算符合）",
+      "verdict": "not_required | twov_eligible | required | unknown",
+      "confidence": "high | medium | low",
+      "source_urls": "官方来源 URL 列表",
+      "fetched_at": "ISO 8601 时间戳（数据核实时间）",
+      "notes": "额外说明（可选）"
+    }
+  },
+  "entries": {
+    "DOH": [
+      {
+        "_scenario": "airside 中转（不出境，适用于绝大多数中转旅客）",
+        "_verification": "L1 dohahamadairport.com 直接抓取确认：国际转国际 airside 无需签证",
+        "nationality": "CN",
+        "max_hours": null,
+        "conditions": [
+          "必须在 airside（机场安全区内）停留，不出境进入卡塔尔",
+          "必须持有已确认的续程机票",
+          "无需任何卡塔尔签证，无国籍限制"
+        ],
+        "verdict": "not_required",
+        "confidence": "high",
+        "source_urls": [
+          "https://dohahamadairport.com/airport-guide/at-the-airport/visas-immigration",
+          "https://www.qatarairways.com/en/transit.html"
+        ],
+        "fetched_at": "2026-04-10T00:00:00Z",
+        "notes": "适用所有国籍的 airside 中转旅客，无签证要求。跟紫色 Transfer 标志走，过转机安检后直接前往出发登机口。"
+      },
+      {
+        "_scenario": "出境进入卡塔尔（Stopover / 市区游览，≤30天）",
+        "_verification": "三层验证通过：L1(dohahamadairport.com) + L2(visitqatar.com/mofa.gov.qa 2018-12-26公告) + L3(qa.china-embassy.gov.cn 2018-07-12公告)",
+        "nationality": "CN",
+        "max_hours": 720,
+        "conditions": [
+          "持中国普通护照（非外交、公务、应急旅行证件）",
+          "护照有效期须超过入境日起 6 个月",
+          "必须持有已确认的续程/回程机票",
+          "须有足够在卡塔尔停留的资金证明",
+          "中卡双边互免签证协议（2018-12-21 生效），免签最长 30 天",
+          "可申请延期 30 天（向卡塔尔内政部 MOI 申请）"
+        ],
+        "verdict": "not_required",
+        "confidence": "high",
+        "source_urls": [
+          "https://mofa.gov.qa/en/qatar/latest-articles/latest-news/details/2018/12/26/visa-exemption-agreement-between-qatar-and-china-enters-into-force",
+          "http://qa.china-embassy.gov.cn/eng/lsfw/Visas/201807/t20180712_1603733.htm",
+          "https://visitqatar.com/intl-en/plan-your-trip/visas"
+        ],
+        "fetched_at": "2026-04-10T00:00:00Z",
+        "notes": "2018-12-21 生效的中卡双边互免签证协议覆盖中国普通护照持有人。visitqatar.com 直接抓取确认：中国在 102 国免签名单内。三层来源一致。旧版 SPEC 中的矛盾（102 国名单不含中国）已解决：102 国名单指旅游 eVisa 系统，双边协议为独立渠道且优先级更高。"
+      },
+      {
+        "_scenario": "卡塔尔航空 96 小时免费过境签（出境游览，仅限 QR 运营航班）",
+        "_verification": "L1 visitqatar.com 直接抓取 + QR 官方新闻稿确认；在线申请系统暂停通过 FlyerTalk + QR 客服确认",
+        "nationality": "CN",
+        "max_hours": 96,
+        "conditions": [
+          "入港和出港均须为卡塔尔航空（QR）实际运营的航班（非代码共享）",
+          "在 DOH 停留时间须在 5 小时至 96 小时之间",
+          "⚠️ 在线申请系统（transitvisa.qatarairways.com）已于 2023 年暂停，须前往机场内 Discover Qatar 过境台或 QR 售票柜台申请",
+          "对持中国护照的旅客来说，此渠道实为备选——中国普通护照已享有双边免签协议（见上一条）",
+          "费用：免费（Discover Qatar Stopover 套餐额外费用 QAR 100）"
+        ],
+        "verdict": "twov_eligible",
+        "confidence": "high",
+        "source_urls": [
+          "https://visitqatar.com/intl-en/plan-your-trip/visas",
+          "https://www.qatarairways.com/en-np/press-releases/2016/Oct/pressrelease_transitvisa.html"
+        ],
+        "fetched_at": "2026-04-10T00:00:00Z",
+        "notes": "2016 年 9 月 26 日 QR 宣布的所有国籍免费过境签计划。对 CN 护照旅客，由于双边免签协议已覆盖，此渠道在实际操作中是备选路径，但仍有效。申请须在 Discover Qatar Transit Desk（Duty-Free Plaza 内）。在线申请暂停的 FlyerTalk 讨论帖：https://www.flyertalk.com/forum/qatar-airways-privilege-club/2113106-qatar-transit-visa-suspended.html"
+      }
+    ],
+    "NRT": [
+      {
+        "_scenario": "白天 airside 中转（06:00-24:00，不出境，T1/T2 之间）",
+        "_verification": "L1 narita-airport.jp 直接抓取：T1↔T2 有 airside 接驳巴士，无需过边检",
+        "nationality": "CN",
+        "max_hours": null,
+        "conditions": [
+          "仅限在 airside（安全区内）中转，不出境",
+          "必须在成田机场运营时间内完成中转（06:00–24:00，机场午夜关闭）",
+          "T1↔T2 有 airside 接驳巴士（8-12 分钟），无需过边检",
+          "T3 无 airside 连接，换楼需出境（T3 涉及换楼需另行考量）",
+          "所有中转旅客须过日本转机安检（re-screening）"
+        ],
+        "verdict": "not_required",
+        "confidence": "high",
+        "source_urls": [
+          "https://www.narita-airport.jp/en/airportguide/connect/inter-inter/",
+          "https://www.moj.go.jp/isa/"
+        ],
+        "fetched_at": "2026-04-10T00:00:00Z",
+        "notes": "NRT 白天 T1/T2 airside 中转无需日本签证。过夜中转（机场关闭后）须出境，CN 护照需日本签证——见下一条目。"
+      },
+      {
+        "_scenario": "过夜中转（凌晨须出机场）",
+        "_verification": "L1 narita-airport.jp 直接抓取：机场 06:00-24:00 运营，过夜须出境",
+        "nationality": "CN",
+        "max_hours": null,
+        "conditions": [
+          "成田机场运营时间为 06:00–24:00，午夜后安全区关闭",
+          "凌晨中转旅客须出境（入境日本）",
+          "中国大陆（CN）护照须持有效日本签证方可入境"
+        ],
+        "verdict": "required",
+        "confidence": "high",
+        "source_urls": [
+          "https://www.narita-airport.jp/en/airportguide/connect/inter-inter/",
+          "https://www.moj.go.jp/isa/"
+        ],
+        "fetched_at": "2026-04-10T00:00:00Z",
+        "notes": "建议中国大陆旅客避免安排 NRT 过夜中转行程。若必须，须提前申请日本签证。"
+      }
+    ],
+    "ICN": [
+      {
+        "_scenario": "airside 中转（不出境，≤24 小时）",
+        "_verification": "L1 airport.kr 确认 airside 无需入境；L2 hikorea.go.kr TWOV 政策",
+        "nationality": "CN",
+        "max_hours": 24,
+        "conditions": [
+          "仅限在 ICN 国际出发候机区（airside）停留",
+          "必须持有已确认的续程机票",
+          "停留不超过 24 小时（超过需韩国签证）",
+          "不得出境进入韩国市区"
+        ],
+        "verdict": "not_required",
+        "confidence": "high",
+        "source_urls": [
+          "https://www.airport.kr/ap_cnt/en/trn/intro/intro.do",
+          "https://www.hikorea.go.kr/"
+        ],
+        "fetched_at": "2026-04-10T00:00:00Z",
+        "notes": "ICN airside 中转 ≤24h 对 CN 免签。出境进入韩国市区：K-ETA 不适用于中国大陆护照，个人旅客须申请韩国签证（2025-09 至 2026-06 有 3 人以上团体免签政策）。"
+      }
+    ],
+    "HKG": [
+      {
+        "_scenario": "airside 中转（不出境）",
+        "_verification": "L1 hongkongairport.com 确认 airside 中转无需签证",
+        "nationality": "CN",
+        "max_hours": null,
+        "conditions": [
+          "HKG airside 转机（国际转国际）无需香港签证或通行证",
+          "必须持有已确认的续程机票",
+          "所有中转旅客须过 Transfer Security Screening（含液体 STEB 检查）",
+          "不得出境进入香港市区（出境需往来港澳通行证或香港签证）"
+        ],
+        "verdict": "not_required",
+        "confidence": "high",
+        "source_urls": [
+          "https://www.hongkongairport.com/en/passenger-guide/transfer-transit/",
+          "https://www.immd.gov.hk/eng/services/visas/transit-without-visa.html"
+        ],
+        "fetched_at": "2026-04-10T00:00:00Z",
+        "notes": "HKG airside 中转对中国大陆护照免签。出境进入香港市区须持往来港澳通行证（回乡证）或香港签注。"
+      }
+    ],
+    "SIN": [
+      {
+        "_scenario": "T1/T2/T3 airside 中转（不出境）",
+        "_verification": "L1 changiairport.com 确认 T1-T3 airside 无需签证；T4 例外",
+        "nationality": "CN",
+        "max_hours": null,
+        "conditions": [
+          "T1/T2/T3 之间 airside 转机（SkyTrain 连接），无需新加坡签证",
+          "必须持有已确认的续程机票",
+          "不得出境进入新加坡市区",
+          "T4 无 airside 连接，若涉及 T4 换楼须过边检（见下条目）"
+        ],
+        "verdict": "not_required",
+        "confidence": "high",
+        "source_urls": [
+          "https://www.changiairport.com/en/fly/transit-guide.html",
+          "https://www.ica.gov.sg/enter-transit-depart/transiting-through-singapore"
+        ],
+        "fetched_at": "2026-04-10T00:00:00Z",
+        "notes": "SIN T1/T2/T3 airside 中转对中国大陆护照免签。T4 换楼为例外情况，需单独处理。"
+      },
+      {
+        "_scenario": "T4 换楼（须过边检入境新加坡）",
+        "_verification": "L1 changiairport.com 确认 T4 无 airside 连接；出境入境具体签证要求待核实",
+        "nationality": "CN",
+        "max_hours": null,
+        "conditions": [
+          "T4 与 T1/T2/T3 之间无 airside 连接，换楼须出境后乘陆侧接驳巴士",
+          "出境进入新加坡：具体签证/ETA 要求请以 ica.gov.sg 最新政策为准",
+          "⚠️ 建议旅客尽量避免安排涉及 T4 换楼的行程"
+        ],
+        "verdict": "unknown",
+        "confidence": "low",
+        "source_urls": [
+          "https://www.ica.gov.sg/enter-transit-depart/transiting-through-singapore",
+          "https://www.changiairport.com/en/fly/transit-guide.html"
+        ],
+        "fetched_at": "2026-04-10T00:00:00Z",
+        "notes": "T4 换楼需过边检的情况较少见，大多数 CN 旅客的 SIN 行程不涉及 T4。具体入境签证/ETA 要求待核实 ica.gov.sg 最新政策。"
+      }
+    ]
+  }
+}

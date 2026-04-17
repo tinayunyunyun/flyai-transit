@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlyAI Transit — Boarding Pass (Animate)</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --card-stock: #F7F4EE;
+    --card-stock-dark: #EDE9E0;
+    --charcoal: #2D2D2D;
+    --charcoal-light: #5A5A5A;
+    --stamp-red: #C84B31;
+    --stamp-red-light: rgba(200, 75, 49, 0.08);
+    --border: #D6D0C4;
+    --text-muted: #8A8478;
+    --ff-display: 'Outfit', sans-serif;
+    --ff-mono: 'IBM Plex Mono', monospace;
+  }
+
+  body {
+    background: #E8E4DB;
+    font-family: var(--ff-display);
+    color: var(--charcoal);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px;
+  }
+
+  .boarding-pass {
+    background: var(--card-stock);
+    max-width: 520px;
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow:
+      0 1px 2px rgba(0,0,0,0.06),
+      0 8px 24px rgba(0,0,0,0.08),
+      inset 0 1px 0 rgba(255,255,255,0.7);
+  }
+
+  /* === HERO BANNER === */
+  .hero {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+  }
+  .hero img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: saturate(0.7) contrast(1.05);
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(45,45,45,0.15) 0%, rgba(45,45,45,0.75) 100%);
+    display: flex; flex-direction: column;
+    justify-content: flex-end;
+    padding: 24px 28px;
+  }
+  .hero-badge {
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 6px;
+  }
+  .hero-title {
+    font-family: var(--ff-display);
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  /* === ROUTE SECTION === */
+  .route-section {
+    padding: 28px 28px 24px;
+  }
+  .route-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .route-point { text-align: center; flex: 0 0 auto; }
+  .route-iata {
+    font-family: var(--ff-mono);
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -2px;
+    color: var(--charcoal);
+  }
+  .route-city {
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .route-connector {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 14px;
+  }
+  .route-line-svg {
+    width: 100%;
+    height: 2px;
+    overflow: visible;
+  }
+  .route-line {
+    width: 100%;
+    height: 0;
+    border-top: 2px dashed var(--border);
+    position: relative;
+  }
+  .route-plane {
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 16px;
+    color: var(--stamp-red);
+    background: var(--card-stock);
+    padding: 0 6px;
+  }
+  .route-label {
+    font-family: var(--ff-mono);
+    font-size: 10px;
+    color: var(--stamp-red);
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  /* === PERFORATED DIVIDER === */
+  .perforation {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    margin: 4px 0;
+  }
+  .perf-circle-left, .perf-circle-right {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #E8E4DB;
+    flex-shrink: 0;
+  }
+  .perf-line {
+    flex: 1;
+    border-top: 2px dashed var(--border);
+    margin: 0 -2px;
+  }
+
+  /* === FLIGHT FIELDS === */
+  .fields-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    padding: 20px 28px;
+  }
+  .field {
+    padding: 8px 0;
+  }
+  .field:not(:last-child) {
+    border-right: 1px solid var(--card-stock-dark);
+    padding-right: 16px;
+  }
+  .field:not(:first-child) {
+    padding-left: 16px;
+  }
+  .field-label {
+    font-family: var(--ff-mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .field-value {
+    font-family: var(--ff-mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--charcoal);
+    line-height: 1.2;
+  }
+  .field-value.small {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* === CONTENT CARD === */
+  .card-section {
+    padding: 0 28px 20px;
+  }
+  .card {
+    background: var(--card-stock);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--stamp-red-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .card-title {
+    font-family: var(--ff-display);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--charcoal);
+  }
+  .card-subtitle {
+    font-family: var(--ff-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Step list */
+  .step-list { list-style: none; }
+  .step-item {
+    display: flex;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--card-stock-dark);
+  }
+  .step-item:last-child { border-bottom: none; }
+  .step-num {
+    font-family: var(--ff-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--stamp-red);
+    width: 22px;
+    text-align: right;
+    flex-shrink: 0;
+    padding-top: 1px;
+  }
+  .step-text {
+    font-family: var(--ff-display);
+    font-size: 14px;
+    color: var(--charcoal);
+    line-height: 1.5;
+  }
+  .step-meta {
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Time budget bar */
+  .budget-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--card-stock-dark);
+  }
+  .budget-row:last-child { border-bottom: none; }
+  .budget-label {
+    font-family: var(--ff-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--charcoal);
+    width: 100px;
+    flex-shrink: 0;
+  }
+  .budget-bar-track {
+    flex: 1;
+    height: 10px;
+    background: var(--card-stock-dark);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .budget-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.1s;
+  }
+  .fill-red { background: var(--stamp-red); }
+  .fill-charcoal { background: var(--charcoal); }
+  .fill-muted { background: var(--text-muted); }
+  .budget-time {
+    font-family: var(--ff-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--charcoal);
+    width: 48px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* Baggage verdict */
+  .verdict-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: rgba(200, 75, 49, 0.06);
+    border: 1px solid rgba(200, 75, 49, 0.2);
+    border-radius: 8px;
+  }
+  .verdict-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+  .verdict-text {
+    font-family: var(--ff-display);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--charcoal);
+    line-height: 1.4;
+  }
+  .verdict-detail {
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* === STAMP / SOURCE === */
+  .stamp-section {
+    padding: 8px 28px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .stamp {
+    width: 72px; height: 72px;
+    border: 2.5px solid var(--stamp-red);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(-8deg);
+    opacity: 0.7;
+  }
+  .stamp-top {
+    font-family: var(--ff-mono);
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--stamp-red);
+  }
+  .stamp-main {
+    font-family: var(--ff-mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--stamp-red);
+    line-height: 1;
+  }
+  .stamp-bottom {
+    font-family: var(--ff-mono);
+    font-size: 7px;
+    color: var(--stamp-red);
+    letter-spacing: 1px;
+  }
+  .source-info {
+    text-align: right;
+  }
+  .source-label {
+    font-family: var(--ff-mono);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .source-value {
+    font-family: var(--ff-display);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--charcoal);
+  }
+
+  /* ===========================================
+     ANIMATE ENHANCEMENTS
+     =========================================== */
+
+  @media (prefers-reduced-motion: no-preference) {
+
+    /* --- Entrance: fade-slide-up for all animatable sections --- */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .anim-entrance {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    .anim-entrance.anim-visible {
+      animation: fadeSlideUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Staggered delays for cards */
+    .card-section .card:nth-child(1).anim-visible { animation-delay: 0s; }
+    .card-section .card:nth-child(2).anim-visible { animation-delay: 0.12s; }
+    .card-section .card:nth-child(3).anim-visible { animation-delay: 0.24s; }
+
+    /* --- Route line draws itself (SVG stroke-dashoffset) --- */
+    @keyframes drawLine {
+      from { stroke-dashoffset: 200; }
+      to   { stroke-dashoffset: 0; }
+    }
+    .route-line-svg line {
+      stroke-dasharray: 6 6;
+      stroke-dashoffset: 200;
+    }
+    .route-connector.anim-visible .route-line-svg line {
+      animation: drawLine 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* --- Split-flap flip effect for field values --- */
+    @keyframes flipIn {
+      0%   { transform: rotateX(90deg); opacity: 0; }
+      40%  { transform: rotateX(-8deg); opacity: 1; }
+      65%  { transform: rotateX(4deg); }
+      100% { transform: rotateX(0deg); opacity: 1; }
+    }
+    .field-value {
+      transform-origin: center bottom;
+      perspective: 400px;
+    }
+    .fields-grid.anim-visible .field:nth-child(1) .field-value {
+      animation: flipIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0s forwards;
+    }
+    .fields-grid.anim-visible .field:nth-child(2) .field-value {
+      animation: flipIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+    }
+    .fields-grid.anim-visible .field:nth-child(3) .field-value {
+      animation: flipIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+    }
+
+    /* --- Budget bar fill animation --- */
+    @keyframes barFill {
+      from { width: 0%; }
+    }
+    .budget-bar-fill.anim-bar-active {
+      animation: barFill 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* --- Step number count-up (handled via JS, this is the visual style) --- */
+    .step-num {
+      display: inline-block;
+      transition: transform 0.3s ease;
+    }
+
+    /* --- Stamp: rotate + bounce in --- */
+    @keyframes stampDown {
+      0%   { transform: rotate(15deg) scale(1.8); opacity: 0; }
+      50%  { transform: rotate(-12deg) scale(0.95); opacity: 0.8; }
+      70%  { transform: rotate(-6deg) scale(1.05); opacity: 0.7; }
+      100% { transform: rotate(-8deg) scale(1); opacity: 0.7; }
+    }
+    .stamp {
+      opacity: 0;
+      transform: rotate(15deg) scale(1.8);
+    }
+    .stamp.anim-visible {
+      animation: stampDown 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* --- Card hover: lift + shadow --- */
+    .card {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    /* --- Perforation shimmer --- */
+    @keyframes perfShimmer {
+      0%   { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .perf-line {
+      position: relative;
+    }
+    .perf-line::after {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        transparent 40%,
+        rgba(200, 75, 49, 0.15) 50%,
+        transparent 60%,
+        transparent 100%
+      );
+      background-size: 200% 100%;
+      animation: perfShimmer 4s ease-in-out infinite;
+    }
+
+    /* --- Hero parallax-like subtle scale on load --- */
+    @keyframes heroReveal {
+      from { transform: scale(1.08); opacity: 0.7; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+    .hero img {
+      animation: heroReveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes heroBadgeFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero-badge {
+      opacity: 0;
+      animation: heroBadgeFade 0.6s ease 0.4s forwards;
+    }
+    .hero-title {
+      opacity: 0;
+      animation: heroBadgeFade 0.6s ease 0.55s forwards;
+    }
+
+  } /* end prefers-reduced-motion */
+</style>
+</head>
+<body>
+
+<div class="boarding-pass">
+
+  <!-- HERO -->
+  <div class="hero">
+    <img src="public/images/doh/hero-banner.jpg" alt="Hamad International Airport">
+    <div class="hero-overlay">
+      <div class="hero-badge">FlyAI Transit Guide</div>
+      <div class="hero-title">多哈哈马德国际机场<br>中转完全指南</div>
+    </div>
+  </div>
+
+  <!-- ROUTE -->
+  <div class="route-section">
+    <div class="route-row">
+      <div class="route-point anim-entrance">
+        <div class="route-iata">PVG</div>
+        <div class="route-city">Shanghai</div>
+      </div>
+      <div class="route-connector anim-entrance">
+        <svg class="route-line-svg" viewBox="0 0 200 2" preserveAspectRatio="none">
+          <line x1="0" y1="1" x2="200" y2="1" stroke="var(--border)" stroke-width="2"/>
+        </svg>
+        <div class="route-label">via DOH</div>
+      </div>
+      <div class="route-point anim-entrance">
+        <div class="route-iata">DOH</div>
+        <div class="route-city">Doha</div>
+      </div>
+      <div class="route-connector anim-entrance">
+        <svg class="route-line-svg" viewBox="0 0 200 2" preserveAspectRatio="none">
+          <line x1="0" y1="1" x2="200" y2="1" stroke="var(--border)" stroke-width="2"/>
+        </svg>
+        <div class="route-label">onwards</div>
+      </div>
+      <div class="route-point anim-entrance">
+        <div class="route-iata">LHR</div>
+        <div class="route-city">London</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERFORATION -->
+  <div class="perforation">
+    <div class="perf-circle-left"></div>
+    <div class="perf-line"></div>
+    <div class="perf-circle-right"></div>
+  </div>
+
+  <!-- FLIGHT FIELDS -->
+  <div class="fields-grid anim-entrance">
+    <div class="field">
+      <div class="field-label">Flight</div>
+      <div class="field-value">QR 871</div>
+    </div>
+    <div class="field">
+      <div class="field-label">Terminal</div>
+      <div class="field-value">T1</div>
+    </div>
+    <div class="field">
+      <div class="field-label">Layover</div>
+      <div class="field-value small">3h 25m</div>
+    </div>
+  </div>
+
+  <!-- PERFORATION -->
+  <div class="perforation">
+    <div class="perf-circle-left"></div>
+    <div class="perf-line"></div>
+    <div class="perf-circle-right"></div>
+  </div>
+
+  <!-- TRANSIT STEPS CARD -->
+  <div class="card-section">
+    <div class="card anim-entrance">
+      <div class="card-header">
+        <div class="card-icon">&#128694;</div>
+        <div>
+          <div class="card-title">中转步骤</div>
+          <div class="card-subtitle">Transit Steps</div>
+        </div>
+      </div>
+      <ol class="step-list">
+        <li class="step-item">
+          <span class="step-num" data-target="01">00</span>
+          <div>
+            <div class="step-text">下机后跟随 Transfer 标识前行</div>
+            <div class="step-meta">步行约 8 分钟</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <span class="step-num" data-target="02">00</span>
+          <div>
+            <div class="step-text">通过中转安检（无需入境）</div>
+            <div class="step-meta">排队约 10–20 分钟</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <span class="step-num" data-target="03">00</span>
+          <div>
+            <div class="step-text">查看屏幕确认登机口</div>
+            <div class="step-meta">通常 C/D 区域</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <span class="step-num" data-target="04">00</span>
+          <div>
+            <div class="step-text">前往登机口候机</div>
+            <div class="step-meta">提前 45 分钟到达</div>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <!-- TIME BUDGET CARD -->
+    <div class="card anim-entrance">
+      <div class="card-header">
+        <div class="card-icon">&#9202;</div>
+        <div>
+          <div class="card-title">时间预算</div>
+          <div class="card-subtitle">Time Budget — 3h 25m total</div>
+        </div>
+      </div>
+      <div class="budget-row">
+        <div class="budget-label">步行通道</div>
+        <div class="budget-bar-track">
+          <div class="budget-bar-fill fill-charcoal" data-width="16%"></div>
+        </div>
+        <div class="budget-time">8 min</div>
+      </div>
+      <div class="budget-row">
+        <div class="budget-label">安检排队</div>
+        <div class="budget-bar-track">
+          <div class="budget-bar-fill fill-red" data-width="30%"></div>
+        </div>
+        <div class="budget-time">20 min</div>
+      </div>
+      <div class="budget-row">
+        <div class="budget-label">步行至登机口</div>
+        <div class="budget-bar-track">
+          <div class="budget-bar-fill fill-charcoal" data-width="20%"></div>
+        </div>
+        <div class="budget-time">12 min</div>
+      </div>
+      <div class="budget-row">
+        <div class="budget-label">自由时间</div>
+        <div class="budget-bar-track">
+          <div class="budget-bar-fill fill-muted" data-width="70%"></div>
+        </div>
+        <div class="budget-time">2h 45m</div>
+      </div>
+    </div>
+
+    <!-- BAGGAGE CARD -->
+    <div class="card anim-entrance">
+      <div class="card-header">
+        <div class="card-icon">&#128188;</div>
+        <div>
+          <div class="card-title">行李直挂</div>
+          <div class="card-subtitle">Baggage Verdict</div>
+        </div>
+      </div>
+      <div class="verdict-box">
+        <div class="verdict-icon">&#10003;</div>
+        <div>
+          <div class="verdict-text">行李直挂至伦敦，无需提取</div>
+          <div class="verdict-detail">PVG → DOH → LHR · 联程票 · QR 承运</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAMP + SOURCE -->
+  <div class="perforation">
+    <div class="perf-circle-left"></div>
+    <div class="perf-line"></div>
+    <div class="perf-circle-right"></div>
+  </div>
+
+  <div class="stamp-section">
+    <div class="stamp anim-entrance">
+      <span class="stamp-top">Verified</span>
+      <span class="stamp-main">DOH</span>
+      <span class="stamp-bottom">2026.04</span>
+    </div>
+    <div class="source-info anim-entrance">
+      <div class="source-label">Generated by</div>
+      <div class="source-value">FlyAI Transit</div>
+      <div class="source-label" style="margin-top: 4px">Offline Ready</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  // Respect prefers-reduced-motion
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (prefersReducedMotion) {
+    // Show everything immediately, no animations
+    document.querySelectorAll('.anim-entrance').forEach(el => {
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+    });
+    document.querySelectorAll('.step-num').forEach(el => {
+      el.textContent = el.dataset.target || el.textContent;
+    });
+    document.querySelectorAll('.budget-bar-fill').forEach(el => {
+      if (el.dataset.width) el.style.width = el.dataset.width;
+    });
+    // Reset stamp
+    document.querySelector('.stamp').style.opacity = '0.7';
+    document.querySelector('.stamp').style.transform = 'rotate(-8deg)';
+    return;
+  }
+
+  // IntersectionObserver for entrance animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('anim-visible');
+        observer.unobserve(entry.target);
+
+        // Trigger budget bar fills when their parent card becomes visible
+        if (entry.target.querySelector('.budget-bar-fill')) {
+          const bars = entry.target.querySelectorAll('.budget-bar-fill');
+          bars.forEach((bar, i) => {
+            setTimeout(() => {
+              bar.style.width = bar.dataset.width;
+              bar.classList.add('anim-bar-active');
+            }, i * 150);
+          });
+        }
+
+        // Trigger step number count-up
+        if (entry.target.querySelector('.step-num')) {
+          const nums = entry.target.querySelectorAll('.step-num');
+          nums.forEach((num, i) => {
+            const target = parseInt(num.dataset.target);
+            setTimeout(() => {
+              animateNumber(num, 0, target, 400);
+            }, i * 120);
+          });
+        }
+      }
+    });
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll('.anim-entrance').forEach(el => observer.observe(el));
+
+  // Number count-up animation
+  function animateNumber(el, start, end, duration) {
+    const startTime = performance.now();
+    function tick(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      // Ease out cubic
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(start + (end - start) * eased);
+      el.textContent = String(current).padStart(2, '0');
+      if (progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+
+</body>
+</html>

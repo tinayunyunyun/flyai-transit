@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlyAI Transit — PVG → DOH → LHR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #000000;
+    --white: #FFFFFF;
+    --red: #FF3B30;
+    --green: #34C759;
+    --yellow: #FFD60A;
+    --gray-300: #B0B0B0;
+    --gray-600: #666666;
+    --gray-800: #1C1C1C;
+    --font-display: 'Archivo Black', 'Impact', sans-serif;
+    --font-body: 'Archivo', 'Helvetica Neue', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-weight: 400;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ====== HERO: CROPPED IATA CODES ====== */
+  .hero {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    padding: 80px 0;
+  }
+
+  .hero__iata-row {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+
+  .hero__iata {
+    font-family: var(--font-display);
+    font-size: clamp(120px, 22vw, 280px);
+    line-height: 0.85;
+    color: var(--white);
+    user-select: none;
+  }
+
+  .hero__iata--left {
+    margin-left: -0.12em;
+  }
+
+  .hero__iata--right {
+    margin-right: -0.12em;
+    text-align: right;
+  }
+
+  /* Diagonal red route line */
+  .hero__route-line {
+    position: absolute;
+    top: 50%;
+    left: 15%;
+    right: 15%;
+    height: 4px;
+    background: var(--red);
+    transform: rotate(-6deg);
+    transform-origin: center;
+  }
+
+  .hero__doh-marker {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+  }
+
+  .hero__doh-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 8px rgba(255, 59, 48, 0.25), 0 0 0 16px rgba(255, 59, 48, 0.1);
+  }
+
+  .hero__doh-text {
+    font-family: var(--font-display);
+    font-size: 18px;
+    color: var(--white);
+  }
+
+  .hero__meta {
+    margin-top: 48px;
+    padding: 0 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  @media (max-width: 640px) {
+    .hero__meta { flex-direction: column; gap: 16px; padding: 0 24px; }
+  }
+
+  .hero__label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+
+  .hero__subtitle {
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--gray-300);
+  }
+
+  /* ====== FILM STRIP PHOTO ====== */
+  .film-strip {
+    width: 100%;
+    height: 120px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .film-strip img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    filter: grayscale(1) brightness(0.5) contrast(1.2);
+    display: block;
+  }
+
+  .film-strip::before,
+  .film-strip::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--red);
+    z-index: 2;
+  }
+
+  .film-strip::before { top: 0; }
+  .film-strip::after { bottom: 0; }
+
+  /* ====== ASYMMETRIC CONTENT SECTIONS ====== */
+  .content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  @media (min-width: 768px) {
+    .content { padding: 0 48px; }
+  }
+
+  .block {
+    padding: 64px 0;
+  }
+
+  .block--right {
+    text-align: right;
+  }
+
+  .block__eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .block--right .block__eyebrow {
+    justify-content: flex-end;
+  }
+
+  .block__eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 32px;
+    height: 2px;
+    background: var(--red);
+  }
+
+  .block--right .block__eyebrow::before {
+    order: 2;
+  }
+
+  .block__title {
+    font-family: var(--font-display);
+    font-size: clamp(40px, 8vw, 72px);
+    line-height: 0.95;
+    margin-bottom: 24px;
+    letter-spacing: -0.01em;
+  }
+
+  /* ====== STEPS AS OVERSIZED NUMBERS ====== */
+  .steps { display: flex; flex-direction: column; gap: 40px; }
+
+  .step-item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .step-item__num {
+    font-family: var(--font-display);
+    font-size: 80px;
+    line-height: 0.8;
+    color: var(--red);
+    opacity: 0.9;
+  }
+
+  .step-item__body {
+    padding-top: 8px;
+  }
+
+  .step-item__title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .step-item__desc {
+    font-size: 15px;
+    font-weight: 300;
+    color: var(--gray-300);
+    line-height: 1.6;
+  }
+
+  .step-item__time {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--red);
+    margin-top: 8px;
+    display: inline-block;
+  }
+
+  /* ====== QUEUE: OVERSIZED NUMBERS ====== */
+  .queue-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    margin-top: 32px;
+  }
+
+  @media (max-width: 480px) {
+    .queue-grid { grid-template-columns: 1fr; gap: 32px; }
+  }
+
+  .queue-item__value {
+    font-family: var(--font-mono);
+    font-size: 80px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--white);
+  }
+
+  .queue-item__unit {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--gray-600);
+    margin-left: 4px;
+  }
+
+  .queue-item__label {
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+  }
+
+  .queue-item__status {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  .queue-item__status--green { background: var(--green); }
+  .queue-item__status--yellow { background: var(--yellow); }
+  .queue-item__status--red { background: var(--red); }
+
+  /* ====== FULL WIDTH PROGRESS BAR ====== */
+  .progress-section {
+    padding: 48px 0;
+  }
+
+  .progress__label-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding: 0 24px;
+  }
+
+  @media (min-width: 768px) {
+    .progress__label-row { padding: 0 48px; }
+  }
+
+  .progress__label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gray-600);
+  }
+
+  .progress__label--accent {
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  .progress__bar {
+    width: 100%;
+    height: 16px;
+    background: var(--gray-800);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress__fill {
+    height: 100%;
+    background: var(--red);
+  }
+
+  .progress__segments {
+    display: flex;
+    padding: 8px 24px 0;
+    gap: 2px;
+  }
+
+  @media (min-width: 768px) {
+    .progress__segments { padding: 8px 48px 0; }
+  }
+
+  .progress__seg {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--gray-600);
+    letter-spacing: 0.05em;
+  }
+
+  .progress__seg::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+  }
+
+  .progress__seg--used::before { background: var(--red); }
+  .progress__seg--free::before { background: var(--green); }
+
+  /* ====== BAGGAGE: TEXT ONLY ====== */
+  .baggage-verdict {
+    margin-top: 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .block--right .baggage-verdict {
+    justify-content: flex-end;
+  }
+
+  .verdict-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .verdict-dot--ok { background: var(--green); }
+
+  .verdict-text {
+    font-family: var(--font-display);
+    font-size: 20px;
+  }
+
+  .verdict-sub {
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--gray-300);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  .block--right .verdict-sub {
+    margin-left: auto;
+    max-width: 480px;
+  }
+
+  /* ====== SOURCE STAMPS ====== */
+  .stamp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    border: 1.5px solid;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .stamp--r { color: var(--red); border-color: var(--red); }
+  .stamp--e { color: var(--yellow); border-color: var(--yellow); }
+
+  /* ====== RED LINE SEPARATOR ====== */
+  .sep {
+    width: 100%;
+    height: 2px;
+    background: var(--red);
+    opacity: 0.4;
+  }
+
+  /* ====== FOOTER ====== */
+  .footer {
+    padding: 64px 24px;
+    text-align: center;
+  }
+
+  @media (min-width: 768px) {
+    .footer { padding: 64px 48px; }
+  }
+
+  .footer__brand {
+    font-family: var(--font-display);
+    font-size: 14px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+
+  .footer__offline {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gray-600);
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HERO: CROPPED IATA CODES ===== -->
+<section class="hero">
+  <div class="hero__iata-row">
+    <span class="hero__iata hero__iata--left">PVG</span>
+    <span class="hero__iata hero__iata--right">LHR</span>
+    <div class="hero__route-line"></div>
+    <div class="hero__doh-marker">
+      <div class="hero__doh-circle">
+        <span class="hero__doh-text">DOH</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero__meta">
+    <span class="hero__label">FlyAI Transit</span>
+    <span class="hero__subtitle">哈马德国际机场 Hamad International Airport</span>
+    <span class="hero__label">3h 20min</span>
+  </div>
+</section>
+
+<!-- ===== FILM STRIP ===== -->
+<div class="film-strip">
+  <img src="public/images/doh/hero-banner.jpg" alt="Hamad International Airport">
+</div>
+
+<!-- ===== STEPS — LEFT ALIGNED ===== -->
+<div class="content">
+  <div class="block">
+    <div class="block__eyebrow"><span>Transit Steps</span><span class="stamp stamp--r">R</span></div>
+    <h2 class="block__title">4 STEPS<br>TO GATE</h2>
+
+    <div class="steps">
+      <div class="step-item">
+        <span class="step-item__num">1</span>
+        <div class="step-item__body">
+          <h3 class="step-item__title">FOLLOW TRANSFER SIGNS</h3>
+          <p class="step-item__desc">下机后沿紫色 "Connection Flights" 标识步行。无需提取托运行李。</p>
+          <span class="step-item__time">5 MIN</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <span class="step-item__num">2</span>
+        <div class="step-item__body">
+          <h3 class="step-item__title">SECURITY SCREENING</h3>
+          <p class="step-item__desc">中转旅客专用安检通道。取出液体和电子设备。高峰期排队 15-25 分钟。</p>
+          <span class="step-item__time">20 MIN</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <span class="step-item__num">3</span>
+        <div class="step-item__body">
+          <h3 class="step-item__title">WALK TO GATE</h3>
+          <p class="step-item__desc">通过免税区，在信息屏确认最终登机口号码（可能变更），步行前往。</p>
+          <span class="step-item__time">15 MIN</span>
+        </div>
+      </div>
+      <div class="step-item">
+        <span class="step-item__num">4</span>
+        <div class="step-item__body">
+          <h3 class="step-item__title">WAIT & BOARD</h3>
+          <p class="step-item__desc">建议提前 45 分钟到达登机口。可在贵宾室休息或免税店购物。</p>
+          <span class="step-item__time">45 MIN BUFFER</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sep"></div>
+
+<!-- ===== QUEUE — RIGHT ALIGNED ===== -->
+<div class="content">
+  <div class="block block--right">
+    <div class="block__eyebrow"><span>Queue Intelligence</span><span class="stamp stamp--e">E</span></div>
+    <h2 class="block__title">QUEUE<br>TIMES</h2>
+
+    <div class="queue-grid" style="text-align: left;">
+      <div class="queue-item">
+        <div>
+          <span class="queue-item__status queue-item__status--yellow"></span>
+          <span class="queue-item__value">18</span>
+          <span class="queue-item__unit">min</span>
+        </div>
+        <div class="queue-item__label">中转安检</div>
+      </div>
+      <div class="queue-item">
+        <div>
+          <span class="queue-item__status queue-item__status--green"></span>
+          <span class="queue-item__value">5</span>
+          <span class="queue-item__unit">min</span>
+        </div>
+        <div class="queue-item__label">护照查验</div>
+      </div>
+      <div class="queue-item">
+        <div>
+          <span class="queue-item__status queue-item__status--green"></span>
+          <span class="queue-item__value">3</span>
+          <span class="queue-item__unit">min</span>
+        </div>
+        <div class="queue-item__label">步行至免税区</div>
+      </div>
+      <div class="queue-item">
+        <div>
+          <span class="queue-item__status queue-item__status--red"></span>
+          <span class="queue-item__value">12</span>
+          <span class="queue-item__unit">min</span>
+        </div>
+        <div class="queue-item__label">远端登机口接驳</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sep"></div>
+
+<!-- ===== FULL-WIDTH PROGRESS BAR: TIME BUDGET ===== -->
+<div class="progress-section">
+  <div class="progress__label-row">
+    <span class="progress__label">Time Budget</span>
+    <span class="progress__label--accent">60 min used / 140 min free</span>
+  </div>
+  <div class="progress__bar">
+    <div class="progress__fill" style="width: 30%"></div>
+  </div>
+  <div class="progress__segments">
+    <span class="progress__seg progress__seg--used">TRANSIT 60min</span>
+    <span style="flex:1"></span>
+    <span class="progress__seg progress__seg--free">FREE TIME 140min</span>
+  </div>
+</div>
+
+<!-- ===== SECOND FILM STRIP ===== -->
+<div class="film-strip">
+  <img src="public/images/doh/lounges.jpg" alt="Hamad lounge">
+</div>
+
+<!-- ===== BAGGAGE — RIGHT ALIGNED ===== -->
+<div class="content">
+  <div class="block block--right">
+    <div class="block__eyebrow"><span>Baggage Status</span><span class="stamp stamp--r">R</span></div>
+    <h2 class="block__title">BAGS<br>CHECKED<br>THROUGH</h2>
+
+    <div class="baggage-verdict">
+      <span class="verdict-dot verdict-dot--ok"></span>
+      <span class="verdict-text">DIRECT TRANSFER</span>
+    </div>
+    <p class="verdict-sub">
+      同一航司联程票，托运行李自动转运至 LHR。无需在 DOH 提取。请妥善保管行李票据作为凭证。
+    </p>
+  </div>
+</div>
+
+<div class="sep"></div>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="footer__brand">FlyAI Transit</div>
+  <p class="footer__offline">Offline-ready &middot; Updated 2026-04-10</p>
+</footer>
+
+</body>
+</html>

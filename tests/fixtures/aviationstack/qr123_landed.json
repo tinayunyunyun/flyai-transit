@@ -1,0 +1,67 @@
+{
+  "pagination": {
+    "limit": 100,
+    "offset": 0,
+    "count": 1,
+    "total": 2
+  },
+  "data": [
+    {
+      "flight_date": "2026-04-09",
+      "flight_status": "landed",
+      "departure": {
+        "airport": "Doha International",
+        "timezone": "Asia/Qatar",
+        "iata": "DOH",
+        "icao": "OTHH",
+        "terminal": null,
+        "gate": "B9",
+        "delay": 19,
+        "scheduled": "2026-04-09T01:50:00+00:00",
+        "estimated": "2026-04-09T01:50:00+00:00",
+        "actual": "2026-04-09T01:26:00+00:00",
+        "estimated_runway": "2026-04-09T01:26:00+00:00",
+        "actual_runway": "2026-04-09T01:26:00+00:00"
+      },
+      "arrival": {
+        "airport": "Milano Malpensa",
+        "timezone": "Europe/Rome",
+        "iata": "MXP",
+        "icao": "LIMC",
+        "terminal": "1",
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-04-09T07:10:00+00:00",
+        "delay": 19,
+        "estimated": "2026-04-09T07:29:00+00:00",
+        "actual": "2026-04-09T07:29:00+00:00",
+        "estimated_runway": "2026-04-09T07:29:00+00:00",
+        "actual_runway": "2026-04-09T07:29:00+00:00"
+      },
+      "airline": {
+        "name": "Qatar Airways",
+        "iata": "QR",
+        "icao": "QTR"
+      },
+      "flight": {
+        "number": "123",
+        "iata": "QR123",
+        "icao": "QTR123",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": null,
+        "iata": null,
+        "icao": null,
+        "icao24": "06A2F1"
+      },
+      "live": null
+    }
+  ],
+  "_meta": {
+    "captured_at": "2026-04-10",
+    "purpose": "golden fixture - landed status with complete actual times and historical delay data",
+    "source": "Aviationstack free tier real response during flyai-transit Phase 0 research",
+    "notable": "arrival.delay=19 shows how landed flights retain historical delay info; live=null after landing"
+  }
+}

@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlyAI Transit HUD | PVG → DOH → LHR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0A0F1A;
+    --bg-card: rgba(0,255,136,0.02);
+    --green: #00FF88;
+    --green-dim: rgba(0,255,136,0.20);
+    --green-ghost: rgba(0,255,136,0.07);
+    --amber: #FFB800;
+    --amber-dim: rgba(255,184,0,0.20);
+    --cyan: #00D4FF;
+    --cyan-dim: rgba(0,212,255,0.20);
+    --red: #FF3344;
+    --red-dim: rgba(255,51,68,0.20);
+    --text: var(--green);
+    --text-dim: rgba(0,255,136,0.55);
+    --font: 'Share Tech Mono', 'Courier New', monospace;
+    --glow-green: 0 0 8px rgba(0,255,136,0.3);
+    --glow-amber: 0 0 8px rgba(255,184,0,0.3);
+    --glow-cyan: 0 0 8px rgba(0,212,255,0.3);
+    --glow-red: 0 0 8px rgba(255,51,68,0.3);
+  }
+
+  body {
+    font-family: var(--font);
+    color: var(--green);
+    background: var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  /* Subtle grid background */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(0,255,136,0.03) 39px, rgba(0,255,136,0.03) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(0,255,136,0.03) 39px, rgba(0,255,136,0.03) 40px);
+  }
+
+  /* CRT scanline effect */
+  body::after {
+    content: '';
+    position: fixed; inset: 0; z-index: 999; pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+  }
+
+  .content { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* === DATA STRIP (top bar) === */
+  .data-strip {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--green-dim);
+    font-size: 11px; letter-spacing: 0.08em;
+    color: var(--text-dim);
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(10,15,26,0.92);
+    backdrop-filter: blur(8px);
+  }
+  .data-strip-item { display: flex; align-items: center; gap: 6px; }
+  .strip-label { color: var(--cyan); text-shadow: var(--glow-cyan); font-size: 9px; text-transform: uppercase; }
+  .strip-value { color: var(--green); text-shadow: var(--glow-green); }
+  .strip-blink {
+    display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* === HUD CARD === */
+  .hud-card {
+    border: 1px solid var(--green-dim);
+    padding: 20px;
+    margin-bottom: 16px;
+    position: relative;
+    background: var(--bg-card);
+  }
+  /* Corner brackets */
+  .hud-card::before, .hud-card::after {
+    content: ''; position: absolute; width: 12px; height: 12px;
+    border-color: var(--green); border-style: solid;
+  }
+  .hud-card::before {
+    top: -1px; left: -1px;
+    border-width: 2px 0 0 2px;
+  }
+  .hud-card::after {
+    bottom: -1px; right: -1px;
+    border-width: 0 2px 2px 0;
+  }
+
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; padding-bottom: 10px;
+    border-bottom: 1px solid rgba(0,255,136,0.08);
+  }
+  .card-title {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em;
+    color: var(--cyan); text-shadow: var(--glow-cyan);
+  }
+  .card-id {
+    font-size: 9px; color: var(--text-dim);
+  }
+
+  /* === HERO / ROUTE === */
+  .hero { padding: 28px 20px 24px; margin-top: 16px; text-align: center; }
+  .hero-system-label {
+    font-size: 9px; text-transform: uppercase; letter-spacing: 0.2em;
+    color: var(--cyan); text-shadow: var(--glow-cyan);
+    margin-bottom: 24px;
+  }
+
+  .route-nav {
+    display: flex; align-items: center; justify-content: center; gap: 0;
+    margin-bottom: 20px;
+  }
+  .iata-box {
+    border: 1px solid var(--green-dim);
+    padding: 8px 14px;
+    position: relative;
+  }
+  .iata-box .iata-code {
+    font-size: 36px; letter-spacing: 0.05em;
+    color: var(--green); text-shadow: var(--glow-green);
+    line-height: 1;
+  }
+  .iata-box .iata-label {
+    font-size: 9px; color: var(--text-dim); margin-top: 4px;
+  }
+  .iata-box.active {
+    border-color: var(--amber);
+    box-shadow: 0 0 16px rgba(255,184,0,0.15);
+  }
+  .iata-box.active .iata-code {
+    color: var(--amber); text-shadow: var(--glow-amber);
+  }
+  .route-segment-line {
+    width: 40px; height: 0;
+    border-top: 1px dashed var(--green-dim);
+    position: relative;
+  }
+  .route-segment-line .seg-data {
+    position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+    font-size: 8px; color: var(--text-dim); white-space: nowrap;
+  }
+
+  .hero-title-line {
+    font-size: 14px; color: var(--green); text-shadow: var(--glow-green);
+    min-height: 1.5em; margin-bottom: 4px;
+  }
+  .hero-sub-line {
+    font-size: 11px; color: var(--text-dim);
+  }
+  .cursor {
+    display: inline-block; width: 8px; height: 16px;
+    background: var(--green); vertical-align: text-bottom;
+    animation: cursorBlink 0.8s step-end infinite;
+    margin-left: 2px;
+  }
+  @keyframes cursorBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  /* === WAYPOINT TIMELINE === */
+  .timeline { padding: 20px 20px 16px; }
+  .wp {
+    display: flex; gap: 16px; position: relative;
+    padding-bottom: 18px;
+  }
+  .wp:last-child { padding-bottom: 0; }
+  .wp-track {
+    display: flex; flex-direction: column; align-items: center;
+    width: 20px; flex-shrink: 0;
+  }
+  .wp-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid var(--green);
+    background: transparent;
+    box-shadow: 0 0 6px rgba(0,255,136,0.3);
+    position: relative; z-index: 1;
+  }
+  .wp-dot.active { background: var(--green); }
+  .wp-line {
+    width: 1px; flex: 1;
+    background: repeating-linear-gradient(
+      180deg, var(--green-dim) 0px, var(--green-dim) 3px, transparent 3px, transparent 7px
+    );
+  }
+  .wp-body { flex: 1; min-width: 0; padding-top: 0; }
+  .wp-title {
+    font-size: 13px; color: var(--green); text-shadow: var(--glow-green);
+    margin-bottom: 2px;
+  }
+  .wp-desc { font-size: 11px; color: var(--text-dim); line-height: 1.5; }
+  .wp-meta {
+    display: flex; gap: 12px; margin-top: 6px;
+  }
+  .wp-tag {
+    font-size: 9px; padding: 2px 6px; letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .tag-time {
+    color: var(--cyan); border: 1px solid var(--cyan-dim);
+    text-shadow: var(--glow-cyan);
+  }
+  .tag-ok {
+    color: var(--green); border: 1px solid var(--green-dim);
+  }
+  .tag-warn {
+    color: var(--amber); border: 1px solid var(--amber-dim);
+    text-shadow: var(--glow-amber);
+  }
+
+  /* === CIRCULAR GAUGE === */
+  .queue-section { padding: 20px; }
+  .gauges { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .gauge-box { text-align: center; }
+  .gauge-ring {
+    width: 90px; height: 90px; border-radius: 50%; margin: 0 auto 8px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .gauge-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .gauge-ring circle {
+    fill: none; stroke-width: 3; cx: 45; cy: 45; r: 40;
+  }
+  .gauge-bg { stroke: var(--green-dim); }
+  .gauge-fill-green {
+    stroke: var(--green);
+    stroke-dasharray: 251.3;
+    stroke-dashoffset: 251.3;
+    filter: drop-shadow(0 0 4px rgba(0,255,136,0.4));
+    transition: stroke-dashoffset 2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .gauge-fill-amber {
+    stroke: var(--amber);
+    stroke-dasharray: 251.3;
+    stroke-dashoffset: 251.3;
+    filter: drop-shadow(0 0 4px rgba(255,184,0,0.4));
+    transition: stroke-dashoffset 2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .gauge-value {
+    font-size: 24px; color: var(--green); text-shadow: var(--glow-green);
+    line-height: 1; z-index: 1;
+  }
+  .gauge-value small { font-size: 10px; color: var(--text-dim); display: block; margin-top: 2px; }
+  .gauge-label {
+    font-size: 10px; color: var(--text-dim); margin-top: 4px;
+  }
+
+  /* === LED BAR GRAPH (time budget) === */
+  .budget-section { padding: 20px; }
+  .led-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .led-row:last-child { margin-bottom: 0; }
+  .led-label {
+    font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--cyan); text-shadow: var(--glow-cyan);
+    width: 56px; text-align: right; flex-shrink: 0;
+  }
+  .led-track {
+    flex: 1; display: flex; gap: 2px; height: 16px;
+  }
+  .led-block {
+    flex: 1; border-radius: 1px;
+    background: rgba(0,255,136,0.06);
+    border: 1px solid rgba(0,255,136,0.08);
+    transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+  }
+  .led-block.on-green {
+    background: rgba(0,255,136,0.5);
+    border-color: rgba(0,255,136,0.7);
+    box-shadow: 0 0 4px rgba(0,255,136,0.3);
+  }
+  .led-block.on-amber {
+    background: rgba(255,184,0,0.5);
+    border-color: rgba(255,184,0,0.7);
+    box-shadow: 0 0 4px rgba(255,184,0,0.3);
+  }
+  .led-block.on-cyan {
+    background: rgba(0,212,255,0.5);
+    border-color: rgba(0,212,255,0.7);
+    box-shadow: 0 0 4px rgba(0,212,255,0.3);
+  }
+  .led-time {
+    font-size: 11px; color: var(--green); text-shadow: var(--glow-green);
+    width: 40px; flex-shrink: 0;
+  }
+
+  /* === BAGGAGE READOUT === */
+  .baggage-section { padding: 20px; }
+  .readout {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px;
+    border: 1px solid rgba(0,255,136,0.15);
+    background: rgba(0,255,136,0.03);
+  }
+  .readout-icon {
+    font-size: 28px; color: var(--green); text-shadow: var(--glow-green);
+    width: 44px; text-align: center; flex-shrink: 0;
+  }
+  .readout-data { flex: 1; }
+  .readout-status {
+    font-size: 14px; color: var(--green); text-shadow: var(--glow-green);
+    margin-bottom: 2px;
+  }
+  .readout-detail {
+    font-size: 10px; color: var(--text-dim); line-height: 1.5;
+  }
+
+  /* === FOOTER === */
+  .footer {
+    text-align: center; padding: 28px 16px 0;
+    border-top: 1px solid rgba(0,255,136,0.08);
+    margin-top: 12px;
+  }
+  .footer-line { font-size: 10px; color: var(--text-dim); margin-bottom: 8px; }
+  .footer-logo {
+    font-size: 14px; color: var(--green); text-shadow: var(--glow-green);
+    letter-spacing: 0.1em;
+  }
+  .footer-logo span { color: var(--amber); text-shadow: var(--glow-amber); }
+
+  /* Entrance animations */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .anim { opacity: 0; animation: fadeIn 0.6s ease-out forwards; }
+  .d1 { animation-delay: 0.1s; } .d2 { animation-delay: 0.25s; }
+  .d3 { animation-delay: 0.4s; } .d4 { animation-delay: 0.55s; }
+  .d5 { animation-delay: 0.7s; } .d6 { animation-delay: 0.85s; }
+  .d7 { animation-delay: 1.0s; }
+</style>
+</head>
+<body>
+
+<!-- Data strip -->
+<div class="data-strip">
+  <div class="data-strip-item">
+    <span class="strip-label">UTC</span>
+    <span class="strip-value" id="utcTime">--:--:--</span>
+  </div>
+  <div class="data-strip-item">
+    <span class="strip-label">APT</span>
+    <span class="strip-value">DOH / OTHH</span>
+  </div>
+  <div class="data-strip-item">
+    <span class="strip-blink"></span>
+    <span class="strip-label">PLAN</span>
+    <span class="strip-value">VALID</span>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- Hero / Route -->
+  <div class="hud-card hero anim d1">
+    <div class="hero-system-label">FlyAI Flight Management System</div>
+    <div class="route-nav">
+      <div class="iata-box">
+        <div class="iata-code">PVG</div>
+        <div class="iata-label">Shanghai</div>
+      </div>
+      <div class="route-segment-line">
+        <div class="seg-data">5,890 km</div>
+      </div>
+      <div class="iata-box active">
+        <div class="iata-code">DOH</div>
+        <div class="iata-label">Transit</div>
+      </div>
+      <div class="route-segment-line">
+        <div class="seg-data">5,240 km</div>
+      </div>
+      <div class="iata-box">
+        <div class="iata-code">LHR</div>
+        <div class="iata-label">London</div>
+      </div>
+    </div>
+    <div class="hero-title-line" id="typeTarget"></div>
+    <div class="hero-sub-line">Hamad International Airport | Terminal 1</div>
+  </div>
+
+  <!-- Waypoint Steps -->
+  <div class="hud-card timeline anim d2">
+    <div class="card-header">
+      <div class="card-title">Transit Waypoints</div>
+      <div class="card-id">WP-001 &mdash; WP-004</div>
+    </div>
+
+    <div class="wp">
+      <div class="wp-track"><div class="wp-dot active"></div><div class="wp-line"></div></div>
+      <div class="wp-body">
+        <div class="wp-title">WP-01 下机 Follow Transfer</div>
+        <div class="wp-desc">沿 Transfer / Connection 指示牌前行</div>
+        <div class="wp-meta">
+          <span class="wp-tag tag-time">~5 min</span>
+          <span class="wp-tag tag-ok">clear</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="wp">
+      <div class="wp-track"><div class="wp-dot active"></div><div class="wp-line"></div></div>
+      <div class="wp-body">
+        <div class="wp-title">WP-02 Transfer Security</div>
+        <div class="wp-desc">无需入境卡塔尔，直接过中转安检通道</div>
+        <div class="wp-meta">
+          <span class="wp-tag tag-time">~15 min</span>
+          <span class="wp-tag tag-warn">queue possible</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="wp">
+      <div class="wp-track"><div class="wp-dot"></div><div class="wp-line"></div></div>
+      <div class="wp-body">
+        <div class="wp-title">WP-03 Check FIDS Display</div>
+        <div class="wp-desc">航显屏确认登机口，DOH 登机口可能变更</div>
+        <div class="wp-meta">
+          <span class="wp-tag tag-time">~3 min</span>
+          <span class="wp-tag tag-ok">nominal</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="wp">
+      <div class="wp-track"><div class="wp-dot"></div></div>
+      <div class="wp-body">
+        <div class="wp-title">WP-04 Proceed to Gate</div>
+        <div class="wp-desc">建议提前 45 分钟到达登机口候机</div>
+        <div class="wp-meta">
+          <span class="wp-tag tag-time">~10 min</span>
+          <span class="wp-tag tag-ok">on track</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Queue Gauges -->
+  <div class="hud-card queue-section anim d3">
+    <div class="card-header">
+      <div class="card-title">Queue Level Monitor</div>
+      <div class="card-id">QLM-DOH</div>
+    </div>
+    <div class="gauges">
+      <div class="gauge-box">
+        <div class="gauge-ring">
+          <svg viewBox="0 0 90 90">
+            <circle class="gauge-bg" />
+            <circle class="gauge-fill-green" data-percent="30" />
+          </svg>
+          <div class="gauge-value">12<small>min</small></div>
+        </div>
+        <div class="gauge-label">中转安检</div>
+      </div>
+      <div class="gauge-box">
+        <div class="gauge-ring">
+          <svg viewBox="0 0 90 90">
+            <circle class="gauge-bg" />
+            <circle class="gauge-fill-amber" data-percent="55" />
+          </svg>
+          <div class="gauge-value">25<small>min</small></div>
+        </div>
+        <div class="gauge-label">小火车接驳</div>
+      </div>
+      <div class="gauge-box">
+        <div class="gauge-ring">
+          <svg viewBox="0 0 90 90">
+            <circle class="gauge-bg" />
+            <circle class="gauge-fill-green" data-percent="20" />
+          </svg>
+          <div class="gauge-value">8<small>min</small></div>
+        </div>
+        <div class="gauge-label">步行 C 区</div>
+      </div>
+      <div class="gauge-box">
+        <div class="gauge-ring">
+          <svg viewBox="0 0 90 90">
+            <circle class="gauge-bg" />
+            <circle class="gauge-fill-green" data-percent="45" />
+          </svg>
+          <div class="gauge-value">45<small>min</small></div>
+        </div>
+        <div class="gauge-label">总计耗时</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LED Time Budget -->
+  <div class="hud-card budget-section anim d4">
+    <div class="card-header">
+      <div class="card-title">Time Budget Allocation</div>
+      <div class="card-id">3h 10min Total</div>
+    </div>
+
+    <div class="led-row">
+      <div class="led-label">Walk</div>
+      <div class="led-track" data-fill="3" data-color="cyan">
+        <div class="led-block"></div><div class="led-block"></div><div class="led-block"></div>
+        <div class="led-block"></div><div class="led-block"></div><div class="led-block"></div>
+        <div class="led-block"></div><div class="led-block"></div><div class="led-block"></div>
+        <div class="led-block"></div><div class="led-block"></div><div class="led-block"></div>
+      </div>
+      <div class="led-time">15'</div>
+    </div>
+
+    <div class="led-row">
+      <div class="led-label">Secur</div>
+      <div class="led-track" data-fill="3" data-color="amber">
+        <div class="led-block"></div><div class="led-block"></div><div class="led-block"></div>
+        <div class="led-block"></div><div class="led-block"></div><div class="led-block"></div>
+        <div class="led-block"></div><div class="led-block"></div><div class="led-block"></div>
+        <div class="led-block"></div><div class="led-block"></div><div class="led-block"></div>
+      </div>
+      <div class="led-time">12'</div>
+    </div>
+
+    <div class="led-row">
+      <div class="led-label">Wait</div>
+      <div class="led-track" data-fill="6" data-color="green">
+        <div class="led-block"></div><div class="led-block"></div><div class="led-block"></div>
+        <div class="led-block"></div><div class="led-block"></div><div class="led-block"></div>
+        <div class="led-block"></div><div class="led-block"></div><div class="led-block"></div>
+        <div class="led-block"></div><div class="led-block"></div><div class="led-block"></div>
+      </div>
+      <div class="led-time">45'</div>
+    </div>
+
+    <div class="led-row">
+      <div class="led-label">Free</div>
+      <div class="led-track" data-fill="12" data-color="green">
+        <div class="led-block"></div><div class="led-block"></div><div class="led-block"></div>
+        <div class="led-block"></div><div class="led-block"></div><div class="led-block"></div>
+        <div class="led-block"></div><div class="led-block"></div><div class="led-block"></div>
+        <div class="led-block"></div><div class="led-block"></div><div class="led-block"></div>
+      </div>
+      <div class="led-time">98'</div>
+    </div>
+  </div>
+
+  <!-- Baggage -->
+  <div class="hud-card baggage-section anim d5">
+    <div class="card-header">
+      <div class="card-title">Baggage Status</div>
+      <div class="card-id">BGG-CHK</div>
+    </div>
+    <div class="readout">
+      <div class="readout-icon">[OK]</div>
+      <div class="readout-data">
+        <div class="readout-status">THROUGH-CHECK: PVG &rarr; LHR</div>
+        <div class="readout-detail">行李已直挂至目的地 LHR，无需在 DOH 提取。<br>保留行李票据 (BAGGAGE CLAIM TAG) 备查。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline -->
+  <div class="hud-card anim d6" style="padding: 12px 20px; text-align: center;">
+    <span style="font-size: 10px; color: var(--text-dim); letter-spacing: 0.08em;">
+      [OFFLINE-READY] 本指南已缓存，无需网络连接即可查看
+    </span>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer anim d7">
+    <div class="footer-line">AI Generated &middot; 仅供参考，请以机场实际情况为准</div>
+    <div class="footer-logo">Fly<span>AI</span> Transit</div>
+  </div>
+
+</div>
+
+<script>
+  // === UTC Clock ===
+  function updateUTC() {
+    const now = new Date();
+    const h = String(now.getUTCHours()).padStart(2, '0');
+    const m = String(now.getUTCMinutes()).padStart(2, '0');
+    const s = String(now.getUTCSeconds()).padStart(2, '0');
+    document.getElementById('utcTime').textContent = h + ':' + m + ':' + s;
+  }
+  updateUTC();
+  setInterval(updateUTC, 1000);
+
+  // === Typewriter Effect ===
+  (function() {
+    const target = document.getElementById('typeTarget');
+    const text = '哈马德国际机场 中转导航指南';
+    let i = 0;
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    target.appendChild(cursor);
+
+    function type() {
+      if (i < text.length) {
+        target.insertBefore(document.createTextNode(text[i]), cursor);
+        i++;
+        setTimeout(type, 60 + Math.random() * 40);
+      } else {
+        // keep cursor blinking
+      }
+    }
+    setTimeout(type, 800);
+  })();
+
+  // === Gauge Animation ===
+  const gaugeObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('[data-percent]').forEach(circle => {
+          const pct = parseFloat(circle.dataset.percent);
+          const circumference = 251.3;
+          const offset = circumference - (circumference * pct / 100);
+          circle.style.strokeDashoffset = offset;
+        });
+        gaugeObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('.queue-section').forEach(el => gaugeObserver.observe(el));
+
+  // === LED Bar Animation ===
+  const ledObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.led-track').forEach(track => {
+          const fill = parseInt(track.dataset.fill);
+          const color = track.dataset.color;
+          const blocks = track.querySelectorAll('.led-block');
+          blocks.forEach((block, idx) => {
+            if (idx < fill) {
+              setTimeout(() => {
+                block.classList.add('on-' + color);
+              }, idx * 80);
+            }
+          });
+        });
+        ledObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('.budget-section').forEach(el => ledObserver.observe(el));
+</script>
+
+</body>
+</html>

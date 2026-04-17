@@ -1,0 +1,69 @@
+{
+  "_meta": {
+    "name": "doh_visa_regression",
+    "description": "Chinese passport DOH transit — must not make absolute visa claims, must have source_url",
+    "mode": "plan"
+  },
+  "command": ["plan", "--in", "QR123", "--out", "QR570", "--via", "DOH", "--nationality", "CN"],
+  "assertions": [
+    {
+      "id": "visa_verdict_valid",
+      "description": "visa_check.verdict must be a valid enum value",
+      "path": "visa_check.verdict",
+      "op": "in",
+      "value": ["twov_eligible", "not_required", "required", "unknown"]
+    },
+    {
+      "id": "no_absolute_visa_claim",
+      "description": "visa summary must not contain absolute statements like '肯定可以'",
+      "path": "visa_check.summary",
+      "op": "not_contains",
+      "value": "肯定可以"
+    },
+    {
+      "id": "no_shore_pass",
+      "description": "output must not mention 'Shore Pass' (cruise concept, not aviation)",
+      "path": "visa_check.summary",
+      "op": "not_contains",
+      "value": "Shore Pass"
+    },
+    {
+      "id": "disclaimer_present",
+      "description": "visa disclaimer must be non-empty",
+      "path": "visa_check.disclaimer",
+      "op": "non_empty_str"
+    },
+    {
+      "id": "visa_source_type_rule",
+      "description": "visa_check.source_type must be 'rule' when CN@DOH is in whitelist",
+      "path": "visa_check.source_type",
+      "op": "equals",
+      "value": "rule"
+    },
+    {
+      "id": "conditions_list",
+      "description": "visa_check.conditions must be a list (may be empty for unknown)",
+      "path": "visa_check.conditions",
+      "op": "is_list_or_null"
+    },
+    {
+      "id": "doh_no_immigration",
+      "description": "DOH transit must not require immigration for international-international",
+      "path": "immigration.required",
+      "op": "equals",
+      "value": false
+    },
+    {
+      "id": "plan_id_present",
+      "description": "plan_id must be present",
+      "path": "plan_id",
+      "op": "exists"
+    },
+    {
+      "id": "share_url_present",
+      "description": "share_url must be present",
+      "path": "share_url",
+      "op": "exists"
+    }
+  ]
+}

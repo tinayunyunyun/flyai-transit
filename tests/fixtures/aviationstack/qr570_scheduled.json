@@ -1,0 +1,61 @@
+{
+  "pagination": {
+    "limit": 3,
+    "offset": 0,
+    "count": 3,
+    "total": 1511
+  },
+  "data": [
+    {
+      "flight_date": "2026-04-10",
+      "flight_status": "scheduled",
+      "departure": {
+        "airport": "Doha International",
+        "timezone": "Asia/Qatar",
+        "iata": "DOH",
+        "icao": "OTHH",
+        "terminal": null,
+        "gate": "3-6",
+        "delay": null,
+        "scheduled": "2026-04-10T02:05:00+00:00",
+        "estimated": "2026-04-10T02:05:00+00:00",
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "arrival": {
+        "airport": "Indira Gandhi International",
+        "timezone": "Asia/Kolkata",
+        "iata": "DEL",
+        "icao": "VIDP",
+        "terminal": "3",
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-04-10T08:45:00+00:00",
+        "delay": null,
+        "estimated": null,
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "airline": {
+        "name": "Qatar Airways",
+        "iata": "QR",
+        "icao": "QTR"
+      },
+      "flight": {
+        "number": "570",
+        "iata": "QR570",
+        "icao": "QTR570",
+        "codeshared": null
+      },
+      "aircraft": null,
+      "live": null
+    }
+  ],
+  "_meta": {
+    "captured_at": "2026-04-10",
+    "purpose": "golden fixture - scheduled status, gate range value, many null fields",
+    "source": "Aviationstack free tier real response during flyai-transit Phase 0 research"
+  }
+}

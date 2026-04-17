@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlyAI Transit -- Minimal Zen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #FAFAF7;
+    --fg: #1A1A1A;
+    --fg2: #6B6B6B;
+    --fg3: #999999;
+    --indigo: #4338CA;
+    --indigo-faint: rgba(67, 56, 202, 0.06);
+    --divider: #E5E5E5;
+    --divider-lt: #F0F0ED;
+    --fc: 'Noto Sans SC', 'PingFang SC', sans-serif;
+    --fe: 'Inter Tight', 'Helvetica Neue', sans-serif;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--fc);
+    font-weight: 400;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Header ─────────────────────────────────────── */
+  .header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 56px 24px 0;
+  }
+  .header__photo {
+    width: 120px;
+    height: 120px;
+    border-radius: 16px;
+    object-fit: cover;
+    margin-bottom: 28px;
+  }
+  .header__brand {
+    font-family: var(--fe);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--fg3);
+    margin-bottom: 20px;
+  }
+  .header__route {
+    font-family: var(--fe);
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 4px;
+    text-align: center;
+  }
+  .header__route .arrow { color: var(--fg3); margin: 0 2px; }
+  .header__details {
+    font-family: var(--fe);
+    font-size: 12px;
+    font-weight: 300;
+    color: var(--fg3);
+    margin-top: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Layout ─────────────────────────────────────── */
+  .container { max-width: 600px; margin: 0 auto; padding: 0 24px; }
+  .divider { height: 0.5px; background: var(--divider); margin: 48px 0; }
+
+  /* ── Section ────────────────────────────────────── */
+  .section__label {
+    font-family: var(--fe);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--fg3);
+    margin-bottom: 24px;
+  }
+  .section__title {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.5;
+    margin-bottom: 32px;
+  }
+
+  /* ── Steps ───────────────────────────────────────── */
+  .zen-steps { list-style: none; }
+  .zen-step {
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    gap: 16px;
+    align-items: baseline;
+    padding: 16px 0;
+    border-bottom: 0.5px solid var(--divider-lt);
+  }
+  .zen-step:last-child { border-bottom: none; }
+  .zen-step__num {
+    font-family: var(--fe);
+    font-size: 12px;
+    font-weight: 300;
+    color: var(--fg3);
+    text-align: right;
+  }
+  .zen-step__name {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 4px;
+    line-height: 1.5;
+  }
+  .zen-step__desc {
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--fg2);
+    line-height: 1.7;
+  }
+  .zen-step__time {
+    font-family: var(--fe);
+    font-size: 12px;
+    font-weight: 300;
+    color: var(--fg3);
+    white-space: nowrap;
+    padding-top: 2px;
+  }
+
+  /* ── Queue ───────────────────────────────────────── */
+  .queue-grid {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0;
+    font-size: 13px;
+  }
+  .queue-grid__header {
+    font-family: var(--fe);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--fg3);
+    padding-bottom: 12px;
+    border-bottom: 0.5px solid var(--divider);
+  }
+  .queue-grid__header:nth-child(2),
+  .queue-grid__header:nth-child(3) { text-align: right; }
+  .queue-row { display: contents; }
+  .queue-row > span {
+    padding: 14px 0;
+    border-bottom: 0.5px solid var(--divider-lt);
+    display: flex;
+    align-items: center;
+  }
+  .queue-row > span:nth-child(2),
+  .queue-row > span:nth-child(3) { justify-content: flex-end; }
+  .queue-row:last-child > span { border-bottom: none; }
+  .queue__name { font-weight: 400; }
+  .queue__wait { font-family: var(--fe); font-weight: 400; font-size: 13px; }
+  .queue__status { font-family: var(--fe); font-size: 11px; }
+  .queue__status--ok { color: var(--fg3); }
+  .queue__status--busy { color: var(--indigo); }
+
+  /* ── Time Budget ─────────────────────────────────── */
+  .budget-bar__track {
+    width: 100%;
+    height: 3px;
+    background: var(--divider);
+    border-radius: 1.5px;
+    overflow: hidden;
+    margin: 24px 0 12px;
+  }
+  .budget-bar__seg { height: 100%; float: left; }
+  .budget-bar__seg--transit { background: var(--fg3); }
+  .budget-bar__seg--free { background: var(--indigo); }
+  .budget-bar__seg--board { background: var(--divider); }
+  .budget-legend {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--fe);
+    font-size: 11px;
+    font-weight: 300;
+    color: var(--fg3);
+  }
+  .budget-legend .val { font-weight: 400; color: var(--fg); }
+
+  /* ── Baggage ─────────────────────────────────────── */
+  .baggage {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px 0;
+  }
+  .baggage__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--indigo);
+    margin-top: 8px;
+    flex-shrink: 0;
+  }
+  .baggage__text { font-size: 14px; line-height: 1.7; }
+  .baggage__detail {
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--fg2);
+    line-height: 1.7;
+    margin-top: 6px;
+  }
+
+  /* ── Source & Footer ─────────────────────────────── */
+  .source {
+    font-family: var(--fe);
+    font-size: 10px;
+    font-weight: 300;
+    color: var(--fg3);
+    letter-spacing: 0.5px;
+    margin-top: 20px;
+  }
+  .offline {
+    text-align: center;
+    padding: 24px 0;
+    font-size: 12px;
+    font-weight: 300;
+    color: var(--fg3);
+    line-height: 1.7;
+  }
+  .offline strong { font-weight: 500; color: var(--fg2); }
+  .footer {
+    text-align: center;
+    padding: 32px 24px 56px;
+  }
+  .footer__brand {
+    font-family: var(--fe);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--fg3);
+  }
+  .footer__note {
+    font-size: 11px;
+    font-weight: 300;
+    color: var(--fg3);
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <img class="header__photo" src="public/images/doh/hero-banner.jpg" alt="Hamad International Airport">
+  <p class="header__brand">FlyAI Transit</p>
+  <p class="header__route">
+    PVG <span class="arrow">&rarr;</span> DOH <span class="arrow">&rarr;</span> LHR
+  </p>
+  <p class="header__details">Transfer at Hamad International&ensp;&middot;&ensp;3h 40min layover</p>
+</header>
+
+<div class="container">
+
+  <div class="divider"></div>
+
+  <!-- Steps -->
+  <section class="section">
+    <p class="section__label">Transit Steps</p>
+    <h2 class="section__title">转机流程</h2>
+    <ol class="zen-steps">
+      <li class="zen-step">
+        <span class="zen-step__num">01</span>
+        <div>
+          <p class="zen-step__name">跟随 Transfer 标识</p>
+          <p class="zen-step__desc">抵达 C 航站楼后沿蓝色标识步行至转机安检区</p>
+        </div>
+        <span class="zen-step__time">5 min</span>
+      </li>
+      <li class="zen-step">
+        <span class="zen-step__num">02</span>
+        <div>
+          <p class="zen-step__name">通过转机安检</p>
+          <p class="zen-step__desc">C/D 航站楼连接区安检，液体重新过检，电子设备取出</p>
+        </div>
+        <span class="zen-step__time">20 min</span>
+      </li>
+      <li class="zen-step">
+        <span class="zen-step__num">03</span>
+        <div>
+          <p class="zen-step__name">自由活动</p>
+          <p class="zen-step__desc">确认登机口后，免税店、休息室、餐饮均在步行范围</p>
+        </div>
+        <span class="zen-step__time">120 min</span>
+      </li>
+      <li class="zen-step">
+        <span class="zen-step__num">04</span>
+        <div>
+          <p class="zen-step__name">前往登机口</p>
+          <p class="zen-step__desc">起飞前 45 分钟到达，E 区远端登机口需搭航站楼小火车</p>
+        </div>
+        <span class="zen-step__time">15 min</span>
+      </li>
+    </ol>
+    <p class="source">Source: Qatar Airways Transfer Policy</p>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Queue Times -->
+  <section class="section">
+    <p class="section__label">Queue Estimate</p>
+    <h2 class="section__title">排队预估</h2>
+    <div class="queue-grid">
+      <span class="queue-grid__header">Checkpoint</span>
+      <span class="queue-grid__header">Wait</span>
+      <span class="queue-grid__header">Status</span>
+      <div class="queue-row">
+        <span class="queue__name">转机安检</span>
+        <span class="queue__wait">18 min</span>
+        <span class="queue__status queue__status--busy">moderate</span>
+      </div>
+      <div class="queue-row">
+        <span class="queue__name">证件查验</span>
+        <span class="queue__wait">5 min</span>
+        <span class="queue__status queue__status--ok">clear</span>
+      </div>
+      <div class="queue-row">
+        <span class="queue__name">登机口</span>
+        <span class="queue__wait">8 min</span>
+        <span class="queue__status queue__status--ok">clear</span>
+      </div>
+    </div>
+    <p class="source">Source: Traveler data, last 30 days</p>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Time Budget -->
+  <section class="section">
+    <p class="section__label">Time Budget</p>
+    <h2 class="section__title">时间分配</h2>
+    <div class="budget-bar__track">
+      <div class="budget-bar__seg budget-bar__seg--transit" style="width: 25%"></div>
+      <div class="budget-bar__seg budget-bar__seg--free" style="width: 54%"></div>
+      <div class="budget-bar__seg budget-bar__seg--board" style="width: 21%"></div>
+    </div>
+    <div class="budget-legend">
+      <span>流程 <span class="val">55 min</span></span>
+      <span>自由 <span class="val">120 min</span></span>
+      <span>登机 <span class="val">45 min</span></span>
+    </div>
+    <p class="source">Source: FlyAI calculation</p>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Baggage -->
+  <section class="section">
+    <p class="section__label">Baggage</p>
+    <h2 class="section__title">行李中转</h2>
+    <div class="baggage">
+      <span class="baggage__dot"></span>
+      <div>
+        <p class="baggage__text">托运行李直挂，无需提取</p>
+        <p class="baggage__detail">
+          PVG 出发的托运行李已联程直挂至 LHR。多哈中转时无需提取、无需重新托运。请保留行李票据备查。
+        </p>
+      </div>
+    </div>
+    <p class="source">Source: Qatar Airways through-check policy</p>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Offline -->
+  <section class="section">
+    <div class="offline">
+      <strong>Offline Ready</strong><br>
+      本指南已缓存，无网络时仍可查阅
+    </div>
+  </section>
+
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <p class="footer__brand">FlyAI Transit</p>
+  <p class="footer__note">智能中转指南</p>
+</footer>
+
+</body>
+</html>

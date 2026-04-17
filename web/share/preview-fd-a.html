@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlyAI Transit — Boarding Pass</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --card-stock: #F7F4EE;
+    --card-stock-dark: #EDE9E0;
+    --charcoal: #2D2D2D;
+    --charcoal-light: #5A5A5A;
+    --stamp-red: #C84B31;
+    --stamp-red-light: rgba(200, 75, 49, 0.08);
+    --border: #D6D0C4;
+    --text-muted: #8A8478;
+    --ff-display: 'Outfit', sans-serif;
+    --ff-mono: 'IBM Plex Mono', monospace;
+  }
+
+  body {
+    background: #E8E4DB;
+    font-family: var(--ff-display);
+    color: var(--charcoal);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px;
+  }
+
+  .boarding-pass {
+    background: var(--card-stock);
+    max-width: 520px;
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow:
+      0 1px 2px rgba(0,0,0,0.06),
+      0 8px 24px rgba(0,0,0,0.08),
+      inset 0 1px 0 rgba(255,255,255,0.7);
+  }
+
+  /* === HERO BANNER === */
+  .hero {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+  }
+  .hero img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: saturate(0.7) contrast(1.05);
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(45,45,45,0.15) 0%, rgba(45,45,45,0.75) 100%);
+    display: flex; flex-direction: column;
+    justify-content: flex-end;
+    padding: 24px 28px;
+  }
+  .hero-badge {
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 6px;
+  }
+  .hero-title {
+    font-family: var(--ff-display);
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  /* === ROUTE SECTION === */
+  .route-section {
+    padding: 28px 28px 24px;
+  }
+  .route-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .route-point { text-align: center; flex: 0 0 auto; }
+  .route-iata {
+    font-family: var(--ff-mono);
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -2px;
+    color: var(--charcoal);
+  }
+  .route-city {
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .route-connector {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 14px;
+  }
+  .route-line {
+    width: 100%;
+    height: 0;
+    border-top: 2px dashed var(--border);
+    position: relative;
+  }
+  .route-plane {
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 16px;
+    color: var(--stamp-red);
+    background: var(--card-stock);
+    padding: 0 6px;
+  }
+  .route-label {
+    font-family: var(--ff-mono);
+    font-size: 10px;
+    color: var(--stamp-red);
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  /* === PERFORATED DIVIDER === */
+  .perforation {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    margin: 4px 0;
+  }
+  .perf-circle-left, .perf-circle-right {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #E8E4DB;
+    flex-shrink: 0;
+  }
+  .perf-line {
+    flex: 1;
+    border-top: 2px dashed var(--border);
+    margin: 0 -2px;
+  }
+
+  /* === FLIGHT FIELDS === */
+  .fields-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    padding: 20px 28px;
+  }
+  .field {
+    padding: 8px 0;
+  }
+  .field:not(:last-child) {
+    border-right: 1px solid var(--card-stock-dark);
+    padding-right: 16px;
+  }
+  .field:not(:first-child) {
+    padding-left: 16px;
+  }
+  .field-label {
+    font-family: var(--ff-mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .field-value {
+    font-family: var(--ff-mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--charcoal);
+    line-height: 1.2;
+  }
+  .field-value.small {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* === CONTENT CARD === */
+  .card-section {
+    padding: 0 28px 20px;
+  }
+  .card {
+    background: var(--card-stock);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--stamp-red-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .card-title {
+    font-family: var(--ff-display);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--charcoal);
+  }
+  .card-subtitle {
+    font-family: var(--ff-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Step list */
+  .step-list { list-style: none; }
+  .step-item {
+    display: flex;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--card-stock-dark);
+  }
+  .step-item:last-child { border-bottom: none; }
+  .step-num {
+    font-family: var(--ff-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--stamp-red);
+    width: 22px;
+    text-align: right;
+    flex-shrink: 0;
+    padding-top: 1px;
+  }
+  .step-text {
+    font-family: var(--ff-display);
+    font-size: 14px;
+    color: var(--charcoal);
+    line-height: 1.5;
+  }
+  .step-meta {
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* Time budget bar */
+  .budget-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--card-stock-dark);
+  }
+  .budget-row:last-child { border-bottom: none; }
+  .budget-label {
+    font-family: var(--ff-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--charcoal);
+    width: 100px;
+    flex-shrink: 0;
+  }
+  .budget-bar-track {
+    flex: 1;
+    height: 10px;
+    background: var(--card-stock-dark);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .budget-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+  }
+  .fill-red { background: var(--stamp-red); }
+  .fill-charcoal { background: var(--charcoal); }
+  .fill-muted { background: var(--text-muted); }
+  .budget-time {
+    font-family: var(--ff-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--charcoal);
+    width: 48px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* Baggage verdict */
+  .verdict-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: rgba(200, 75, 49, 0.06);
+    border: 1px solid rgba(200, 75, 49, 0.2);
+    border-radius: 8px;
+  }
+  .verdict-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+  .verdict-text {
+    font-family: var(--ff-display);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--charcoal);
+    line-height: 1.4;
+  }
+  .verdict-detail {
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* === STAMP / SOURCE === */
+  .stamp-section {
+    padding: 8px 28px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .stamp {
+    width: 72px; height: 72px;
+    border: 2.5px solid var(--stamp-red);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(-8deg);
+    opacity: 0.7;
+  }
+  .stamp-top {
+    font-family: var(--ff-mono);
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--stamp-red);
+  }
+  .stamp-main {
+    font-family: var(--ff-mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--stamp-red);
+    line-height: 1;
+  }
+  .stamp-bottom {
+    font-family: var(--ff-mono);
+    font-size: 7px;
+    color: var(--stamp-red);
+    letter-spacing: 1px;
+  }
+  .source-info {
+    text-align: right;
+  }
+  .source-label {
+    font-family: var(--ff-mono);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .source-value {
+    font-family: var(--ff-display);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--charcoal);
+  }
+</style>
+</head>
+<body>
+
+<div class="boarding-pass">
+
+  <!-- HERO -->
+  <div class="hero">
+    <img src="public/images/doh/hero-banner.jpg" alt="Hamad International Airport">
+    <div class="hero-overlay">
+      <div class="hero-badge">FlyAI Transit Guide</div>
+      <div class="hero-title">多哈哈马德国际机场<br>中转完全指南</div>
+    </div>
+  </div>
+
+  <!-- ROUTE -->
+  <div class="route-section">
+    <div class="route-row">
+      <div class="route-point">
+        <div class="route-iata">PVG</div>
+        <div class="route-city">Shanghai</div>
+      </div>
+      <div class="route-connector">
+        <div class="route-line">
+          <span class="route-plane">&#9992;</span>
+        </div>
+        <div class="route-label">via DOH</div>
+      </div>
+      <div class="route-point">
+        <div class="route-iata">DOH</div>
+        <div class="route-city">Doha</div>
+      </div>
+      <div class="route-connector">
+        <div class="route-line">
+          <span class="route-plane">&#9992;</span>
+        </div>
+        <div class="route-label">onwards</div>
+      </div>
+      <div class="route-point">
+        <div class="route-iata">LHR</div>
+        <div class="route-city">London</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERFORATION -->
+  <div class="perforation">
+    <div class="perf-circle-left"></div>
+    <div class="perf-line"></div>
+    <div class="perf-circle-right"></div>
+  </div>
+
+  <!-- FLIGHT FIELDS -->
+  <div class="fields-grid">
+    <div class="field">
+      <div class="field-label">Flight</div>
+      <div class="field-value">QR 871</div>
+    </div>
+    <div class="field">
+      <div class="field-label">Terminal</div>
+      <div class="field-value">T1</div>
+    </div>
+    <div class="field">
+      <div class="field-label">Layover</div>
+      <div class="field-value small">3h 25m</div>
+    </div>
+  </div>
+
+  <!-- PERFORATION -->
+  <div class="perforation">
+    <div class="perf-circle-left"></div>
+    <div class="perf-line"></div>
+    <div class="perf-circle-right"></div>
+  </div>
+
+  <!-- TRANSIT STEPS CARD -->
+  <div class="card-section">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">&#128694;</div>
+        <div>
+          <div class="card-title">中转步骤</div>
+          <div class="card-subtitle">Transit Steps</div>
+        </div>
+      </div>
+      <ol class="step-list">
+        <li class="step-item">
+          <span class="step-num">01</span>
+          <div>
+            <div class="step-text">下机后跟随 Transfer 标识前行</div>
+            <div class="step-meta">步行约 8 分钟</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <span class="step-num">02</span>
+          <div>
+            <div class="step-text">通过中转安检（无需入境）</div>
+            <div class="step-meta">排队约 10–20 分钟</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <span class="step-num">03</span>
+          <div>
+            <div class="step-text">查看屏幕确认登机口</div>
+            <div class="step-meta">通常 C/D 区域</div>
+          </div>
+        </li>
+        <li class="step-item">
+          <span class="step-num">04</span>
+          <div>
+            <div class="step-text">前往登机口候机</div>
+            <div class="step-meta">提前 45 分钟到达</div>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <!-- TIME BUDGET CARD -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">&#9202;</div>
+        <div>
+          <div class="card-title">时间预算</div>
+          <div class="card-subtitle">Time Budget — 3h 25m total</div>
+        </div>
+      </div>
+      <div class="budget-row">
+        <div class="budget-label">步行通道</div>
+        <div class="budget-bar-track">
+          <div class="budget-bar-fill fill-charcoal" style="width: 16%"></div>
+        </div>
+        <div class="budget-time">8 min</div>
+      </div>
+      <div class="budget-row">
+        <div class="budget-label">安检排队</div>
+        <div class="budget-bar-track">
+          <div class="budget-bar-fill fill-red" style="width: 30%"></div>
+        </div>
+        <div class="budget-time">20 min</div>
+      </div>
+      <div class="budget-row">
+        <div class="budget-label">步行至登机口</div>
+        <div class="budget-bar-track">
+          <div class="budget-bar-fill fill-charcoal" style="width: 20%"></div>
+        </div>
+        <div class="budget-time">12 min</div>
+      </div>
+      <div class="budget-row">
+        <div class="budget-label">自由时间</div>
+        <div class="budget-bar-track">
+          <div class="budget-bar-fill fill-muted" style="width: 70%"></div>
+        </div>
+        <div class="budget-time">2h 45m</div>
+      </div>
+    </div>
+
+    <!-- BAGGAGE CARD -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">&#128188;</div>
+        <div>
+          <div class="card-title">行李直挂</div>
+          <div class="card-subtitle">Baggage Verdict</div>
+        </div>
+      </div>
+      <div class="verdict-box">
+        <div class="verdict-icon">&#10003;</div>
+        <div>
+          <div class="verdict-text">行李直挂至伦敦，无需提取</div>
+          <div class="verdict-detail">PVG → DOH → LHR · 联程票 · QR 承运</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAMP + SOURCE -->
+  <div class="perforation">
+    <div class="perf-circle-left"></div>
+    <div class="perf-line"></div>
+    <div class="perf-circle-right"></div>
+  </div>
+
+  <div class="stamp-section">
+    <div class="stamp">
+      <span class="stamp-top">Verified</span>
+      <span class="stamp-main">DOH</span>
+      <span class="stamp-bottom">2026.04</span>
+    </div>
+    <div class="source-info">
+      <div class="source-label">Generated by</div>
+      <div class="source-value">FlyAI Transit</div>
+      <div class="source-label" style="margin-top: 4px">Offline Ready</div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
