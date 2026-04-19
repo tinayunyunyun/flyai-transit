@@ -74,12 +74,15 @@ def _apply_unlock(unlock_code: Optional[str]) -> None:
 @click.option("--out", "outbound", required=True, help="Outbound flight IATA code (e.g. QR570)")
 @click.option("--via", "via_airport", required=True, help="Transit airport IATA code (e.g. DOH)")
 @click.option("--date", "flight_date", default=None, help="Flight date YYYY-MM-DD (default: today)")
-@click.option("--nationality", default=None, help="Nationality ISO code for visa check (e.g. CN)")
-@click.option("--has-baggage/--no-baggage", default=True, show_default=True,
+@click.option("--final-dest", "final_destination_iata", default="",
+              help="Final destination airport IATA (e.g. LHR)")
+@click.option("--nationality", default="CN", show_default=True,
+              help="Nationality ISO code for visa check (default: 中国护照 CN)")
+@click.option("--has-baggage/--no-baggage", "has_baggage", default=True, show_default=True,
               help="Whether carrying checked bags")
 @click.option("--baggage-tag-dest", default=None, help="Final destination on baggage tag")
-@click.option("--separate-ticket/--same-ticket", default=False, show_default=True,
-              help="Whether on separate bookings")
+@click.option("--same-pnr/--separate-ticket", "same_pnr", default=True, show_default=True,
+              help="Whether flights are on the same booking/PNR (default: same PNR)")
 @click.option("--codeshare/--no-codeshare", default=False, show_default=True,
               help="Whether connection is codeshare")
 @click.option("--unlock", "unlock_code", default=None, envvar="FLYAI_UNLOCK_CODE",
@@ -90,10 +93,11 @@ def plan_cmd(
     outbound: str,
     via_airport: str,
     flight_date: Optional[str],
-    nationality: Optional[str],
+    final_destination_iata: str,
+    nationality: str,
     has_baggage: bool,
     baggage_tag_dest: Optional[str],
-    separate_ticket: bool,
+    same_pnr: bool,
     codeshare: bool,
     unlock_code: Optional[str],
     verbose: bool,
@@ -104,9 +108,17 @@ def plan_cmd(
 
     Example:
         flyai-transit plan --in QR123 --out QR570 --via DOH --date 2026-04-15
-        flyai-transit plan --in QR871 --out QR015 --via DOH --unlock FLYAI1
+        flyai-transit plan --in QR871 --out QR015 --via DOH --final-dest LHR --unlock FLYAI1
     """
     _apply_unlock(unlock_code)
+
+    # Prompt for final-dest only in interactive terminals (skipped in scripts/tests)
+    if not final_destination_iata and sys.stdin.isatty():
+        final_destination_iata = click.prompt(
+            "最终目的地 IATA (如 LHR, 回车可跳过)",
+            default="",
+            show_default=False,
+        )
 
     from app.core.compose import compose_transit_plan
     from app.models import PlanRequest
@@ -117,9 +129,10 @@ def plan_cmd(
         transit_airport=via_airport.upper(),
         flight_date=flight_date or _today(),
         nationality=nationality,
+        final_destination_iata=final_destination_iata.upper() if final_destination_iata else None,
         has_checked_baggage=has_baggage,
         baggage_tag_destination=baggage_tag_dest,
-        separate_ticket=separate_ticket,
+        separate_ticket=not same_pnr,
         is_codeshare=codeshare,
     )
 

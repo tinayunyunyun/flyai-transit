@@ -54,6 +54,7 @@ class FlightCancelledException(Exception):
 
 _DOH_VALID_CONCOURSES = frozenset({"A", "B", "C", "D", "E"})
 _REGISTRY_PATH = Path(__file__).parent.parent / "knowledge" / "airport_registry.json"
+_ROUTE_LOOKUP_PATH = Path(__file__).parent.parent / "knowledge" / "route_lookup.json"
 _PLAN_EXPIRES_HOURS = 24
 
 # Hardcoded MCT data (minutes) for known airports
@@ -167,6 +168,23 @@ def parse_gate_prefix(gate: Optional[str]) -> ConcourseMapping:
         gate_number=None,
         is_range=False,
     )
+
+
+def _load_route_lookup() -> dict:
+    try:
+        data = json.loads(_ROUTE_LOOKUP_PATH.read_text(encoding="utf-8"))
+        data.pop("_meta", None)
+        return data
+    except Exception as exc:
+        logger.warning("Could not load route_lookup: %s", exc)
+        return {}
+
+
+def _route_fallback(flight_iata: str) -> tuple[Optional[str], Optional[str]]:
+    """Return (origin_iata, dest_iata) from route_lookup, or (None, None)."""
+    lookup = _load_route_lookup()
+    entry = lookup.get(flight_iata.upper(), {})
+    return entry.get("origin"), entry.get("dest")
 
 
 def _load_registry() -> dict:
@@ -508,6 +526,24 @@ async def compose_transit_plan(req: PlanRequest) -> TransitPlan:
             req.outbound_flight, req.transit_airport, "outbound"
         )
 
+    # ── Route-lookup fallback for missing IATA codes ─────────────────────────
+    # Inbound: fix departure_iata when API returned no origin
+    if inbound_flight.departure_iata == "---":
+        origin, _ = _route_fallback(req.inbound_flight)
+        if origin:
+            inbound_flight = inbound_flight.model_copy(update={"departure_iata": origin})
+
+    # Outbound: fix arrival_iata; user-supplied final_destination_iata wins
+    if outbound_flight.arrival_iata == "---":
+        if req.final_destination_iata:
+            outbound_flight = outbound_flight.model_copy(
+                update={"arrival_iata": req.final_destination_iata.upper()}
+            )
+        else:
+            _, dest = _route_fallback(req.outbound_flight)
+            if dest:
+                outbound_flight = outbound_flight.model_copy(update={"arrival_iata": dest})
+
     # ── Transit duration ─────────────────────────────────────────────────────
     transit_duration = _calculate_transit_duration(inbound_flight, outbound_flight)
 
@@ -589,6 +625,14 @@ async def compose_transit_plan(req: PlanRequest) -> TransitPlan:
     # ── Cards ─────────────────────────────────────────────────────────────────
     cards = _build_cards("transit")
 
+    # ── Request meta (回显给前端显示"判断依据"条) ──────────────────────────────
+    request_meta = {
+        "nationality": req.nationality,
+        "same_pnr": not bool(req.separate_ticket),
+        "has_checked_baggage": req.has_checked_baggage if req.has_checked_baggage is not None else True,
+        "final_destination_iata": req.final_destination_iata or outbound_flight.arrival_iata,
+    }
+
     now = datetime.now(UTC)
     return TransitPlan(
         plan_id=plan_id,
@@ -613,6 +657,7 @@ async def compose_transit_plan(req: PlanRequest) -> TransitPlan:
         free_wifi=free_wifi,
         share_url=share_url,
         queue_data_available=queue_data_ok,
+        request_meta=request_meta,
         source_type=SourceType.RULE,
         source_url=None,
         fetched_at=now,

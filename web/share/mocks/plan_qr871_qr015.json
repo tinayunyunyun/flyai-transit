@@ -236,5 +236,11 @@
   "airport_info_desk": "到达厅问讯台 / 转机安检旁服务台",
   "free_wifi": "HIA Free WiFi（无限制，直接连接无需密码）",
   "share_url": "https://transit.fly.ai/plan/sha-lhr-via-doh-demo",
-  "queue_data_available": true
+  "queue_data_available": true,
+  "request_meta": {
+    "nationality": "CN",
+    "same_pnr": true,
+    "has_checked_baggage": true,
+    "final_destination_iata": "LHR"
+  }
 }

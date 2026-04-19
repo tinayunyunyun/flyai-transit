@@ -30,7 +30,7 @@ export interface FlightInfo extends SourceFields {
   departure_gate?: string | null
   arrival_gate?: string | null
   status: string
-  delay_minutes?: number
+  delay_minutes?: number | null
 }
 
 export interface ImmigrationInfo extends SourceFields {
@@ -96,6 +96,13 @@ export interface CardConfig {
   data: Record<string, unknown>
 }
 
+export interface RequestMeta {
+  nationality: string
+  same_pnr: boolean
+  has_checked_baggage: boolean
+  final_destination_iata: string | null
+}
+
 export interface TransitPlan extends SourceFields {
   plan_id: string
   created_at: string
@@ -120,6 +127,7 @@ export interface TransitPlan extends SourceFields {
   airport_info_desk?: string | null
   free_wifi?: string | null
   share_url?: string | null
+  request_meta?: RequestMeta | null
 }
 
 export interface AlternativeFlight extends SourceFields {

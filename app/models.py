@@ -363,6 +363,9 @@ class TransitPlan(SourcedModel):
     # 数据完整性标记
     queue_data_available: bool = True
 
+    # 请求上下文回显（供前端显示"按XX判断"meta 条）
+    request_meta: Optional[dict] = None
+
 
 class AlternativeFlight(SourcedModel):
     """备选航班（延误应急时推荐的后续航班）。
@@ -424,7 +427,8 @@ class PlanRequest(BaseModel):
     outbound_flight: str      # "QR456"
     transit_airport: str      # "DOH"
     flight_date: Optional[str] = None  # YYYY-MM-DD，默认今天
-    nationality: Optional[str] = None
+    nationality: str = "CN"
+    final_destination_iata: Optional[str] = None  # 用户显式指定终点，优先级最高
     has_checked_baggage: Optional[bool] = None
     baggage_tag_destination: Optional[str] = None
     separate_ticket: Optional[bool] = None

@@ -1,6 +1,6 @@
 'use client'
 
-import type { HeroProps, TransitPlan, DelayPlan } from '@/types/plan'
+import type { HeroProps, TransitPlan, DelayPlan, RequestMeta } from '@/types/plan'
 import { resolveAircraftImage, resolveHeroImage } from '@/lib/imageResolver'
 
 interface HeroSectionProps {
@@ -42,7 +42,11 @@ function shortAirportLabel(iata: string, fullName: string): string {
 export default function HeroSection({ hero, plan, mode = 'transit', delayPlan }: HeroSectionProps) {
   const iata = (hero.airportIata || 'DOH').toUpperCase()
   const depIata = plan.inbound_flight.departure_iata
-  const arrIata = plan.outbound_flight.arrival_iata
+  // Prefer outbound flight arrival_iata; fall back to request_meta.final_destination_iata
+  const rawArrIata = plan.outbound_flight.arrival_iata
+  const arrIata = (rawArrIata && rawArrIata !== '---')
+    ? rawArrIata
+    : ((plan as TransitPlan).request_meta?.final_destination_iata ?? rawArrIata)
   const airportName = hero.airportName
   const isDelay = mode === 'delay' && !!delayPlan
   const inboundFlight = plan.inbound_flight.flight_iata

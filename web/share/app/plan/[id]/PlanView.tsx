@@ -69,7 +69,7 @@ function TransitView({ plan }: { plan: TransitPlan; planId: string }) {
     <>
       <StickyNav sections={navSections} />
       <HeroSection hero={heroProps} plan={plan} mode="transit" />
-      <InfoStripSection cards={infoCards} />
+      <InfoStripSection cards={infoCards} requestMeta={plan.request_meta ?? null} />
       <AnchorNav sections={navSections} />
 
       <StepsSection {...stepsProps} mode="transit" />

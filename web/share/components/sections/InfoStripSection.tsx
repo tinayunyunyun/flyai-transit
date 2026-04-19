@@ -1,6 +1,6 @@
 'use client'
 
-import type { TransitPlan, DelayPlan } from '@/types/plan'
+import type { TransitPlan, DelayPlan, RequestMeta } from '@/types/plan'
 
 export interface InfoCard {
   icon: string
@@ -11,13 +11,39 @@ export interface InfoCard {
 
 interface InfoStripSectionProps {
   cards: InfoCard[]
+  requestMeta?: RequestMeta | null
+}
+
+const NATIONALITY_LABELS: Record<string, string> = {
+  CN: '中国护照', HK: '香港居民证', TW: '台湾护照', US: '美国护照',
+  GB: '英国护照', JP: '日本护照', KR: '韩国护照', SG: '新加坡护照',
+}
+
+function buildMetaText(meta: RequestMeta): string {
+  const nat = NATIONALITY_LABELS[meta.nationality] ?? meta.nationality
+  const pnr = meta.same_pnr ? '同订单' : '分开出票'
+  const bag = meta.has_checked_baggage ? '有托运' : '无托运'
+  const dest = meta.final_destination_iata ? `终点 ${meta.final_destination_iata}` : null
+  const parts = [nat, pnr, bag, ...(dest ? [dest] : [])]
+  return `按 ${parts.join(' · ')} 判断 · 如有不同请重跑`
 }
 
 /** V4 info strip — overlaps hero with margin-top:-190px, 4–5 frosted cards */
-export default function InfoStripSection({ cards }: InfoStripSectionProps) {
+export default function InfoStripSection({ cards, requestMeta }: InfoStripSectionProps) {
   if (!cards || cards.length === 0) return null
   return (
     <div className="info-strip">
+      {requestMeta && (
+        <p style={{
+          fontSize: '11px',
+          color: 'rgba(255,255,255,0.55)',
+          textAlign: 'center',
+          margin: '0 0 8px',
+          letterSpacing: '0.02em',
+        }}>
+          {buildMetaText(requestMeta)}
+        </p>
+      )}
       <div className="info-strip__track">
         {cards.map((card, i) => (
           <div

@@ -43,7 +43,7 @@ def test_plan_basic(runner: CliRunner, fixture_env: dict) -> None:
         "--in", "QR123",
         "--out", "QR456",
         "--via", "DOH",
-    ], env=fixture_env)
+    ], env=fixture_env, input="\n")
     assert result.exit_code == 0, f"exit={result.exit_code}\noutput={result.output}"
 
     data = json.loads(result.output)
@@ -70,7 +70,7 @@ def test_plan_with_nationality(runner: CliRunner, fixture_env: dict) -> None:
         "--out", "QR456",
         "--via", "DOH",
         "--nationality", "CN",
-    ], env=fixture_env)
+    ], env=fixture_env, input="\n")
     assert result.exit_code == 0, result.output
     data = json.loads(result.output)
     assert data["visa_check"]["verdict"] in ("twov_eligible", "not_required", "required", "unknown")
@@ -81,7 +81,7 @@ def test_plan_time_pressure_field(runner: CliRunner, fixture_env: dict) -> None:
     """time_pressure must be a valid value."""
     result = runner.invoke(cli, [
         "plan", "--in", "QR123", "--out", "QR456", "--via", "DOH",
-    ], env=fixture_env)
+    ], env=fixture_env, input="\n")
     assert result.exit_code == 0
     data = json.loads(result.output)
     assert data["time_pressure"] in ("relaxed", "normal", "tight")
@@ -91,7 +91,7 @@ def test_plan_doh_no_immigration(runner: CliRunner, fixture_env: dict) -> None:
     """DOH international transit must not require immigration."""
     result = runner.invoke(cli, [
         "plan", "--in", "QR123", "--out", "QR456", "--via", "DOH",
-    ], env=fixture_env)
+    ], env=fixture_env, input="\n")
     assert result.exit_code == 0
     data = json.loads(result.output)
     assert data["immigration"]["required"] is False
@@ -101,7 +101,7 @@ def test_plan_verbose_mode(runner: CliRunner, fixture_env: dict) -> None:
     """--verbose includes _debug section in output."""
     result = runner.invoke(cli, [
         "plan", "--in", "QR123", "--out", "QR456", "--via", "DOH", "--verbose",
-    ], env=fixture_env)
+    ], env=fixture_env, input="\n")
     assert result.exit_code == 0
     data = json.loads(result.output)
     assert "_debug" in data
@@ -113,7 +113,7 @@ def test_plan_separate_ticket(runner: CliRunner, fixture_env: dict) -> None:
     """--separate-ticket triggers recheck_required for baggage."""
     result = runner.invoke(cli, [
         "plan", "--in", "QR123", "--out", "LH456", "--via", "DOH", "--separate-ticket",
-    ], env=fixture_env)
+    ], env=fixture_env, input="\n")
     assert result.exit_code == 0
     data = json.loads(result.output)
     assert data["baggage_decision"]["verdict"] == "recheck_required"

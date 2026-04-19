@@ -119,6 +119,8 @@ export function mapTerminalProps(plan: AnyPlan): TerminalProps | null {
   if (isPlanDelay(plan)) return null
 
   const tp = plan as TransitPlan
+  if (tp.transit_airport.has_single_terminal) return null
+
   const mapping = tp.concourse_mapping
 
   return {
