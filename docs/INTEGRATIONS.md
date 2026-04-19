@@ -169,8 +169,11 @@ flyai-transit integrations --target roo-code --write
 
 ### Continue.dev
 
-**Config file**: `~/.continue/config.json`
+Continue is transitioning from JSON (`~/.continue/config.json`) to YAML
+(`.continue/config.yaml` or `.continue/mcpServers/<name>.yaml`). Both
+still work; pick whichever matches your installed version.
 
+**JSON (`~/.continue/config.json`, legacy)**:
 ```json
 {
   "mcpServers": [
@@ -183,10 +186,20 @@ flyai-transit integrations --target roo-code --write
 }
 ```
 
-Auto-write:
+**YAML (`~/.continue/mcpServers/flyai-transit.yaml`, recommended on recent builds)**:
+```yaml
+name: flyai-transit
+command: flyai-transit-mcp
+env:
+  FLYAI_UNLOCK_CODE: ""
+```
+
+Auto-write (generates the JSON form):
 ```bash
 flyai-transit integrations --target continue --write
 ```
+
+> MCP tools in Continue are only available in **Agent** mode.
 
 ---
 
@@ -255,6 +268,10 @@ flyai-transit integrations --target gemini --write
 ---
 
 ### Aider
+
+> **Heads-up**: Aider's upstream CLI does not (yet) ship native MCP support.
+> The snippet below targets community MCP plugins/forks (e.g. `aider-mcp`).
+> If you are on upstream Aider, prefer Tier 3 (CLI) for now.
 
 Add to `.aider.conf.yml` in your project root:
 
