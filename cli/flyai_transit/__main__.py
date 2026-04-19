@@ -2,12 +2,16 @@
 flyai-transit CLI entry point.
 
 Commands:
-  flyai-transit plan     — Generate transit plan (Mode A)
-  flyai-transit delay    — Generate delay emergency plan (Mode B)
-  flyai-transit baggage  — Standalone baggage check
-  flyai-transit preview  — Launch FastAPI + Next.js and open the share page
+  flyai-transit plan          — Generate transit plan (Mode A)
+  flyai-transit delay         — Generate delay emergency plan (Mode B)
+  flyai-transit baggage       — Standalone baggage check
+  flyai-transit preview       — Launch FastAPI + Next.js and open the share page
+  flyai-transit integrations  — Print or write MCP config for IDE clients
 
-See docs/CLI.md for full parameter reference.
+MCP server (for AI IDE integration):
+  flyai-transit-mcp           — stdio MCP server (Claude Desktop, Cursor, etc.)
+
+See docs/CLI.md and docs/INTEGRATIONS.md for full reference.
 
 Usage:
   pip install -e .
@@ -24,6 +28,7 @@ Usage:
 import click
 
 from cli.flyai_transit.commands import baggage_cmd, delay_cmd, plan_cmd, preview_cmd
+from cli.flyai_transit.integrations import integrations_cmd
 
 
 @click.group()
@@ -43,6 +48,7 @@ cli.add_command(plan_cmd, name="plan")
 cli.add_command(delay_cmd, name="delay")
 cli.add_command(baggage_cmd, name="baggage")
 cli.add_command(preview_cmd, name="preview")
+cli.add_command(integrations_cmd, name="integrations")
 
 
 def main() -> None:

@@ -17,6 +17,7 @@ dependencies = [
     "diskcache>=5.6,<6",
     "python-dotenv>=1.0,<2",
     "cryptography>=42,<46",
+    "mcp>=1.0,<2",
 ]
 
 [project.optional-dependencies]
@@ -29,6 +30,7 @@ dev = [
 
 [project.scripts]
 flyai-transit = "cli.flyai_transit.__main__:main"
+flyai-transit-mcp = "cli.flyai_transit.mcp_server:main"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

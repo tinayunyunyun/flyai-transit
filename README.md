@@ -55,8 +55,41 @@ flyai-transit plan --in QR123 --out QR570 --via DOH
 | Curated knowledge | Airport-specific rules + traveler experiences | Manual curation |
 | visa_whitelist.json | Visa/TWOV rules with official sources | Manual + quarterly review |
 
+## 接入方式 / Integrations
+
+FlyAI Transit works in three tiers — pick what fits your workflow:
+
+| Tier | Who it's for | How |
+|---|---|---|
+| **Tier 1 · MCP** | Claude Desktop, Cursor, Windsurf, Cline, Zed, Codex CLI, Gemini CLI, Aider, … | `flyai-transit-mcp` stdio server |
+| **Tier 2 · OpenAPI** | ChatGPT Actions, LangChain, Dify, Coze, raw httpx | FastAPI `/openapi.json` |
+| **Tier 3 · CLI** | Any terminal, scripts, CI | `flyai-transit plan …` |
+
+**Quick MCP setup** (Claude Desktop example):
+```json
+// ~/Library/Application Support/Claude/claude_desktop_config.json
+{
+  "mcpServers": {
+    "flyai-transit": {
+      "command": "flyai-transit-mcp",
+      "env": { "FLYAI_UNLOCK_CODE": "" }
+    }
+  }
+}
+```
+
+Or use the helper command:
+```bash
+flyai-transit integrations --target claude-desktop --write
+flyai-transit integrations --target cursor --write
+flyai-transit integrations --target all          # print all 12 snippets
+```
+
+Full integration guide: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md)
+
 ## Documentation
 
+- [Integration Guide](docs/INTEGRATIONS.md) — MCP setup for 12 clients + OpenAPI fallback
 - [API Contract](docs/API.md) — endpoint schemas and examples
 - [CLI Reference](docs/CLI.md) — command signatures and output templates
 - [Business Rules](docs/SPEC.md) — MCT / baggage / visa / delay / DOH mapping
