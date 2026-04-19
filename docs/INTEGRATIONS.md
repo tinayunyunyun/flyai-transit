@@ -186,11 +186,9 @@ flyai-transit integrations --target continue --write
 {
   "context_servers": {
     "flyai-transit": {
-      "command": {
-        "path": "flyai-transit-mcp",
-        "args": [],
-        "env": { "FLYAI_UNLOCK_CODE": "" }
-      }
+      "command": "flyai-transit-mcp",
+      "args": [],
+      "env": { "FLYAI_UNLOCK_CODE": "" }
     }
   }
 }

@@ -169,9 +169,13 @@ def _generate_snippet(target: str) -> str:
         )
 
     if fmt == "json_zed":
+        # Zed expects `command` as a string at the server level, with `args`
+        # and `env` as siblings — NOT nested under command.path.
         return json.dumps(
             {"context_servers": {"flyai-transit": {
-                "command": {"path": "flyai-transit-mcp", "args": [], "env": {"FLYAI_UNLOCK_CODE": ""}}
+                "command": "flyai-transit-mcp",
+                "args": [],
+                "env": {"FLYAI_UNLOCK_CODE": ""},
             }}},
             indent=2, ensure_ascii=False,
         )
