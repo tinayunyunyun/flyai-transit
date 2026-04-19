@@ -422,8 +422,44 @@ def open_share_page(
 
 # ── Entry point ───────────────────────────────────────────────────────────────
 
+_USAGE = """\
+flyai-transit-mcp — FlyAI Transit MCP Server (stdio transport)
+
+Usage:
+  flyai-transit-mcp              start MCP server on stdio (used by MCP clients)
+  flyai-transit-mcp --help       show this message and exit
+  flyai-transit-mcp --version    print version and exit
+
+Environment:
+  FLYAI_UNLOCK_CODE   invite code to decrypt secrets.enc and promote to live API
+                      (leave empty for fixture / demo mode)
+
+Tools exposed: transit_plan, delay_emergency, baggage_check, open_share_page
+See docs/INTEGRATIONS.md for MCP client setup snippets.
+"""
+
+
+def _print_version() -> None:
+    try:
+        from importlib.metadata import version as _pkg_version
+        print(f"flyai-transit-mcp {_pkg_version('flyai-transit')}")
+    except Exception:
+        print("flyai-transit-mcp (version unknown)")
+
+
 def main() -> None:
     """MCP server entry point (registered as flyai-transit-mcp in pyproject.toml)."""
+    # Handle --help / --version before touching stdio, so accidental invocations
+    # outside an MCP client (e.g. by docs that tell users to smoke-test with
+    # `flyai-transit-mcp --help`) don't silently hang on stdin.
+    argv = sys.argv[1:]
+    if argv and argv[0] in ("-h", "--help"):
+        print(_USAGE)
+        return
+    if argv and argv[0] in ("-V", "--version"):
+        _print_version()
+        return
+
     logging.basicConfig(level=logging.WARNING, stream=sys.stderr)
     _apply_unlock()
     mcp.run(transport="stdio")
