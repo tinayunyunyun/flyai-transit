@@ -115,11 +115,19 @@ flyai-transit integrations --target windsurf --write
 
 ### Cline (VSCode extension)
 
-Add to VSCode `settings.json` (Preferences → Open Settings (JSON)):
+Easiest: in VSCode, click the **MCP Servers** icon in the Cline sidebar →
+*Configure* → *Edit MCP Servers*. Cline opens its dedicated settings file
+(it is **not** your VSCode `settings.json`):
+
+```
+~/Library/Application Support/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json
+```
+
+Paste:
 
 ```json
 {
-  "cline.mcpServers": {
+  "mcpServers": {
     "flyai-transit": {
       "command": "flyai-transit-mcp",
       "env": { "FLYAI_UNLOCK_CODE": "" }
@@ -128,7 +136,7 @@ Add to VSCode `settings.json` (Preferences → Open Settings (JSON)):
 }
 ```
 
-Auto-write:
+Auto-write (writes directly to the file above):
 ```bash
 flyai-transit integrations --target cline --write
 ```
@@ -137,9 +145,13 @@ flyai-transit integrations --target cline --write
 
 ### Roo Code (VSCode extension, Cline fork)
 
+Roo Code uses two MCP files: global `mcp_settings.json` (in its extension
+globalStorage) or per-project `.roo/mcp.json`. Open via **MCP Servers icon →
+Edit Global MCP** (or Edit Project MCP). Same structure as Cline:
+
 ```json
 {
-  "roo-cline.mcpServers": {
+  "mcpServers": {
     "flyai-transit": {
       "command": "flyai-transit-mcp",
       "env": { "FLYAI_UNLOCK_CODE": "" }
@@ -148,7 +160,7 @@ flyai-transit integrations --target cline --write
 }
 ```
 
-Auto-write:
+Auto-write (targets the global file):
 ```bash
 flyai-transit integrations --target roo-code --write
 ```

@@ -7,13 +7,13 @@ Supported targets
   claude-code     .claude/settings.json or `claude mcp add` command
   cursor          ~/.cursor/mcp.json
   windsurf        ~/.codeium/windsurf/mcp_config.json
-  cline           VSCode settings.json  (cline.mcpServers)
+  cline           <VSCode globalStorage>/saoudrizwan.claude-dev/settings/cline_mcp_settings.json
   continue        ~/.continue/config.json
   zed             ~/.config/zed/settings.json
   codex           ~/.codex/config.toml
   gemini          ~/.gemini/settings.json
-  aider           .aider.conf.yml  (current directory)
-  roo-code        VSCode settings.json  (roo-cline.mcpServers)
+  aider           .aider.conf.yml  (current directory, requires community MCP plugin)
+  roo-code        <VSCode globalStorage>/rooveterinaryinc.roo-cline/settings/mcp_settings.json
   raycast         Manual setup via MCP Bridge extension
 
 Usage
@@ -38,14 +38,30 @@ import click
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
-def _vscode_settings_path() -> Path:
-    """Return platform-appropriate VSCode user settings.json path."""
+def _vscode_globalstorage_dir() -> Path:
+    """Return platform-appropriate VSCode globalStorage root."""
     if sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / "Code" / "User" / "settings.json"
+        return Path.home() / "Library" / "Application Support" / "Code" / "User" / "globalStorage"
     if sys.platform == "win32":
         appdata = os.environ.get("APPDATA", "")
-        return Path(appdata) / "Code" / "User" / "settings.json"
-    return Path.home() / ".config" / "Code" / "User" / "settings.json"
+        return Path(appdata) / "Code" / "User" / "globalStorage"
+    return Path.home() / ".config" / "Code" / "User" / "globalStorage"
+
+
+def _cline_settings_path() -> Path:
+    """Cline stores MCP config in its extension's globalStorage."""
+    return (
+        _vscode_globalstorage_dir()
+        / "saoudrizwan.claude-dev" / "settings" / "cline_mcp_settings.json"
+    )
+
+
+def _roocode_settings_path() -> Path:
+    """Roo Code stores MCP config in its extension's globalStorage."""
+    return (
+        _vscode_globalstorage_dir()
+        / "rooveterinaryinc.roo-cline" / "settings" / "mcp_settings.json"
+    )
 
 
 _MCP_ENTRY: dict = {
@@ -81,9 +97,9 @@ TARGETS: dict[str, dict] = {
         "tier": 1,
     },
     "cline": {
-        "path": _vscode_settings_path(),
+        "path": _cline_settings_path(),
         "description": "Cline (VSCode extension)",
-        "format": "json_vscode_cline",
+        "format": "json_mcp_servers",
         "tier": 1,
     },
     "continue": {
@@ -117,9 +133,9 @@ TARGETS: dict[str, dict] = {
         "tier": 1,
     },
     "roo-code": {
-        "path": _vscode_settings_path(),
+        "path": _roocode_settings_path(),
         "description": "Roo Code (VSCode extension, Cline fork)",
-        "format": "json_vscode_roo",
+        "format": "json_mcp_servers",
         "tier": 1,
     },
     "raycast": {
@@ -154,12 +170,6 @@ def _generate_snippet(target: str) -> str:
                 }
               }
             }""")
-
-    if fmt == "json_vscode_cline":
-        return json.dumps({"cline.mcpServers": {"flyai-transit": _MCP_ENTRY}}, indent=2, ensure_ascii=False)
-
-    if fmt == "json_vscode_roo":
-        return json.dumps({"roo-cline.mcpServers": {"flyai-transit": _MCP_ENTRY}}, indent=2, ensure_ascii=False)
 
     if fmt == "json_continue":
         return json.dumps(
