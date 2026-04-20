@@ -186,6 +186,7 @@ def plan_cmd(
         "concourse_mapping": (
             plan.concourse_mapping.model_dump() if plan.concourse_mapping else None
         ),
+        "request_meta": plan.request_meta,
     }
 
     if verbose:
