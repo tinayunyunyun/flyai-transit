@@ -367,11 +367,27 @@ def open_share_page(
         try:
             httpx.get(url, timeout=1.0)
             return True
-        except Exception:
+        except (httpx.HTTPError, OSError):
             return False
 
-    repo_root = Path(__file__).resolve().parent.parent.parent
-    web_share = repo_root / "web" / "share"
+    def _find_web_share_mcp() -> Path | None:
+        """Locate web/share for the MCP context (best-effort, no sys.exit)."""
+        env_path = os.getenv("FLYAI_TRANSIT_WEB_SHARE")
+        if env_path:
+            p = Path(env_path)
+            if (p / "package.json").exists():
+                return p
+        cwd_candidate = Path.cwd() / "web" / "share"
+        if (cwd_candidate / "package.json").exists():
+            return cwd_candidate
+        src_candidate = Path(__file__).resolve().parent.parent.parent / "web" / "share"
+        if (src_candidate / "package.json").exists():
+            return src_candidate
+        return None
+
+    web_share_found = _find_web_share_mcp()
+    repo_root = web_share_found.parent.parent if web_share_found else Path.cwd()
+    web_share = web_share_found or (repo_root / "web" / "share")
 
     api_url = f"http://127.0.0.1:{api_port}/openapi.json"
     web_url = f"http://127.0.0.1:{web_port}/"
@@ -407,17 +423,20 @@ def open_share_page(
             time.sleep(0.5)
 
     share_url = f"http://127.0.0.1:{web_port}/plan/{plan_id}"
-    if open_browser:
+    if open_browser and web_share_found:
         webbrowser.open(share_url)
 
-    return json.dumps(
-        {
-            "share_url": share_url,
-            "started_servers": started,
-            "status": "ready" if _server_up(api_url) else "starting",
-        },
-        ensure_ascii=False,
-    )
+    result: dict = {
+        "share_url": share_url,
+        "started_servers": started,
+        "status": "ready" if _server_up(api_url) else "starting",
+    }
+    if not web_share_found:
+        result["warning"] = (
+            "web/share 前端目录未找到；Next.js 未启动。"
+            "在仓库根目录运行，或设置 FLYAI_TRANSIT_WEB_SHARE。"
+        )
+    return json.dumps(result, ensure_ascii=False)
 
 
 # ── Entry point ───────────────────────────────────────────────────────────────

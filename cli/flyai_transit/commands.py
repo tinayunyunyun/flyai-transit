@@ -356,9 +356,37 @@ def baggage_cmd(
 
 # ── preview command ───────────────────────────────────────────────────────────
 
-def _repo_root() -> Path:
-    """Return the project root (parent of cli/ directory)."""
-    return Path(__file__).resolve().parent.parent.parent
+def _find_web_share() -> Path:
+    """Locate the web/share directory.
+
+    Resolution order:
+      1. FLYAI_TRANSIT_WEB_SHARE env var (explicit override, e.g. for CI or custom installs).
+      2. cwd/web/share  — works when the user runs from the repo root.
+      3. Source-tree path relative to this file — works for editable / dev installs.
+
+    None of the above paths is guaranteed to exist in a pipx wheel install.
+    If none is found, _err() a clear message and sys.exit(1).
+    """
+    # 1. Explicit env override
+    env_path = os.getenv("FLYAI_TRANSIT_WEB_SHARE")
+    if env_path:
+        return Path(env_path)
+    # 2. cwd-relative (repo root usage)
+    cwd_candidate = Path.cwd() / "web" / "share"
+    if (cwd_candidate / "package.json").exists():
+        return cwd_candidate
+    # 3. Source-tree fallback (editable install)
+    src_candidate = Path(__file__).resolve().parent.parent.parent / "web" / "share"
+    if (src_candidate / "package.json").exists():
+        return src_candidate
+    # None found — give a clear error
+    _err(
+        "ERROR: web/share 前端目录未找到。\n"
+        "  • 如从仓库运行：cd 到仓库根目录后再执行 flyai-transit preview。\n"
+        "  • 如从 pipx 安装：暂不支持 preview 子命令（需要 Next.js 源码）。\n"
+        "  • 手动指定路径：export FLYAI_TRANSIT_WEB_SHARE=/path/to/web/share"
+    )
+    sys.exit(1)
 
 
 def _wait_for_port(url: str, timeout: float = 30.0, interval: float = 0.5) -> bool:
@@ -387,11 +415,8 @@ def preview_cmd(plan_id: str, api_port: int, web_port: int, no_browser: bool) ->
     Example:
         flyai-transit preview --plan-id sha-lhr-via-doh-demo
     """
-    root = _repo_root()
-    web_share = root / "web" / "share"
-    if not (web_share / "package.json").exists():
-        _err(f"ERROR: Next.js app not found at {web_share}")
-        sys.exit(1)
+    web_share = _find_web_share()  # exits with clear error if not found
+    root = web_share.parent.parent
     if not (web_share / "node_modules").exists():
         _err("[flyai-transit] web/share/node_modules 不存在，先跑 `cd web/share && npm install`。")
         sys.exit(1)
