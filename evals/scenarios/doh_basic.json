@@ -15,10 +15,10 @@
     },
     {
       "id": "share_url_present",
-      "description": "share_url must exist and contain 'transit.fly.ai'",
+      "description": "share_url must exist and contain '/plan/' (base URL configurable via FLYAI_SHARE_BASE_URL)",
       "path": "share_url",
       "op": "contains",
-      "value": "transit.fly.ai"
+      "value": "/plan/"
     },
     {
       "id": "six_modules_mct",

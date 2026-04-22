@@ -51,7 +51,8 @@ def test_plan_basic(runner: CliRunner, fixture_env: dict) -> None:
     assert "plan_id" in data
     assert "share_url" in data
     assert "doh" in data["plan_id"].lower()
-    assert "transit.fly.ai" in data["share_url"]
+    assert data["share_url"].startswith("http")  # F5: base URL configurable via FLYAI_SHARE_BASE_URL
+    assert "/plan/" in data["share_url"]
 
     # Six modules present in compact CLI output
     assert "mct" in data
@@ -147,7 +148,8 @@ def test_delay_basic(runner: CliRunner, fixture_env: dict) -> None:
     assert data["delay_minutes"] == 40
     assert data["verdict"] in ("can_make_it", "unlikely", "impossible")
     assert "delay" in data["plan_id"]
-    assert "transit.fly.ai" in data["share_url"]
+    assert data["share_url"].startswith("http")  # F5: base URL configurable via FLYAI_SHARE_BASE_URL
+    assert "/plan/" in data["share_url"]
 
 
 def test_delay_small_delay_makes_it(runner: CliRunner, fixture_env: dict) -> None:

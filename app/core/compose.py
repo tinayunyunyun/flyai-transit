@@ -16,6 +16,7 @@ parse_gate_prefix() is implemented here and ready for use.
 
 import json
 import logging
+import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Optional
@@ -42,6 +43,20 @@ from app.models import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _share_base_url() -> str:
+    """Base URL used to construct `share_url` values in composed plans.
+
+    Default `http://127.0.0.1:3847` matches the local Next.js preview
+    (see `flyai-transit preview`). Deployed installs can override via
+    `FLYAI_SHARE_BASE_URL` (e.g. `https://flyai.vercel.app`).
+
+    Resolved on every call so env changes at runtime (tests, subprocess
+    launches) are honoured; it's a cheap string op so the overhead is
+    negligible.
+    """
+    return os.getenv("FLYAI_SHARE_BASE_URL", "http://127.0.0.1:3847").rstrip("/")
 
 
 class FlightCancelledException(Exception):
@@ -611,7 +626,7 @@ async def compose_transit_plan(req: PlanRequest) -> TransitPlan:
         f"{req.transit_airport.lower()}-{date_str}"
         f"-{req.inbound_flight.lower()}-{req.outbound_flight.lower()}"
     )
-    share_url = f"https://transit.fly.ai/plan/{plan_id}"
+    share_url = f"{_share_base_url()}/plan/{plan_id}"
 
     # ── Offline info (DOH-specific) ──────────────────────────────────────────
     airline_hotline: Optional[str] = None
@@ -765,7 +780,7 @@ async def compose_delay_plan(req: DelayRequest) -> DelayPlan:
         f"delay-{req.transit_airport.lower()}-{date_str}"
         f"-{req.inbound_flight.lower()}"
     )
-    share_url = f"https://transit.fly.ai/plan/{plan_id}"
+    share_url = f"{_share_base_url()}/plan/{plan_id}"
 
     # ── Assess delay ─────────────────────────────────────────────────────────
     plan = assess_delay(

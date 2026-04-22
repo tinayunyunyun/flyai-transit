@@ -167,7 +167,7 @@ Generate a complete transit plan (Mode A).
   "airline_hotline": "+974 4023 0000",
   "airport_info_desk": "到达厅问讯台 / 转机安检旁服务台",
   "free_wifi": "HIA Free WiFi (无限制)",
-  "share_url": "https://transit.fly.ai/plan/doh-20260415-qr123-qr456"
+  "share_url": "http://127.0.0.1:3847/plan/doh-20260415-qr123-qr456"
 }
 ```
 
@@ -278,7 +278,7 @@ Generate a delay emergency plan (Mode B).
     {"card_type": "delay_emergency", "title": "延误应急", "visible": true, "data": {}},
     {"card_type": "time_budget", "title": "时间预算", "visible": true, "data": {}}
   ],
-  "share_url": "https://transit.fly.ai/plan/delay-doh-20260415-qr123"
+  "share_url": "http://127.0.0.1:3847/plan/delay-doh-20260415-qr123"
 }
 ```
 

@@ -221,5 +221,5 @@
   "airline_hotline": "+974 4023 0000",
   "airport_info_desk": "到达厅问讯台 / 转机安检旁服务台",
   "free_wifi": "HIA Free WiFi（无需密码，全航站楼覆盖）",
-  "share_url": "https://transit.fly.ai/plan/doh-demo"
+  "share_url": "http://127.0.0.1:3847/plan/doh-demo"
 }

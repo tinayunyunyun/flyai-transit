@@ -235,7 +235,7 @@
   "airline_hotline": "+974 4023 0000",
   "airport_info_desk": "到达厅问讯台 / 转机安检旁服务台",
   "free_wifi": "HIA Free WiFi（无限制，直接连接无需密码）",
-  "share_url": "https://transit.fly.ai/plan/sha-lhr-via-doh-demo",
+  "share_url": "http://127.0.0.1:3847/plan/sha-lhr-via-doh-demo",
   "queue_data_available": true,
   "request_meta": {
     "nationality": "CN",

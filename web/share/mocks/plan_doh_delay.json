@@ -138,5 +138,5 @@
     {"card_type": "delay_emergency", "title": "延误应急", "visible": true, "data": {}},
     {"card_type": "time_budget", "title": "时间预算", "visible": true, "data": {}}
   ],
-  "share_url": "https://transit.fly.ai/plan/doh-delay-demo"
+  "share_url": "http://127.0.0.1:3847/plan/doh-delay-demo"
 }

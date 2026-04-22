@@ -42,7 +42,7 @@ flyai-transit plan \
 ```json
 {
   "plan_id": "doh-20260415-qr123-qr456",
-  "share_url": "https://transit.fly.ai/plan/doh-20260415-qr123-qr456",
+  "share_url": "http://127.0.0.1:3847/plan/doh-20260415-qr123-qr456",
   "source_type": "rule",
   "time_pressure": "relaxed",
   "transit_duration_minutes": 180,
@@ -111,7 +111,7 @@ flyai-transit delay \
 ```json
 {
   "plan_id": "delay-doh-20260415-qr123",
-  "share_url": "https://transit.fly.ai/plan/delay-doh-20260415-qr123",
+  "share_url": "http://127.0.0.1:3847/plan/delay-doh-20260415-qr123",
   "source_type": "rule",
   "verdict": "can_make_it",
   "delay_minutes": 45,

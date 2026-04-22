@@ -53,7 +53,8 @@ def test_plan_basic(client: TestClient) -> None:
     assert "plan_id" in body
     assert "share_url" in body
     assert "doh" in body["plan_id"].lower()
-    assert "transit.fly.ai" in body["share_url"]
+    assert body["share_url"].startswith("http")  # F5: base URL configurable via FLYAI_SHARE_BASE_URL
+    assert "/plan/" in body["share_url"]
 
     # Six modules
     assert "transit_airport" in body
@@ -183,7 +184,8 @@ def test_delay_basic(client: TestClient) -> None:
 
     # plan_id must contain 'delay'
     assert "delay" in body["plan_id"]
-    assert "transit.fly.ai" in body["share_url"]
+    assert body["share_url"].startswith("http")  # F5: base URL configurable via FLYAI_SHARE_BASE_URL
+    assert "/plan/" in body["share_url"]
 
 
 def test_delay_verdict_can_make_it(client: TestClient) -> None:
