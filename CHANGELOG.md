@@ -27,7 +27,7 @@
 
 ### Added
 - 初始化 flyai-transit 独立 git 仓库。在此之前项目以散文件形式寄存在父仓库 `flyai bb/` 内、未入 git。
-- **FastAPI 后端** (`app/`)：转机计划生成 / 延误应急 / 行李判断三条 API，14 个转机枢纽机场知识库（DOH / HKG / NRT / ICN / SIN / KUL / BKK / DXB / IST / FRA / LHR / CDG / AMS / JFK）。
+- **FastAPI 后端** (`app/`)：转机计划生成 / 延误应急 / 行李判断三条 API。Phase 1 完整覆盖 5 个枢纽（DOH / HKG / ICN / NRT / SIN —— 含 visa 白名单、immigration 规则、airport markdown、fixture 样本）；`app/knowledge/airport_registry.json` 另存 14 个机场（DXB / FRA / LHR / CDG / AMS / JFK / ORD / LAX / SYD / BKK / IST / KUL / HND / TPE）的 MCT 骨架，visa / immigration / markdown 将在后续版本补齐，当前会返 `verdict=unknown`。
 - **Aviationstack 集成** (`app/fetchers/aviationstack.py`)：三层降级保护——fixture → 磁盘缓存（10 分钟 TTL）→ 真 API；每日调用硬上限 `AVIATIONSTACK_MAX_CALLS_PER_DAY`。
 - **Next.js 分享页** (`web/share/`)：V4 电影感设计，与 `web/visual-tuning/transit-demoV4.html` 像素级对齐。
 - **CLI 四技能** (`cli/flyai_transit/`)：`flyai-transit plan / delay / baggage` 三条命令。

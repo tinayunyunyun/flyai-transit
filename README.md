@@ -27,7 +27,8 @@ flyai-transit/
 - **Data source layering**: 🟢 Rule (official/API) → 🟡 Experience (curated traveler reports) → ⚪ Unknown (ask staff)
 - **Flat module stacking**: 7+1 card types rendered vertically, each sourced and badged
 - **Phase 1 extreme airport**: DOH (Hamad International) — single terminal + 5 concourses
-- **Phase 1 basic airports**: NRT / ICN / HKG / SIN
+- **Phase 1 covered hubs (5)**: **DOH / HKG / ICN / NRT / SIN** — each has visa rules, immigration rules, markdown knowledge, and fixture data.
+- `app/knowledge/airport_registry.json` also stores MCT skeletons for 14 other airports (DXB / FRA / LHR / CDG / AMS / JFK / ORD / LAX / SYD / BKK / IST / KUL / HND / TPE), but their visa / immigration / airport-guide markdown will be filled in Phase 2+ — queries against those airports currently return `verdict=unknown` and fall back to the rule tier.
 
 ## Quick Start
 
