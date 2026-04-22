@@ -68,7 +68,10 @@ _IMMIGRATION_RULES: dict[str, dict] = {
     },
 }
 
-_DEFAULT_DISCLAIMER = "过境签证政策可能随时变更，请以卡塔尔航空值机柜台、机场边检，以及目的地国驻华使馆的最新要求为准。"
+_DEFAULT_DISCLAIMER = (
+    "过境签证政策可能随时变更，请以实际承运航司值机柜台、机场边检，"
+    "以及目的地国驻华使馆的最新要求为准。"
+)
 
 
 def _load_whitelist() -> dict:
