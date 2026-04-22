@@ -82,3 +82,60 @@ def test_unknown_airport_fallback_disclaimer_no_qatar() -> None:
     result = check_visa("XXX", "CN", transit_duration_hours=5.0)
     assert result.disclaimer is not None
     assert "卡塔尔航空" not in result.disclaimer
+
+
+# ── S10: entry-level disclaimer override ─────────────────────────────────────
+
+from unittest.mock import patch
+
+
+def test_entry_disclaimer_overrides_default() -> None:
+    """S10: 白名单条目有 disclaimer 字段时，输出 disclaimer 来自 entry 而非 _DEFAULT_DISCLAIMER。"""
+    custom_disclaimer = "此规则仅适用于特定旅客，请以航站楼公告为准。"
+    mock_whitelist = {
+        "entries": {
+            "TST": [
+                {
+                    "nationality": "CN",
+                    "max_hours": None,
+                    "conditions": ["持有效续程机票"],
+                    "verdict": "not_required",
+                    "confidence": "high",
+                    "source_urls": ["https://example.com"],
+                    "fetched_at": "2026-04-22T00:00:00Z",
+                    "disclaimer": custom_disclaimer,
+                }
+            ]
+        }
+    }
+    with patch("app.core.visa._load_whitelist", return_value=mock_whitelist):
+        result = check_visa("TST", "CN", transit_duration_hours=2.0)
+
+    assert result.disclaimer == custom_disclaimer, (
+        f"Expected entry disclaimer, got: {result.disclaimer!r}"
+    )
+    assert result.disclaimer != _DEFAULT_DISCLAIMER
+
+
+def test_missing_entry_disclaimer_falls_back_to_default() -> None:
+    """S10: 条目无 disclaimer 字段时，回落到 _DEFAULT_DISCLAIMER。"""
+    mock_whitelist = {
+        "entries": {
+            "TST": [
+                {
+                    "nationality": "CN",
+                    "max_hours": None,
+                    "conditions": ["持有效续程机票"],
+                    "verdict": "not_required",
+                    "confidence": "high",
+                    "source_urls": ["https://example.com"],
+                    "fetched_at": "2026-04-22T00:00:00Z",
+                    # no "disclaimer" key
+                }
+            ]
+        }
+    }
+    with patch("app.core.visa._load_whitelist", return_value=mock_whitelist):
+        result = check_visa("TST", "CN", transit_duration_hours=2.0)
+
+    assert result.disclaimer == _DEFAULT_DISCLAIMER

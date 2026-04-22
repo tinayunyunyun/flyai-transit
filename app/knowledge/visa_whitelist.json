@@ -11,7 +11,8 @@
       "confidence": "high | medium | low",
       "source_urls": "官方来源 URL 列表",
       "fetched_at": "ISO 8601 时间戳（数据核实时间）",
-      "notes": "额外说明（可选）"
+      "notes": "额外说明（可选）",
+      "disclaimer": "（可选）覆盖全局默认 disclaimer 的条目级免责声明；留空则回落至全局默认值"
     }
   },
   "entries": {

@@ -182,6 +182,9 @@ def check_visa(
     source_urls = entry.get("source_urls", [])
     source_url = source_urls[0] if source_urls else None
 
+    # Entry-level disclaimer overrides the global default (S10).
+    disclaimer = entry.get("disclaimer") or _DEFAULT_DISCLAIMER
+
     return VisaCheck(
         verdict=verdict,
         summary=(
@@ -192,7 +195,7 @@ def check_visa(
         ),
         conditions=conditions if conditions else None,
         confidence=confidence,  # type: ignore[arg-type]
-        disclaimer=_DEFAULT_DISCLAIMER,
+        disclaimer=disclaimer,
         source_type=SourceType.RULE,
         source_url=source_url,
         fetched_at=None,
