@@ -64,15 +64,18 @@ this. The backend falls back to `final_destination` for the direct-tag check.
 
 ## Session 2 Implementation Notes
 
+> **S8 update (Phase 3c-B)**: parameter names were aligned to match CLI/API Pydantic field names
+> exactly. `inbound` → `inbound_flight`, `outbound` → `outbound_flight`, `via` → `transit_airport`.
+
 ```python
-# mcp_server.py — tool schema skeleton (strict per this document)
+# mcp_server.py — tool schema as implemented (strict per this document)
 
 @mcp_tool
 def transit_plan(
-    inbound: str,            # required — e.g. "QR871"
-    outbound: str,           # required — e.g. "QR015"
-    via: str,                # required — e.g. "DOH"
-    final_destination: str,  # required — free API won't fill this
+    inbound_flight: str,           # required — e.g. "QR871"
+    outbound_flight: str,          # required — e.g. "QR015"
+    transit_airport: str,          # required — e.g. "DOH"
+    final_destination: str,        # required — free API won't fill this
     nationality: str = "CN",
     same_pnr: bool = True,
     has_checked_baggage: bool = True,

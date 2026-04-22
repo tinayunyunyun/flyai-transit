@@ -70,11 +70,11 @@ async def test_transit_plan_schema(mcp_app):
     required = set(schema.get("required", []))
     props = schema.get("properties", {})
 
-    # per MCP_TOOL_SCHEMA_DECISION.md
+    # per MCP_TOOL_SCHEMA_DECISION.md (S8: renamed inbound→inbound_flight, via→transit_airport)
     assert "final_destination" in required, "final_destination must be required"
-    assert "inbound" in required
-    assert "outbound" in required
-    assert "via" in required
+    assert "inbound_flight" in required
+    assert "outbound_flight" in required
+    assert "transit_airport" in required
 
     # these have defaults → NOT in required
     assert "nationality" not in required
@@ -94,7 +94,7 @@ async def test_delay_emergency_schema(mcp_app):
         result = await client.list_tools()
     schema = _tool_schema(result, "delay_emergency")
     required = set(schema.get("required", []))
-    assert {"inbound", "outbound", "via", "delay_minutes"}.issubset(required)
+    assert {"inbound_flight", "outbound_flight", "transit_airport", "delay_minutes"}.issubset(required)
 
 
 @pytest.mark.asyncio
@@ -104,7 +104,7 @@ async def test_baggage_check_schema(mcp_app):
         result = await client.list_tools()
     schema = _tool_schema(result, "baggage_check")
     required = set(schema.get("required", []))
-    assert {"inbound", "outbound", "via"}.issubset(required)
+    assert {"inbound_flight", "outbound_flight", "transit_airport"}.issubset(required)
     assert "final_destination" not in required
 
 
@@ -127,9 +127,9 @@ async def test_transit_plan_returns_valid_json(mcp_app):
         result = await client.call_tool(
             "transit_plan",
             arguments={
-                "inbound": "QR871",
-                "outbound": "QR015",
-                "via": "DOH",
+                "inbound_flight": "QR871",
+                "outbound_flight": "QR015",
+                "transit_airport": "DOH",
                 "final_destination": "LHR",
                 "flight_date": "2026-04-17",
             },
@@ -155,9 +155,9 @@ async def test_baggage_check_returns_valid_json(mcp_app):
         result = await client.call_tool(
             "baggage_check",
             arguments={
-                "inbound": "QR871",
-                "outbound": "QR015",
-                "via": "DOH",
+                "inbound_flight": "QR871",
+                "outbound_flight": "QR015",
+                "transit_airport": "DOH",
                 "final_destination": "LHR",
             },
         )
@@ -178,9 +178,9 @@ async def test_delay_emergency_returns_valid_json(mcp_app):
         result = await client.call_tool(
             "delay_emergency",
             arguments={
-                "inbound": "QR871",
-                "outbound": "QR015",
-                "via": "DOH",
+                "inbound_flight": "QR871",
+                "outbound_flight": "QR015",
+                "transit_airport": "DOH",
                 "delay_minutes": 45,
                 "flight_date": "2026-04-17",
             },

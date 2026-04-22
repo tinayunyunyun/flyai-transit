@@ -93,9 +93,9 @@ def _today() -> str:
 
 @mcp.tool()
 async def transit_plan(
-    inbound: str,
-    outbound: str,
-    via: str,
+    inbound_flight: str,
+    outbound_flight: str,
+    transit_airport: str,
     final_destination: str,
     nationality: str = "CN",
     same_pnr: bool = True,
@@ -111,9 +111,9 @@ async def transit_plan(
     the user.  Ask: "What is your final destination airport? (e.g. LHR)"
 
     Args:
-        inbound: Inbound flight IATA code, e.g. "QR871" (SHA→DOH leg).
-        outbound: Outbound flight IATA code, e.g. "QR015" (DOH→LHR leg).
-        via: Transit airport IATA code, e.g. "DOH".
+        inbound_flight: Inbound flight IATA code, e.g. "QR871" (SHA→DOH leg).
+        outbound_flight: Outbound flight IATA code, e.g. "QR015" (DOH→LHR leg).
+        transit_airport: Transit airport IATA code, e.g. "DOH".
         final_destination: Final destination airport IATA code, e.g. "LHR".
             REQUIRED — confirm with user before calling.
         nationality: Passport nationality ISO-2 code, default "CN" (Chinese).
@@ -133,9 +133,9 @@ async def transit_plan(
     from app.models import PlanRequest
 
     req = PlanRequest(
-        inbound_flight=inbound.upper(),
-        outbound_flight=outbound.upper(),
-        transit_airport=via.upper(),
+        inbound_flight=inbound_flight.upper(),
+        outbound_flight=outbound_flight.upper(),
+        transit_airport=transit_airport.upper(),
         flight_date=flight_date or _today(),
         nationality=nationality.upper(),
         final_destination_iata=final_destination.upper() if final_destination else None,
@@ -197,9 +197,9 @@ async def transit_plan(
 
 @mcp.tool()
 async def delay_emergency(
-    inbound: str,
-    outbound: str,
-    via: str,
+    inbound_flight: str,
+    outbound_flight: str,
+    transit_airport: str,
     delay_minutes: int,
     flight_date: Optional[str] = None,
     nationality: str = "CN",
@@ -207,9 +207,9 @@ async def delay_emergency(
     """Generate a delay recovery plan when the inbound flight is delayed.
 
     Args:
-        inbound: Inbound (delayed) flight IATA code, e.g. "QR871".
-        outbound: Outbound flight IATA code the traveler hopes to catch, e.g. "QR015".
-        via: Transit airport IATA code, e.g. "DOH".
+        inbound_flight: Inbound (delayed) flight IATA code, e.g. "QR871".
+        outbound_flight: Outbound flight IATA code the traveler hopes to catch, e.g. "QR015".
+        transit_airport: Transit airport IATA code, e.g. "DOH".
         delay_minutes: Current delay in minutes (e.g. 45).
         flight_date: Flight date YYYY-MM-DD (defaults to today).
         nationality: Passport nationality ISO-2, default "CN".
@@ -222,9 +222,9 @@ async def delay_emergency(
     from app.models import DelayRequest
 
     req = DelayRequest(
-        inbound_flight=inbound.upper(),
-        outbound_flight=outbound.upper(),
-        transit_airport=via.upper(),
+        inbound_flight=inbound_flight.upper(),
+        outbound_flight=outbound_flight.upper(),
+        transit_airport=transit_airport.upper(),
         delay_minutes=delay_minutes,
         flight_date=flight_date or _today(),
         nationality=nationality.upper() if nationality else None,
@@ -273,9 +273,9 @@ async def delay_emergency(
 
 @mcp.tool()
 def baggage_check(
-    inbound: str,
-    outbound: str,
-    via: str,
+    inbound_flight: str,
+    outbound_flight: str,
+    transit_airport: str,
     final_destination: Optional[str] = None,
     same_pnr: bool = True,
     is_codeshare: bool = False,
@@ -287,9 +287,9 @@ def baggage_check(
     airport, or whether they flow through automatically.
 
     Args:
-        inbound: Inbound flight IATA code, e.g. "QR871".
-        outbound: Outbound flight IATA code, e.g. "QR015".
-        via: Transit airport IATA code, e.g. "DOH".
+        inbound_flight: Inbound flight IATA code, e.g. "QR871".
+        outbound_flight: Outbound flight IATA code, e.g. "QR015".
+        transit_airport: Transit airport IATA code, e.g. "DOH".
         final_destination: Final destination IATA, e.g. "LHR" (helps with
             direct-tag check when baggage_tag_destination is unknown).
         same_pnr: True if both flights share a booking/PNR (default True).
@@ -303,11 +303,11 @@ def baggage_check(
     """
     from app.core.baggage import judge_baggage
 
-    inbound_airline = inbound[:2].upper() if len(inbound) >= 2 else "??"
-    outbound_airline = outbound[:2].upper() if len(outbound) >= 2 else "??"
+    inbound_airline = inbound_flight[:2].upper() if len(inbound_flight) >= 2 else "??"
+    outbound_airline = outbound_flight[:2].upper() if len(outbound_flight) >= 2 else "??"
 
     decision = judge_baggage(
-        transit_airport_iata=via.upper(),
+        transit_airport_iata=transit_airport.upper(),
         inbound_airline=inbound_airline,
         outbound_airline=outbound_airline,
         baggage_tag_destination=baggage_tag_destination,
