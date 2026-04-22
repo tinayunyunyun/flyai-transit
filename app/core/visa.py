@@ -27,8 +27,9 @@ from app.models import ImmigrationDecision, SourceType, VisaCheck, VisaVerdict
 
 logger = logging.getLogger(__name__)
 
-# 白名单文件路径（与本文件同目录）
-_WHITELIST_PATH = Path(__file__).parent / "visa_whitelist.json"
+# 白名单文件路径 — 指向 app/knowledge/visa_whitelist.json（三层验证过的精校版本，
+# 含 airside / 中卡 2018 互免 / QR96h 多条目）。旧的 app/core/visa_whitelist.json 已移除。
+_WHITELIST_PATH = Path(__file__).parent.parent / "knowledge" / "visa_whitelist.json"
 
 # 已知机场入境规则（SPEC §3.4）—— 是否需要过边检，与签证独立
 _IMMIGRATION_RULES: dict[str, dict] = {

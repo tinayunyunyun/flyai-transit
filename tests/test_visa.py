@@ -6,16 +6,15 @@ Regression targets (SPEC §3.5):
   - "肯定可以过境免签" or any unconditional positive visa claim must never appear
   - Visa conclusions MUST come from whitelist, not LLM free-play
 
-DOH TWOV regression (SPEC §3.3):
-  - CN passport + ≤96h + onward ticket → twov_eligible
-  - CN passport + >96h → conditions fail → unknown
-  - CN passport + no onward ticket → conditions fail → unknown
-  - All twov_eligible results must include conditions list
-  - All twov_eligible results must include disclaimer
+DOH visa regression (F2, 2026-04-22):
+  - 切换到 app/knowledge/visa_whitelist.json（精校版，含 airside/双边互免/QR96h 多条目）
+  - CN 护照 + DOH → 命中第一条 airside 条目 → verdict=not_required（不再是 twov_eligible）
+    理由：绝大多数旅客走 airside 中转，不需要任何签证；QR96h 是备选路径，优先级最低
+  - airside 条目 max_hours=None → duration 不作限制（中卡 2018 年起双边互免 30 天覆盖更宽）
 
 Unknown-fallback regression (SPEC §3.2 step 2c):
   - No nationality → unknown
-  - Unknown airport → unknown
+  - Unknown airport (not in whitelist) → unknown
   - Unknown nationality at known airport → unknown
 """
 
@@ -79,54 +78,51 @@ class TestShorePassRegression:
             _assert_no_forbidden_content(result)
 
 
-# ── DOH TWOV conditions regression (SPEC §3.3) ───────────────────────────────
+# ── DOH visa regression (F2 · knowledge/visa_whitelist.json) ──────────────────
 
-class TestDohTwovRegression:
-    def test_doh_cn_96h_eligible(self):
-        """Chinese passport + ≤96h + onward ticket → TWOV eligible."""
+class TestDohVisaRegression:
+    def test_doh_cn_airside_not_required(self):
+        """CN 护照 + DOH → airside 条目命中 → verdict=not_required。"""
         result = check_visa("DOH", "CN", transit_duration_hours=72.0, has_onward_ticket=True)
-        assert result.verdict == VisaVerdict.TWOV_ELIGIBLE
+        assert result.verdict == VisaVerdict.NOT_REQUIRED
         assert result.confidence == "high"
         assert result.conditions is not None and len(result.conditions) > 0
 
-    def test_doh_cn_exactly_96h_eligible(self):
-        result = check_visa("DOH", "CN", transit_duration_hours=96.0, has_onward_ticket=True)
-        assert result.verdict == VisaVerdict.TWOV_ELIGIBLE
+    def test_doh_cn_short_transit_still_not_required(self):
+        result = check_visa("DOH", "CN", transit_duration_hours=3.0, has_onward_ticket=True)
+        assert result.verdict == VisaVerdict.NOT_REQUIRED
 
-    def test_doh_cn_over_96h_fails_conditions(self):
-        """Transit > 96h → conditions not met → must return unknown, not twov_eligible."""
+    def test_doh_cn_over_96h_still_not_required(self):
+        """airside 条目 max_hours=None → duration 再长也不失败（中卡双边互免 30 天覆盖）。"""
         result = check_visa("DOH", "CN", transit_duration_hours=120.0)
-        assert result.verdict == VisaVerdict.UNKNOWN
-        assert result.confidence == "low"
+        assert result.verdict == VisaVerdict.NOT_REQUIRED
 
     def test_doh_cn_no_onward_ticket(self):
-        """No onward ticket → required condition fails → unknown."""
+        """No onward ticket → airside 条件第 2 项不满足 → unknown。"""
         result = check_visa("DOH", "CN", transit_duration_hours=24.0, has_onward_ticket=False)
         assert result.verdict == VisaVerdict.UNKNOWN
 
-    def test_doh_cn_twov_always_has_disclaimer(self):
+    def test_doh_cn_always_has_disclaimer(self):
         """All outputs must include a disclaimer."""
         result = check_visa("DOH", "CN", transit_duration_hours=48.0)
         assert result.disclaimer
         assert len(result.disclaimer) > 10
 
-    def test_doh_cn_twov_has_conditions_list(self):
+    def test_doh_cn_has_conditions_list(self):
         result = check_visa("DOH", "CN", transit_duration_hours=48.0)
-        if result.verdict == VisaVerdict.TWOV_ELIGIBLE:
-            assert result.conditions is not None
-            assert len(result.conditions) >= 1  # at least one condition listed
+        assert result.conditions is not None
+        assert len(result.conditions) >= 1
 
     def test_doh_cn_source_type_rule(self):
         from app.models import SourceType
         result = check_visa("DOH", "CN", transit_duration_hours=48.0)
-        if result.verdict == VisaVerdict.TWOV_ELIGIBLE:
-            assert result.source_type == SourceType.RULE
-            assert result.source_url is not None
+        assert result.source_type == SourceType.RULE
+        assert result.source_url is not None
 
     def test_doh_cn_no_transit_duration_provided(self):
-        """When duration is None, max_hours check is skipped → eligible if other conditions met."""
+        """When duration is None, airside 仍命中 → not_required。"""
         result = check_visa("DOH", "CN", transit_duration_hours=None, has_onward_ticket=True)
-        assert result.verdict == VisaVerdict.TWOV_ELIGIBLE
+        assert result.verdict == VisaVerdict.NOT_REQUIRED
 
     def test_doh_unknown_nationality(self):
         """Non-whitelisted nationality → unknown, not twov_eligible."""
@@ -151,9 +147,9 @@ class TestUnknownFallback:
         assert result.verdict == VisaVerdict.UNKNOWN
         assert result.confidence == "low"
 
-    def test_nrt_cn_not_in_whitelist_returns_unknown(self):
-        """NRT is not in the visa whitelist → unknown."""
-        result = check_visa("NRT", "CN", transit_duration_hours=5.0)
+    def test_fra_cn_not_in_whitelist_returns_unknown(self):
+        """FRA 未在当前 whitelist（knowledge/visa_whitelist.json）→ unknown。"""
+        result = check_visa("FRA", "CN", transit_duration_hours=5.0)
         assert result.verdict == VisaVerdict.UNKNOWN
 
     def test_unknown_verdict_has_disclaimer(self):
@@ -161,10 +157,10 @@ class TestUnknownFallback:
         assert result.disclaimer
         assert len(result.disclaimer) > 10
 
-    def test_unknown_verdict_never_asserts_twov(self):
-        result = check_visa("NRT", "CN", transit_duration_hours=5.0)
-        assert result.verdict != VisaVerdict.TWOV_ELIGIBLE
-        assert result.verdict != VisaVerdict.NOT_REQUIRED
+    def test_unknown_verdict_never_asserts_positive(self):
+        """未知机场的 verdict 必须是 unknown，绝不能跳到 twov / not_required。"""
+        result = check_visa("LHR", "CN", transit_duration_hours=5.0)
+        assert result.verdict not in (VisaVerdict.TWOV_ELIGIBLE, VisaVerdict.NOT_REQUIRED)
         _assert_no_forbidden_content(result)
 
 
