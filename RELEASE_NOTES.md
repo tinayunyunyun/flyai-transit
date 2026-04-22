@@ -1,8 +1,8 @@
 # Release Notes — v0.2.0 Public Preview
 
 **发布日期**: 2026-04-22  
-**GitHub**: https://github.com/yunzhi/flyai-transit  
-**安装**: `pipx install git+https://github.com/yunzhi/flyai-transit`
+**GitHub**: https://github.com/tinayunyunyun/flyai-transit  
+**安装**: `pipx install git+https://github.com/tinayunyunyun/flyai-transit`
 
 ---
 

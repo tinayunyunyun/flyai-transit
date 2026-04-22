@@ -5,7 +5,7 @@ Connect FlyAI Transit to your AI assistant or coding environment in under 2 minu
 ## Prerequisites
 
 ```bash
-pipx install git+https://github.com/yunzhi/flyai-transit
+pipx install git+https://github.com/tinayunyunyun/flyai-transit
 # Verify:
 flyai-transit-mcp --help   # should print usage
 ```

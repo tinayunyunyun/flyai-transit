@@ -4,7 +4,7 @@
 > 给首次出境、即将转机的中国旅客，一个诚实 + 可视 + 可分享的中转行动方案。
 
 ```bash
-pipx install git+https://github.com/yunzhi/flyai-transit
+pipx install git+https://github.com/tinayunyunyun/flyai-transit
 flyai-transit plan --in QR871 --out QR015 --via DOH --final-dest LHR
 ```
 
@@ -19,7 +19,7 @@ flyai-transit plan --in QR871 --out QR015 --via DOH --final-dest LHR
 
 ```bash
 # 1. 安装（需要 pipx；没有的话先 pip install pipx）
-pipx install git+https://github.com/yunzhi/flyai-transit
+pipx install git+https://github.com/tinayunyunyun/flyai-transit
 
 # 2. 出方案
 flyai-transit plan \
@@ -165,7 +165,7 @@ flyai-transit/
 ## Developer Guide
 
 ```bash
-git clone https://github.com/yunzhi/flyai-transit
+git clone https://github.com/tinayunyunyun/flyai-transit
 cd flyai-transit
 pip install -e ".[dev]"
 pytest tests/ -q            # 390 passed

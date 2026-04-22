@@ -4,7 +4,7 @@
 > An honest, visual, shareable transit guide for Chinese travelers connecting through international hubs.
 
 ```bash
-pipx install git+https://github.com/yunzhi/flyai-transit
+pipx install git+https://github.com/tinayunyunyun/flyai-transit
 flyai-transit plan --in QR871 --out QR015 --via DOH --final-dest LHR
 ```
 
@@ -19,7 +19,7 @@ flyai-transit plan --in QR871 --out QR015 --via DOH --final-dest LHR
 
 ```bash
 # Install (requires pipx)
-pipx install git+https://github.com/yunzhi/flyai-transit
+pipx install git+https://github.com/tinayunyunyun/flyai-transit
 
 # Generate a transit plan
 flyai-transit plan \
