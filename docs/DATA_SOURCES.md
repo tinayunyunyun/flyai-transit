@@ -19,7 +19,7 @@
 |------|------|------|
 | 1（最优先）| `AVIATIONSTACK_USE_FIXTURE=1` | 读 `tests/fixtures/aviationstack/` 中的 golden JSON，零 API 消耗；开发/测试环境默认开启 |
 | 2 | `@cached(ttl=600, grace_ttl=3600)` 磁盘缓存 | 同一查询 10 分钟内只调用一次 API；进程重启后缓存依然有效（diskcache） |
-| 3 | `MAX_CALLS_PER_DAY=5` 硬上限 | 超额时抛 `QuotaExceededError`；若有过期缓存（grace TTL 1 小时）则优先兜底 |
+| 3 | `MAX_CALLS_PER_DAY=20` 硬上限 | 超额时抛 `QuotaExceededError`；若有过期缓存（grace TTL 1 小时）则优先兜底 |
 
 ### 降级链
 
@@ -140,7 +140,7 @@ flightradar24 航班密度代理（flight count → low/medium/high）
 
 | 数据源 | 免费额度 | Phase 1 预算 | 策略 |
 |--------|---------|------------|------|
-| Aviationstack | 100 次/月 | ≤5 次/天 | `FIXTURE=1` 默认 + `MAX_CALLS_PER_DAY=5` |
+| Aviationstack | 100 次/月 | ≤20 次/天 | `FIXTURE=1` 默认 + `MAX_CALLS_PER_DAY=20` |
 | ifly.com | 无限制（公开页面） | 按需 | 24h cache |
 | flightqueue.com | 无限制（公开页面） | 按需 | 5min cache |
 | 官方机场页面 | 无限制（公开页面） | 按需 | 5-1440min cache |

@@ -4,7 +4,10 @@ Aviationstack flight status fetcher.
 Three-layer protection against quota exhaustion (100 calls/month free tier):
   1. AVIATIONSTACK_USE_FIXTURE=1 (default on) → reads tests/fixtures/ golden JSON
   2. Disk cache with 10-min TTL → same flight+date only calls once
-  3. MAX_CALLS_PER_DAY=5 hard limit → QuotaExceededError + cache fallback
+  3. MAX_CALLS_PER_DAY=20 hard limit → QuotaExceededError + cache fallback
+     (Free tier budget: 100/month ÷ ~30 days ≈ 3/day; we allow 20/day to
+     absorb bursts from testers sharing the same invite code, with the
+     cache layer absorbing repeat hits. See SECURITY.md for threat model.)
 
 FlightStatus model must handle:
   - scheduled: many nulls, gate may be range "3-6"
@@ -37,7 +40,9 @@ logger = logging.getLogger(__name__)
 
 FIXTURE_DIR = Path(__file__).parent.parent.parent / "tests" / "fixtures" / "aviationstack"
 BASE_URL = "http://api.aviationstack.com/v1/flights"
-MAX_CALLS_PER_DAY: int = int(os.getenv("AVIATIONSTACK_MAX_CALLS_PER_DAY", "5"))
+# TODO(session-7 · SECURITY.md): document this number as part of the threat model
+# — 20/day is a public invite-code rate limit, not a cryptographic guarantee.
+MAX_CALLS_PER_DAY: int = int(os.getenv("AVIATIONSTACK_MAX_CALLS_PER_DAY", "20"))
 _DAILY_KEY_PREFIX = "aviationstack:daily_calls:"
 
 # One-shot flag so we only print the demo-mode notice once per process.

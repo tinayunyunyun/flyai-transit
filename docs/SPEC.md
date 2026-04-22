@@ -362,4 +362,4 @@ class SourcedModel(BaseModel):
 
 1. `AVIATIONSTACK_USE_FIXTURE=1` 环境变量（默认开启）→ 零 API 调用
 2. `@cached(ttl=600)` 磁盘缓存 → 同一查询 10 分钟内只调一次
-3. `MAX_CALLS_PER_DAY=5` 硬上限 → `QuotaExceededError` + 过期缓存兜底
+3. `MAX_CALLS_PER_DAY=20` 硬上限 → `QuotaExceededError` + 过期缓存兜底

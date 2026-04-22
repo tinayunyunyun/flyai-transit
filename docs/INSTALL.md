@@ -66,7 +66,9 @@ cp .env.example .env
 |------|--------|------|
 | `AVIATIONSTACK_USE_FIXTURE` | `1` | **开发期必须设为 1**，避免消耗真实 API 配额 |
 | `AVIATIONSTACK_API_KEY` | — | 真实调用时填入 Aviationstack API key |
-| `AVIATIONSTACK_MAX_CALLS_PER_DAY` | `5` | Aviationstack 每日调用上限（硬保护） |
+| `AVIATIONSTACK_MAX_CALLS_PER_DAY` | `20` | Aviationstack 每日调用上限（硬保护） |
+| `FLYAI_SHARE_BASE_URL` | `http://127.0.0.1:3847` | share_url 使用的 base URL（部署到公网时覆盖） |
+| `FLYAI_UNLOCK_CODE` | — | 邀请码（等价于 `--unlock <code>` 参数） |
 
 ---
 

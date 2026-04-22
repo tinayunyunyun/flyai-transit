@@ -191,5 +191,7 @@ flyai-transit baggage \
 |----------|---------|-------------|
 | `AVIATIONSTACK_API_KEY` | — | API key for Aviationstack |
 | `AVIATIONSTACK_USE_FIXTURE` | `1` | Use golden fixtures instead of real API |
-| `MAX_CALLS_PER_DAY` | `5` | Daily hard limit for Aviationstack API calls |
+| `AVIATIONSTACK_MAX_CALLS_PER_DAY` | `20` | Daily hard limit for Aviationstack API calls |
+| `FLYAI_SHARE_BASE_URL` | `http://127.0.0.1:3847` | Base URL used for `share_url` generation |
+| `FLYAI_UNLOCK_CODE` | — | Invite code (alternative to `--unlock`) |
 | `FLYAI_TRANSIT_API_URL` | `http://localhost:8000` | Backend API URL for CLI |
