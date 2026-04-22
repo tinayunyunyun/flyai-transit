@@ -39,9 +39,9 @@ logger = logging.getLogger(__name__)
 # ── Configuration ────────────────────────────────────────────────────────────
 
 FIXTURE_DIR = Path(__file__).parent.parent.parent / "tests" / "fixtures" / "aviationstack"
-BASE_URL = "http://api.aviationstack.com/v1/flights"
-# TODO(session-7 · SECURITY.md): document this number as part of the threat model
-# — 20/day is a public invite-code rate limit, not a cryptographic guarantee.
+# Free tier requires HTTP; paid tier supports HTTPS. See SECURITY.md and .env.example.
+_USE_HTTPS = os.getenv("AVIATIONSTACK_HTTPS", "0") == "1"
+BASE_URL = f"{'https' if _USE_HTTPS else 'http'}://api.aviationstack.com/v1/flights"
 MAX_CALLS_PER_DAY: int = int(os.getenv("AVIATIONSTACK_MAX_CALLS_PER_DAY", "20"))
 _DAILY_KEY_PREFIX = "aviationstack:daily_calls:"
 
