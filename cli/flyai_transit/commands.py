@@ -19,7 +19,7 @@ import subprocess
 import sys
 import time
 import webbrowser
-from datetime import date as _date
+from datetime import date as _date, datetime as _datetime
 from pathlib import Path
 from typing import Optional
 
@@ -421,6 +421,13 @@ def preview_cmd(plan_id: str, api_port: int, web_port: int, no_browser: bool) ->
         _err("[flyai-transit] web/share/node_modules 不存在，先跑 `cd web/share && npm install`。")
         sys.exit(1)
 
+    # Set up per-run log files in ~/.cache/flyai-transit/
+    log_dir = Path.home() / ".cache" / "flyai-transit"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    ts = _datetime.now().strftime("%Y%m%d-%H%M%S")
+    api_log = log_dir / f"preview-api-{ts}.log"
+    web_log = log_dir / f"preview-web-{ts}.log"
+
     # Which python runs uvicorn? Prefer the venv one if we're already inside it.
     python_exe = sys.executable
 
@@ -433,10 +440,16 @@ def preview_cmd(plan_id: str, api_port: int, web_port: int, no_browser: bool) ->
     ]
     web_cmd = ["npx", "next", "dev", "-p", str(web_port)]
 
-    _err(f"[flyai-transit] 启动 FastAPI on :{api_port} ...")
-    api_proc = subprocess.Popen(api_cmd, cwd=root)
-    _err(f"[flyai-transit] 启动 Next.js dev on :{web_port} ...")
-    web_proc = subprocess.Popen(web_cmd, cwd=web_share)
+    _err(f"[flyai-transit] 启动 FastAPI on :{api_port} (log → {api_log}) ...")
+    api_proc = subprocess.Popen(
+        api_cmd, cwd=root,
+        stdout=open(api_log, "w"), stderr=subprocess.STDOUT,  # noqa: SIM115
+    )
+    _err(f"[flyai-transit] 启动 Next.js dev on :{web_port} (log → {web_log}) ...")
+    web_proc = subprocess.Popen(
+        web_cmd, cwd=web_share,
+        stdout=open(web_log, "w"), stderr=subprocess.STDOUT,  # noqa: SIM115
+    )
 
     def _shutdown(*_args: object) -> None:
         _err("\n[flyai-transit] 收到中断信号，正在关闭两个进程 ...")
@@ -457,11 +470,11 @@ def preview_cmd(plan_id: str, api_port: int, web_port: int, no_browser: bool) ->
     try:
         # Wait until backend answers /openapi.json (proof it's up)
         if not _wait_for_port(f"http://127.0.0.1:{api_port}/openapi.json", timeout=15):
-            _err("[flyai-transit] FastAPI 启动超时（15s）。")
+            _err(f"[flyai-transit] FastAPI 启动超时（15s），请查日志：{api_log}")
             _shutdown()
         # Wait until frontend answers any request
         if not _wait_for_port(f"http://127.0.0.1:{web_port}/", timeout=45):
-            _err("[flyai-transit] Next.js 启动超时（45s，首次编译较慢属正常）。")
+            _err(f"[flyai-transit] Next.js 启动超时（45s，首次编译较慢属正常），请查日志：{web_log}")
             _shutdown()
 
         url = f"http://127.0.0.1:{web_port}/plan/{plan_id}"
