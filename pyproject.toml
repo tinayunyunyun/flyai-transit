@@ -32,6 +32,28 @@ dev = [
 flyai-transit = "cli.flyai_transit.__main__:main"
 flyai-transit-mcp = "cli.flyai_transit.mcp_server:main"
 
+# Hatchling 默认只打包与 project.name 同名的目录 → `app/` 和 `cli/flyai_transit/`
+# 都不会自动进 wheel。pipx 装完后任何业务命令都会 ModuleNotFoundError。
+#
+# 注意：console scripts 指向 `cli.flyai_transit.__main__:main`，`cli/` 是 PEP 420
+# 隐式命名空间包（无 __init__.py）。hatchling 的 `packages` 会把路径扁平化
+# （`cli/flyai_transit` → wheel 里的 `flyai_transit`），必须用 `only-include`
+# 保留 `cli/` 前缀，import path 才对得上。
+[tool.hatch.build.targets.wheel]
+only-include = ["app", "cli/flyai_transit"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "app/**",
+    "cli/**",
+    "tests/**",
+    "docs/**",
+    "README.md",
+    "CHANGELOG.md",
+    "pyproject.toml",
+    ".env.example",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
