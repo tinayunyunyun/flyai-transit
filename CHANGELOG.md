@@ -71,7 +71,28 @@
   - _（本段，F6）_: CHANGELOG 补全本次 `[0.2.0]` 完整历程
 
 - **Phase 3c-B · 建议项修复**（会话 6 处理，S1-S5 + S7-S10）
-  - _TBD · 会话 6 回填 9 条 S commit SHA_
+  - `ae79b77` **S9**: `pyproject.toml` 版本 `0.2.0a0` → `0.2.0rc1`
+  - `93502e0` **S5**: `docs/INTEGRATIONS.md` 的 `<you>` 占位 → `USER` + 说明
+  - `ac61c4c` **S3**: `app/fetchers/aviationstack.py` 新增 `AVIATIONSTACK_HTTPS` 开关（免费版默认
+    HTTP；付费版置 `1` 启用 HTTPS）；`.env.example` 补注释；`SECURITY.md` 引用
+  - `0c5eab9` **S2**: 新建 `SECURITY.md` skeleton — 威胁模型（邀请码低熵非加密 vault）、
+    数据边界（API key HTTP 明文、本地 stdio 不出机器）、配额限制、key rotation 流程
+  - `58848a0` **S1**: `preview` / `open_share_page` web/share 路径发现改为三步降级
+    （`FLYAI_TRANSIT_WEB_SHARE` env → `cwd/web/share` → 源码树相对路径）；找不到时
+    输出清晰错误提示；新增 `tests/test_preview_path.py` 覆盖三分支
+  - `350c5e4` **S7**: `flyai-transit preview` 子进程 stdout/stderr 落盘到
+    `~/.cache/flyai-transit/preview-api-<ts>.log` / `preview-web-<ts>.log`；超时提示附日志路径
+  - `1a39125` **S4**: 收紧热路径 `except Exception`：`mcp_server._server_up` →
+    `(httpx.HTTPError, OSError)`；`_print_version` → `(ImportError, PackageNotFoundError)`；
+    `_scan_fixtures_for_departures` `logger.debug` 升级为 `logger.warning`；
+    `compose.py` 两处文件加载 narrow 到 `(OSError, json.JSONDecodeError)`；
+    新增 `tests/test_exception_narrowness.py` grep 式断言
+  - `765ad92` **S8**: MCP tool 参数统一命名 —— `inbound` → `inbound_flight`，
+    `outbound` → `outbound_flight`，`via` → `transit_airport`（三个工具全改）；
+    `docs/MCP_TOOL_SCHEMA_DECISION.md` 更新参数表；`tests/test_mcp_server.py` 同步
+  - `98e4830` **S10**: `visa_whitelist.json` schema 加可选 `disclaimer` 字段；
+    `app/core/visa.py` 命中条目后用 `entry.disclaimer`（若非空），否则回落全局默认；
+    `tests/test_visa_disclaimer.py` 新增两条 S10 测试
 
 ### Changed
 
