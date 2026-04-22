@@ -190,7 +190,7 @@ def _load_route_lookup() -> dict:
         data = json.loads(_ROUTE_LOOKUP_PATH.read_text(encoding="utf-8"))
         data.pop("_meta", None)
         return data
-    except Exception as exc:
+    except (OSError, json.JSONDecodeError) as exc:
         logger.warning("Could not load route_lookup: %s", exc)
         return {}
 
@@ -205,7 +205,7 @@ def _route_fallback(flight_iata: str) -> tuple[Optional[str], Optional[str]]:
 def _load_registry() -> dict:
     try:
         return json.loads(_REGISTRY_PATH.read_text(encoding="utf-8"))
-    except Exception as exc:
+    except (OSError, json.JSONDecodeError) as exc:
         logger.warning("Could not load airport registry: %s", exc)
         return {}
 

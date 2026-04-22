@@ -460,9 +460,9 @@ See docs/INTEGRATIONS.md for MCP client setup snippets.
 
 def _print_version() -> None:
     try:
-        from importlib.metadata import version as _pkg_version
+        from importlib.metadata import PackageNotFoundError, version as _pkg_version
         print(f"flyai-transit-mcp {_pkg_version('flyai-transit')}")
-    except Exception:
+    except (ImportError, PackageNotFoundError):
         print("flyai-transit-mcp (version unknown)")
 
 

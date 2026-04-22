@@ -133,7 +133,7 @@ def _scan_fixtures_for_departures(
                 if dep == airport_iata.upper() and arr == destination_iata.upper():
                     results.append(flight)
         except Exception as exc:
-            logger.debug("Skipping fixture %s: %s", path.name, exc)
+            logger.warning("Skipping fixture %s (JSON parse error): %s", path.name, exc)
     return results
 
 
