@@ -1,161 +1,186 @@
-# flyai-transit
+# flyai-transit · v0.2.0 公开预览
 
-International airport transit smart guide — **honest, visual, shareable**.
+> **中转，不踩坑。**  
+> 给首次出境、即将转机的中国旅客，一个诚实 + 可视 + 可分享的中转行动方案。
 
-> "给首次出境、即将转机的中国旅客，一个诚实 + 可视 + 可分享的中转行动方案。"
-
-## Architecture
-
-```
-flyai-transit/
-├── app/                    Python application
-│   ├── models.py           Pydantic v2 schemas (contract source of truth)
-│   ├── api.py              FastAPI endpoints
-│   ├── core/               Business rules (MCT / baggage / visa / delay / compose)
-│   ├── fetchers/           Data sources (Aviationstack / ifly / flightqueue / cache)
-│   └── knowledge/          Curated knowledge (airports / visa whitelist / experiences)
-├── cli/                    Python CLI (pipx installable)
-├── web/share/              Next.js 14 share page (7+1 cards + Framer Motion)
-├── tests/                  pytest tests + golden fixtures
-├── docs/                   API.md / CLI.md / SPEC.md contracts
-├── skills/                 Claude Code skill wrapper
-└── evals/                  Evaluation scenarios
+```bash
+pipx install git+https://github.com/yunzhi/flyai-transit
+flyai-transit plan --in QR871 --out QR015 --via DOH --final-dest LHR
 ```
 
-## Key Concepts
+> 零配置、零 key、30 秒出完整方案（fixture 演示模式）。  
+> 有邀请码解锁实时数据 → 见 [邀请码申请](#邀请码申请)
 
-- **Data source layering**: 🟢 Rule (official/API) → 🟡 Experience (curated traveler reports) → ⚪ Unknown (ask staff)
-- **Flat module stacking**: 7+1 card types rendered vertically, each sourced and badged
-- **Phase 1 extreme airport**: DOH (Hamad International) — single terminal + 5 concourses
-- **Phase 1 covered hubs (5)**: **DOH / HKG / ICN / NRT / SIN** — each has visa rules, immigration rules, markdown knowledge, and fixture data.
-- `app/knowledge/airport_registry.json` also stores MCT skeletons for 14 other airports (DXB / FRA / LHR / CDG / AMS / JFK / ORD / LAX / SYD / BKK / IST / KUL / HND / TPE), but their visa / immigration / airport-guide markdown will be filled in Phase 2+ — queries against those airports currently return `verdict=unknown` and fall back to the rule tier.
+---
 
 ## Quick Start
 
-零配置、三条命令。
-
-### 30 秒 · Demo mode（fixture 数据，无需任何 key / env）
+### 30 秒 · Demo 模式（fixture 数据，无需任何配置）
 
 ```bash
-# 1. 安装
-pipx install git+https://github.com/USER/flyai-transit
-#   （Phase 4 之前请用 pipx install "/path/to/flyai-transit" 安装本地 clone）
+# 1. 安装（需要 pipx；没有的话先 pip install pipx）
+pipx install git+https://github.com/yunzhi/flyai-transit
 
-# 2. 出方案 — 零配置，自动走 fixture 样例
-flyai-transit plan --in QR871 --out QR015 --via DOH --final-dest LHR
-#   → 完整 TransitPlan JSON；stderr 会提示"演示模式（fixture）"
+# 2. 出方案
+flyai-transit plan \
+  --in QR871 --out QR015 \
+  --via DOH --final-dest LHR
 ```
 
-`FLYAI_SHARE_BASE_URL`（默认 `http://127.0.0.1:3847`）决定 `share_url`
-用什么域名；本地预览留默认就好，部署到公网时再覆盖。
+stderr 会显示 `[演示模式 · fixture]`，JSON 内包含完整的 TransitPlan（visa 判定 / 最低中转时间 / 行李说明 / 过安检建议）。
 
-### 5 分钟 · 真实数据（邀请码解锁）
+### 5 分钟 · 实时数据（邀请码解锁）
 
 ```bash
-flyai-transit plan --in QR871 --out QR015 --via DOH --final-dest LHR --unlock FLYAI1
-#   → 命中 Aviationstack 真 API；gate / actual_departure 等字段填入
-#   → 每日硬上限 AVIATIONSTACK_MAX_CALLS_PER_DAY=20，超限自动降级到 fixture / rule
+flyai-transit plan \
+  --in QR871 --out QR015 \
+  --via DOH --final-dest LHR \
+  --unlock FLYAI1
 ```
 
-邀请码怎么拿：小红书私信作者 / 朋友圈要。一码对应一次性解密密钥，泄露也会被
-每日 20 次的硬上限拦住；完整威胁模型见 `SECURITY.md`（v0.2.0 发布定稿）。
+`--unlock` 传入邀请码后，CLI 本地解密 API key，向 Aviationstack 查询真实航班状态（gate / 实际出发时间 / 延误信息）。每日硬上限 20 次，超限自动降级 fixture。
 
 ### 5 分钟 · MCP 接入（Claude Desktop / Cursor / Windsurf / …）
 
-一条命令写配置：
-
 ```bash
+# 写入配置（自动备份已有配置）
 flyai-transit integrations --target claude-desktop --write
-# 支持 claude-desktop / claude-code / cursor / windsurf / cline / continue /
-# zed / codex / gemini / aider / roo-code / raycast 共 12 个客户端
+
+# 支持 12 个客户端：
+# claude-desktop / claude-code / cursor / windsurf / cline / continue /
+# zed / codex / gemini / aider / roo-code / raycast
+flyai-transit integrations --target all   # 打印全部 12 份配置片段
 ```
 
-详见 [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md)。
+重启 MCP 客户端后，直接问：_"帮我规划 4 月 17 日上海飞伦敦在多哈转机"_  
+→ AI 自动调用 `transit_plan` 工具，返回结构化方案。
 
-### 环境变量（可选）
+完整 MCP 接入说明：[docs/INTEGRATIONS.md](docs/INTEGRATIONS.md)
 
-| 变量 | 默认 | 说明 |
-|---|---|---|
-| `FLYAI_UNLOCK_CODE` | — | 邀请码（等价 `--unlock`） |
-| `FLYAI_SHARE_BASE_URL` | `http://127.0.0.1:3847` | `share_url` 的 base；部署到公网时改这里 |
-| `AVIATIONSTACK_USE_FIXTURE` | `1` | 无 key 默认走 fixture；`--unlock` 解锁时自动切 `0` |
-| `AVIATIONSTACK_MAX_CALLS_PER_DAY` | `20` | 每日真 API 调用硬上限 |
+---
 
-> 脚注 · MCP 客户端面板显示的 "flyai-transit v1.27.0" 是 MCP SDK 版本，不是本
-> 项目版本号（FastMCP 自动注入，无公开 API 覆盖）。跑 `flyai-transit --version`
-> 或 `flyai-transit-mcp --version` 看真版本。
->
-> 脚注 · `pipx install` 完成后请确认 `~/.local/bin` 在 PATH，否则所有 MCP
-> 客户端都找不到 `flyai-transit-mcp` 命令。
->
-> 脚注 · Aviationstack 免费版 coverage 斑驳，某些航班 `total=0` 属正常；
-> 方案自动走 `route_lookup` + 规则兜底不中断。
+## 邀请码申请
+
+本项目使用邀请码限量发放实时数据访问权，控制在 Aviationstack 免费额度内（100 calls/月）。
+
+**申请方式**：
+- 小红书：搜"flyai-transit"私信博主，说明使用场景
+- 朋友圈：联系作者要一条邀请码
+
+无邀请码也能用 Demo 模式（fixture 数据），覆盖 QR / CA / MU / CX / BA 等主流航线的典型中转场景。
+
+---
+
+## 截图
+
+> _（V4 电影感分享页，本地 `flyai-transit preview --plan-id sha-lhr-via-doh-demo` 启动）_
+
+```
+flyai-transit preview --plan-id sha-lhr-via-doh-demo
+# → 启动 uvicorn:8000 + Next.js:3847，自动打开浏览器
+```
+
+---
+
+## 功能覆盖
+
+| 功能 | 状态 |
+|---|---|
+| 过境签判断（中国护照 × 5 个枢纽） | ✅ Phase 1 |
+| 最低中转时间（MCT）计算 | ✅ |
+| 行李直挂 / 中转行李再托运判断 | ✅ |
+| 延误应急方案 | ✅ |
+| 分享页（Next.js V4 电影感） | ✅ |
+| 邀请码解锁 / AES-GCM 本地解密 | ✅ |
+| MCP 接入（12 客户端） | ✅ Phase 2 |
+| 14 个机场 MCT 骨架 | ✅（visa/markdown 待补，Phase 3+） |
+
+**Phase 1 完整覆盖机场（5 个）**：DOH · HKG · ICN · NRT · SIN  
+其他 14 个机场（DXB / FRA / LHR / CDG / AMS / JFK / ORD / LAX / SYD / BKK / IST / KUL / HND / TPE）仅有 MCT 骨架，visa 查询返 `verdict=unknown`。
+
+---
+
+## 安装说明
+
+详见 [docs/INSTALL.md](docs/INSTALL.md)。
+
+```bash
+# 验证安装
+flyai-transit --version
+flyai-transit-mcp --version
+
+# 确认 ~/.local/bin 在 PATH（pipx 装完后如果命令找不到请执行）
+export PATH="$HOME/.local/bin:$PATH"
+# 建议写进 ~/.zshrc 或 ~/.bashrc
+```
+
+---
+
+## 文档索引
+
+| 文档 | 内容 |
+|---|---|
+| [docs/INSTALL.md](docs/INSTALL.md) | 安装 / PATH / pipx 排查 |
+| [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) | 12 个 MCP 客户端完整配置 |
+| [docs/CLI.md](docs/CLI.md) | CLI 命令签名与输出说明 |
+| [docs/API.md](docs/API.md) | FastAPI 端点 schema |
+| [SECURITY.md](SECURITY.md) | 威胁模型 / 邀请码风险 / key rotation |
+
+---
+
+## 架构
+
+```
+flyai-transit/
+├── app/                    Python 后端（FastAPI + 业务逻辑）
+│   ├── models.py           Pydantic v2 schema（唯一真理来源）
+│   ├── api.py              FastAPI 端点
+│   ├── core/               业务规则（MCT / 行李 / visa / 延误 / compose）
+│   ├── fetchers/           数据源（Aviationstack / ifly / flightqueue / 磁盘缓存）
+│   └── knowledge/          知识库（机场信息 / visa 白名单 / 旅客经验）
+├── cli/                    CLI（pipx 可装）
+│   └── flyai_transit/
+│       ├── commands.py     plan / delay / baggage / preview / integrations
+│       ├── mcp_server.py   MCP stdio server（4 tools）
+│       └── secrets.py      AES-GCM 邀请码解密
+├── web/share/              Next.js 14 分享页（7+1 卡片 + Framer Motion）
+├── tests/                  pytest（390 个测试）
+├── docs/                   API / CLI / SPEC / INSTALL / INTEGRATIONS 文档
+└── evals/                  评测场景
+```
+
+---
+
+## 数据来源
+
+| 数据源 | 覆盖 |
+|---|---|
+| Aviationstack | 实时航班状态 / gate / 延误（免费版 100 calls/月） |
+| ifly.com | 375+ 机场航站楼地图 |
+| flightqueue.com | 8000+ 机场安检队列估算 |
+| 手工知识库 | 机场规则 / visa 白名单 / 旅客经验 |
 
 ---
 
 ## Developer Guide
 
 ```bash
-# 从源码开发（editable install + 跑测试）
-git clone https://github.com/USER/flyai-transit
+git clone https://github.com/yunzhi/flyai-transit
 cd flyai-transit
 pip install -e ".[dev]"
-pytest tests/ -q            # 383 passed
+pytest tests/ -q            # 390 passed
 ruff check .
 
-# 启动完整本地栈（FastAPI + Next.js 分享页）
+# 本地全栈（uvicorn:8000 + Next.js:3847）
 flyai-transit preview --plan-id sha-lhr-via-doh-demo
-#   一条命令拉起 uvicorn:8000 + next:3847，Ctrl+C 同时关
-
-# 单独跑 FastAPI
-uvicorn app.api:app --reload
 ```
 
-## Data Sources
+---
 
-| Source | Coverage | Phase 1 |
-|--------|---------|---------|
-| Aviationstack | Flight status, gate, delay, live position | 100 calls/month free |
-| ifly.com | Terminal maps for 375+ airports | No API key needed |
-| flightqueue.com | Queue estimates for 8000+ airports | No API key needed |
-| Curated knowledge | Airport-specific rules + traveler experiences | Manual curation |
-| visa_whitelist.json | Visa/TWOV rules with official sources | Manual + quarterly review |
+## 脚注
 
-## 接入方式 / Integrations
+> **MCP 面板版本号**：Claude Desktop 等 MCP 客户端面板显示的 `flyai-transit v1.27.0` 是 MCP SDK（FastMCP）版本，不是本项目版本。跑 `flyai-transit --version` 或 `flyai-transit-mcp --version` 查本项目真实版本。
 
-FlyAI Transit works in three tiers — pick what fits your workflow:
+> **PATH 问题**：`pipx install` 完成后请确认 `~/.local/bin` 在 PATH。若 MCP 客户端提示找不到 `flyai-transit-mcp`，在终端运行 `export PATH="$HOME/.local/bin:$PATH"` 并重启客户端。
 
-| Tier | Who it's for | How |
-|---|---|---|
-| **Tier 1 · MCP** | Claude Desktop, Cursor, Windsurf, Cline, Zed, Codex CLI, Gemini CLI, Aider, … | `flyai-transit-mcp` stdio server |
-| **Tier 2 · OpenAPI** | ChatGPT Actions, LangChain, Dify, Coze, raw httpx | FastAPI `/openapi.json` |
-| **Tier 3 · CLI** | Any terminal, scripts, CI | `flyai-transit plan …` |
-
-**Quick MCP setup** (Claude Desktop example):
-```json
-// ~/Library/Application Support/Claude/claude_desktop_config.json
-{
-  "mcpServers": {
-    "flyai-transit": {
-      "command": "flyai-transit-mcp",
-      "env": { "FLYAI_UNLOCK_CODE": "" }
-    }
-  }
-}
-```
-
-Or use the helper command:
-```bash
-flyai-transit integrations --target claude-desktop --write
-flyai-transit integrations --target cursor --write
-flyai-transit integrations --target all          # print all 12 snippets
-```
-
-Full integration guide: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md)
-
-## Documentation
-
-- [Integration Guide](docs/INTEGRATIONS.md) — MCP setup for 12 clients + OpenAPI fallback
-- [API Contract](docs/API.md) — endpoint schemas and examples
-- [CLI Reference](docs/CLI.md) — command signatures and output templates
-- [Business Rules](docs/SPEC.md) — MCT / baggage / visa / delay / DOH mapping
+> **Aviationstack 免费版 coverage**：某些航班 `total=0` 属正常，方案自动走 `route_lookup` + 规则兜底不中断，`source_type` 字段标识数据来源。

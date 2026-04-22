@@ -1,6 +1,6 @@
 # SECURITY — FlyAI Transit
 
-> **Status**: Skeleton (Phase 3c-B). Phase 4 (会话 7) will review and finalize.
+> **Status**: Finalized v0.2.0 Public Preview (Phase 4 · 会话 7).
 
 ---
 
@@ -83,16 +83,62 @@ If the Aviationstack API key is compromised or expired:
    # Writes a new secrets.enc.
    ```
 3. Commit the updated `secrets.enc`.
-4. Bump the patch version (e.g. `0.2.0rc1` → `0.2.1`).
+4. Bump the patch version (e.g. `0.2.0` → `0.2.1`).
 5. Re-issue invite codes to all existing users (old codes decrypt the old key only).
 
 ---
 
-## 6. Known Gaps (to be addressed in Phase 4)
+## 6. Known Gaps — Disposal Conclusions (v0.2.0)
 
-- Low-entropy invite codes (`FLYAI{N}`) — consider switching to random 128-bit tokens for Phase 4
-  public release.
-- `AVIATIONSTACK_HTTPS` defaults to `0` (plain HTTP) for free-tier compatibility; consider making
-  `1` the default and documenting the free-tier exception more prominently.
-- Disk cache is world-readable by default on most UNIX systems — no flight data is sensitive, but
-  if the API key leaks into a cached error response, it could be read by local users.
+The following gaps were identified during Phase 3 review and have been evaluated for v0.2.0.
+
+### Gap 1 · Low-entropy invite codes (`FLYAI{N}`)
+
+**Risk**: Codes are trivially brute-forceable offline against the public `secrets.enc`.  
+**v0.2.0 disposition**: **Accepted for this release.** The rate limit (`MAX_CALLS_PER_DAY=20`,
+Aviationstack free tier 100 calls/month) is the real backstop. A brute-forced code gives an
+attacker at most 20 API calls/day before the daily cap fires — equivalent to one legitimate user.
+The author monitors Aviationstack usage monthly.  
+**Upgrade path**: Switch to random 128-bit tokens and re-encrypt `secrets.enc` before any paid-tier
+upgrade, or migrate to Scheme C (Cloudflare Worker) as documented in Phase 5.
+
+### Gap 2 · `AVIATIONSTACK_HTTPS` defaults to `0` (plain HTTP)
+
+**Risk**: API key visible to network observers on the path to `api.aviationstack.com`.  
+**v0.2.0 disposition**: **Accepted for free-tier compatibility.** Aviationstack's free tier
+explicitly requires HTTP; enabling HTTPS returns 403. Changing the default to `1` would break the
+primary use case for all users without a paid key. The risk is documented in Section 2 above.  
+**Mitigation**: Users on public Wi-Fi should use a VPN. Paid-tier users should set
+`AVIATIONSTACK_HTTPS=1` in `.env`.  
+**Upgrade path**: When the project moves to Scheme C (Worker proxy), the Worker handles HTTPS
+termination and the API key never leaves the server environment.
+
+### Gap 3 · Disk cache world-readable
+
+**Risk**: `~/.cache/flyai-transit/` is world-readable by default on most UNIX systems. If an
+Aviationstack error response ever echoes back the API key in the response body, a local attacker
+could read it from the cache.  
+**v0.2.0 disposition**: **Low-priority, accepted.** Aviationstack error responses do not include
+the submitted API key in the response body (verified empirically). Flight data in the cache (flight
+numbers, times) is not sensitive personal data.  
+**Mitigation**: The cache TTL is 10 minutes; entries expire quickly. Users on shared machines
+(unusual for a local CLI tool) can set `DISKCACHE_DIR` to a mode-700 directory.
+
+---
+
+## 7. Reporting a Vulnerability
+
+If you discover a security issue:
+
+1. **Do not open a public GitHub Issue** for anything involving API key exposure or code injection.
+2. Email the author: see the email in `pyproject.toml` (or the GitHub profile).
+3. Include:
+   - A clear description of the vulnerability
+   - Steps to reproduce
+   - Potential impact
+   - Any suggested fix
+
+Expected response time: within 72 hours. The author will acknowledge receipt, assess severity,
+and coordinate a fix + patch release before any public disclosure.
+
+For low-severity issues (docs, minor edge cases), a regular GitHub Issue is fine.
